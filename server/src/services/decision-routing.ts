@@ -3,11 +3,18 @@ import {
   decisionRoutingPolicies,
   documentRevisions,
   frozenSpecApprovals,
+  issues,
   type DecisionRoutingPolicyRow,
   type Db,
 } from "@paperclipai/db";
-import type { DecisionRoutingPolicy, FrozenSpecView } from "@paperclipai/shared";
+import type {
+  DecisionOption,
+  DecisionRoutingPolicy,
+  EscalateToHumanInput,
+  FrozenSpecView,
+} from "@paperclipai/shared";
 import { forbidden } from "../errors.js";
+import type { AuthorizationActor } from "./authorization.js";
 
 function toPolicy(row: DecisionRoutingPolicyRow): DecisionRoutingPolicy {
   return {
@@ -117,4 +124,94 @@ export function assertFrozenSpecWritableByActor(actor: {
   if (actor.actorType === "agent") {
     throw forbidden("Frozen spec can only be changed by a human decision");
   }
+}
+
+const THIRTY_DAYS_MS = 30 * 86_400_000;
+
+export type EscalateDecisionArgs = {
+  companyId: string;
+  actor: AuthorizationActor;
+  agentId: string;
+  runId: string;
+  title: string;
+  body: string;
+  options: DecisionOption[];
+  expiresAt: Date;
+  continuationPolicy: "none";
+  metadata: Record<string, unknown>;
+};
+
+export type EscalateDecisionDeps = {
+  createDecision?: (args: EscalateDecisionArgs) => Promise<{ id: string }>;
+};
+
+export async function escalateToHuman(
+  db: Db,
+  companyId: string,
+  input: EscalateToHumanInput,
+  actor: AuthorizationActor,
+  agentId: string,
+  runId: string,
+  deps?: EscalateDecisionDeps,
+): Promise<{ decisionId: string }> {
+  const policy = await resolveDecisionRoutingPolicy(db, companyId, { issueId: input.issueId });
+  const frozenSpecDocumentKey = policy?.frozenSpecDocumentKey ?? "frozen_spec";
+
+  const optionSpecs: Record<string, { specText: string; frozenSpecDocumentKey: string }> = {};
+  const options: DecisionOption[] = input.options.map((opt) => {
+    optionSpecs[opt.id] = { specText: opt.specText, frozenSpecDocumentKey };
+    return {
+      id: opt.id,
+      label: opt.label,
+      description: opt.description ?? null,
+      effects: [
+        {
+          type: "update_issue_status",
+          targetIssueId: input.issueId,
+          staleness: "strict",
+          status: "todo",
+        },
+        {
+          type: "assign_issue",
+          targetIssueId: input.issueId,
+          staleness: "strict",
+          assigneeAgentId: input.implementerAgentId,
+        },
+      ],
+    };
+  });
+
+  const createDecision =
+    deps?.createDecision ??
+    (async (args: EscalateDecisionArgs) => {
+      const { decisionService } = await import("./decisions.js");
+      return decisionService(db, { wakeOriginAgent: async () => {} }).create(args);
+    });
+
+  const created = await createDecision({
+    companyId,
+    actor,
+    agentId,
+    runId,
+    title: `Escalation: ${input.conflictSummary}`,
+    body: input.conflictSummary,
+    options,
+    expiresAt: new Date(Date.now() + THIRTY_DAYS_MS),
+    continuationPolicy: "none",
+    metadata: {
+      decisionRouting: {
+        optionSpecs,
+        implementerAgentId: input.implementerAgentId,
+        reviewerAgentId: input.reviewerAgentId,
+        issueId: input.issueId,
+      },
+    },
+  });
+
+  await db
+    .update(issues)
+    .set({ status: "blocked", updatedAt: new Date() })
+    .where(and(eq(issues.companyId, companyId), eq(issues.id, input.issueId)));
+
+  return { decisionId: created.id };
 }

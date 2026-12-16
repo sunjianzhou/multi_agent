@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   agents,
@@ -18,6 +19,7 @@ import {
 } from "./helpers/embedded-postgres.js";
 import {
   assertFrozenSpecWritableByActor,
+  escalateToHuman,
   getCurrentFrozenSpec,
   resolveDecisionRoutingPolicy,
 } from "../services/decision-routing.js";
@@ -159,5 +161,75 @@ describeEmbeddedPostgres("decision routing service", () => {
       /Frozen spec/,
     );
     expect(() => assertFrozenSpecWritableByActor({ actorType: "user" })).not.toThrow();
+  });
+
+  it("escalateToHuman creates a non-resuming decision and blocks the issue", async () => {
+    const { companyId, reviewerAgentId, implementerAgentId, issueId } = await seedLane();
+
+    const calls: Array<Record<string, unknown>> = [];
+    const createDecision = async (args: Record<string, unknown>) => {
+      calls.push(args);
+      return { id: "decision-1" };
+    };
+
+    const result = await escalateToHuman(
+      db,
+      companyId,
+      {
+        issueId,
+        conflictSummary: "drag conflicts with click",
+        options: [
+          { id: "keep_drag", label: "Keep drag", specText: "drag spec" },
+          { id: "use_click", label: "Use click", specText: "click spec" },
+        ],
+        reviewerAgentId,
+        implementerAgentId,
+      },
+      { type: "agent", companyId, agentId: reviewerAgentId },
+      reviewerAgentId,
+      "run-1",
+      { createDecision },
+    );
+
+    expect(result.decisionId).toBe("decision-1");
+    expect(calls).toHaveLength(1);
+
+    const args = calls[0] as {
+      continuationPolicy: string;
+      expiresAt: string;
+      options: Array<{
+        effects: Array<Record<string, unknown>>;
+      }>;
+      metadata: { decisionRouting: { optionSpecs: Record<string, unknown> } };
+    };
+
+    expect(args.continuationPolicy).toBe("none");
+    const expiresAtMs = new Date(args.expiresAt).getTime();
+    expect(expiresAtMs).toBeGreaterThan(Date.now());
+    expect(expiresAtMs).toBeLessThanOrEqual(Date.now() + 30 * 86_400_000);
+    expect(args.options).toHaveLength(2);
+    for (const opt of args.options) {
+      expect(opt.effects).toHaveLength(2);
+      expect(opt.effects[0]).toMatchObject({
+        type: "update_issue_status",
+        targetIssueId: issueId,
+        status: "todo",
+      });
+      expect(opt.effects[1]).toMatchObject({
+        type: "assign_issue",
+        targetIssueId: issueId,
+        assigneeAgentId: implementerAgentId,
+      });
+    }
+    expect(args.metadata.decisionRouting.optionSpecs).toEqual({
+      keep_drag: { specText: "drag spec", frozenSpecDocumentKey: "frozen_spec" },
+      use_click: { specText: "click spec", frozenSpecDocumentKey: "frozen_spec" },
+    });
+
+    const [blocked] = await db
+      .select({ status: issues.status })
+      .from(issues)
+      .where(eq(issues.id, issueId));
+    expect(blocked?.status).toBe("blocked");
   });
 });
