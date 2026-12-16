@@ -134,6 +134,19 @@ export type {
   AttentionArchiveTargetSnapshot,
 } from "./types/decision.js";
 
+export type {
+  DecisionRoutingPolicy,
+  FrozenSpecOption,
+  EscalateToHumanInput,
+  DecideEscalationInput,
+  FrozenSpecView,
+} from "./types/decision-routing.js";
+export {
+  frozenSpecOptionSchema,
+  escalateToHumanInputSchema,
+  decideEscalationInputSchema,
+} from "./validators/decision-routing.js";
+
 export {
   getAgentOrgChainHealth,
   getAgentWorkEligibility,
