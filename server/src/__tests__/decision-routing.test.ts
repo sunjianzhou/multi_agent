@@ -6,9 +6,11 @@ import {
   companies,
   createDb,
   decisionRoutingPolicies,
+  decisions,
   documentRevisions,
   documents,
   frozenSpecApprovals,
+  heartbeatRuns,
   issueDocuments,
   issues,
   projects,
@@ -19,6 +21,7 @@ import {
 } from "./helpers/embedded-postgres.js";
 import {
   assertFrozenSpecWritableByActor,
+  decideEscalation,
   escalateToHuman,
   getCurrentFrozenSpec,
   resolveDecisionRoutingPolicy,
@@ -48,6 +51,8 @@ describeEmbeddedPostgres("decision routing service", () => {
     await db.delete(issueDocuments);
     await db.delete(documentRevisions);
     await db.delete(documents);
+    await db.delete(decisions);
+    await db.delete(heartbeatRuns);
     await db.delete(issues);
     await db.delete(projects);
     await db.delete(agents);
@@ -231,5 +236,77 @@ describeEmbeddedPostgres("decision routing service", () => {
       .from(issues)
       .where(eq(issues.id, issueId));
     expect(blocked?.status).toBe("blocked");
+  });
+
+  it("decideEscalation freezes the chosen spec and records the decision", async () => {
+    const { companyId, reviewerAgentId, implementerAgentId, issueId } = await seedLane();
+    const runId = randomUUID();
+    const decisionId = randomUUID();
+
+    await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId: reviewerAgentId });
+    await db.insert(decisions).values({
+      id: decisionId,
+      companyId,
+      originAgentId: reviewerAgentId,
+      originIssueId: issueId,
+      originRunId: runId,
+      title: "Escalation",
+      body: "conflict",
+      options: [],
+      expiresAt: new Date(Date.now() + 86_400_000),
+      signedSpec: "{}",
+      targetSnapshots: {},
+      metadata: {
+        decisionRouting: {
+          optionSpecs: {
+            use_click: { specText: "click spec", frozenSpecDocumentKey: "frozen_spec" },
+          },
+          implementerAgentId,
+          reviewerAgentId,
+          issueId,
+        },
+      },
+    });
+
+    const decided: Array<Record<string, unknown>> = [];
+    const spec = await decideEscalation(
+      db,
+      companyId,
+      { decisionId, optionId: "use_click" },
+      { type: "board", userId: "user-1", source: "local_implicit", isInstanceAdmin: true },
+      {
+        decideDecision: async (args: Record<string, unknown>) => {
+          decided.push(args);
+          return {};
+        },
+      },
+    );
+
+    expect(decided).toHaveLength(1);
+    expect(decided[0]).toMatchObject({
+      id: decisionId,
+      optionId: "use_click",
+      decidedByUserId: "user-1",
+    });
+
+    expect(spec.body).toBe("click spec");
+    expect(spec.source).toBe("escalation_decision");
+    expect(spec.approvedByUserId).toBe("user-1");
+
+    const current = await getCurrentFrozenSpec(db, companyId, issueId);
+    expect(current?.body).toBe("click spec");
+    expect(current?.source).toBe("escalation_decision");
+  });
+
+  it("decideEscalation rejects an agent actor", async () => {
+    const { companyId } = await seedLane();
+    await expect(
+      decideEscalation(
+        db,
+        companyId,
+        { decisionId: randomUUID(), optionId: "x" },
+        { type: "agent", agentId: randomUUID() },
+      ),
+    ).rejects.toThrow(/human/);
   });
 });

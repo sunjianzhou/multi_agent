@@ -1,8 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import {
   decisionRoutingPolicies,
+  decisions,
   documentRevisions,
+  documents,
   frozenSpecApprovals,
+  issueDocuments,
   issues,
   type DecisionRoutingPolicyRow,
   type Db,
@@ -10,10 +14,11 @@ import {
 import type {
   DecisionOption,
   DecisionRoutingPolicy,
+  DecideEscalationInput,
   EscalateToHumanInput,
   FrozenSpecView,
 } from "@paperclipai/shared";
-import { forbidden } from "../errors.js";
+import { forbidden, notFound, unprocessable } from "../errors.js";
 import type { AuthorizationActor } from "./authorization.js";
 
 function toPolicy(row: DecisionRoutingPolicyRow): DecisionRoutingPolicy {
@@ -214,4 +219,150 @@ export async function escalateToHuman(
     .where(and(eq(issues.companyId, companyId), eq(issues.id, input.issueId)));
 
   return { decisionId: created.id };
+}
+
+type DecisionRoutingMetadata = {
+  optionSpecs?: Record<string, { specText?: string; frozenSpecDocumentKey?: string }>;
+  implementerAgentId?: string | null;
+  reviewerAgentId?: string | null;
+  issueId?: string;
+};
+
+export type DecideDecisionArgs = {
+  id: string;
+  optionId: string;
+  decidedByUserId: string;
+  userActor: AuthorizationActor;
+};
+
+export type DecideEscalationDeps = {
+  decideDecision?: (args: DecideDecisionArgs) => Promise<unknown>;
+};
+
+export async function decideEscalation(
+  db: Db,
+  companyId: string,
+  input: DecideEscalationInput,
+  actor: AuthorizationActor,
+  deps?: DecideEscalationDeps,
+): Promise<FrozenSpecView> {
+  if (actor.type === "agent" || !actor.userId) {
+    throw forbidden("Only a human can decide an escalation");
+  }
+  const approvedByUserId = actor.userId;
+
+  const [decision] = await db
+    .select()
+    .from(decisions)
+    .where(and(eq(decisions.companyId, companyId), eq(decisions.id, input.decisionId)))
+    .limit(1);
+  if (!decision) throw notFound("Decision not found");
+
+  const routing = (decision.metadata as Record<string, unknown> | null)
+    ?.decisionRouting as DecisionRoutingMetadata | undefined;
+
+  const optionSpec = routing?.optionSpecs?.[input.optionId];
+  if (!optionSpec?.specText) {
+    throw unprocessable("Chosen option has no frozen spec text");
+  }
+
+  const documentKey = optionSpec.frozenSpecDocumentKey ?? "frozen_spec";
+  const issueId = routing?.issueId ?? decision.originIssueId;
+
+  // Freeze the chosen spec as a new revision of the issue document.
+  const [existing] = await db
+    .select({ documentId: issueDocuments.documentId })
+    .from(issueDocuments)
+    .where(
+      and(
+        eq(issueDocuments.companyId, companyId),
+        eq(issueDocuments.issueId, issueId),
+        eq(issueDocuments.key, documentKey),
+      ),
+    )
+    .limit(1);
+
+  let documentId = existing?.documentId;
+  if (!documentId) {
+    const [doc] = await db
+      .insert(documents)
+      .values({ companyId, latestBody: optionSpec.specText })
+      .returning({ id: documents.id });
+    documentId = doc!.id;
+    await db.insert(issueDocuments).values({
+      id: randomUUID(),
+      companyId,
+      issueId,
+      documentId,
+      key: documentKey,
+    });
+  }
+
+  const [latest] = await db
+    .select({ n: documentRevisions.revisionNumber })
+    .from(documentRevisions)
+    .where(eq(documentRevisions.documentId, documentId))
+    .orderBy(desc(documentRevisions.revisionNumber))
+    .limit(1);
+  const nextNumber = (latest?.n ?? 0) + 1;
+
+  const [revision] = await db
+    .insert(documentRevisions)
+    .values({
+      id: randomUUID(),
+      companyId,
+      documentId,
+      revisionNumber: nextNumber,
+      body: optionSpec.specText,
+    })
+    .returning({ id: documentRevisions.id });
+
+  await db
+    .update(documents)
+    .set({
+      latestBody: optionSpec.specText,
+      latestRevisionId: revision!.id,
+      latestRevisionNumber: nextNumber,
+      updatedAt: new Date(),
+    })
+    .where(eq(documents.id, documentId));
+
+  const [approval] = await db
+    .insert(frozenSpecApprovals)
+    .values({
+      id: randomUUID(),
+      companyId,
+      issueId,
+      documentKey,
+      revisionId: revision!.id,
+      approvedByUserId,
+      source: "escalation_decision",
+      sourceDecisionId: input.decisionId,
+    })
+    .returning({ approvedAt: frozenSpecApprovals.approvedAt });
+
+  // Release the issue and wake the implementer through the decision effects.
+  const decideDecision =
+    deps?.decideDecision ??
+    (async (args: DecideDecisionArgs) => {
+      const { decisionService } = await import("./decisions.js");
+      return decisionService(db, { wakeOriginAgent: async () => {} }).decide(args);
+    });
+
+  await decideDecision({
+    id: input.decisionId,
+    optionId: input.optionId,
+    decidedByUserId: approvedByUserId,
+    userActor: actor,
+  });
+
+  return {
+    issueId,
+    documentKey,
+    revisionId: revision!.id,
+    body: optionSpec.specText,
+    approvedByUserId,
+    approvedAt: approval!.approvedAt.toISOString(),
+    source: "escalation_decision",
+  };
 }
