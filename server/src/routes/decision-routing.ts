@@ -48,7 +48,7 @@ export function decisionRoutingRoutes(db: Db) {
       const result = await escalateToHuman(
         db,
         companyId,
-        { issueId: req.params.issueId as string, ...(req.body as object) },
+        { issueId: req.params.issueId as string, ...req.body },
         req.actor,
         agent.agentId,
         agent.runId,
@@ -67,7 +67,7 @@ export function decisionRoutingRoutes(db: Db) {
       const result = await decideEscalation(
         db,
         companyId,
-        { decisionId: req.params.decisionId as string, ...(req.body as object) },
+        { decisionId: req.params.decisionId as string, ...req.body },
         req.actor,
       );
       res.json({ frozenSpec: result });
