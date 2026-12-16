@@ -123,10 +123,33 @@ export async function getCurrentFrozenSpec(
   };
 }
 
-export function assertFrozenSpecWritableByActor(actor: {
-  actorType: "user" | "agent";
-}): void {
-  if (actor.actorType === "agent") {
+export async function resolveFrozenSpecDocumentKey(
+  db: Db,
+  companyId: string,
+  issueId: string,
+): Promise<string> {
+  const [issue] = await db
+    .select({ projectId: issues.projectId })
+    .from(issues)
+    .where(and(eq(issues.companyId, companyId), eq(issues.id, issueId)))
+    .limit(1);
+  const policy = await resolveDecisionRoutingPolicy(db, companyId, {
+    issueId,
+    projectId: issue?.projectId ?? undefined,
+  });
+  return policy?.frozenSpecDocumentKey ?? "frozen_spec";
+}
+
+export async function assertFrozenSpecDocumentWritable(
+  db: Db,
+  companyId: string,
+  issueId: string,
+  documentKey: string,
+  actor: { actorType: "user" | "agent" },
+): Promise<void> {
+  if (actor.actorType === "user") return;
+  const frozenKey = await resolveFrozenSpecDocumentKey(db, companyId, issueId);
+  if (documentKey === frozenKey) {
     throw forbidden("Frozen spec can only be changed by a human decision");
   }
 }
@@ -159,8 +182,14 @@ export async function escalateToHuman(
   runId: string,
   deps?: EscalateDecisionDeps,
 ): Promise<{ decisionId: string }> {
-  const policy = await resolveDecisionRoutingPolicy(db, companyId, { issueId: input.issueId });
-  const frozenSpecDocumentKey = policy?.frozenSpecDocumentKey ?? "frozen_spec";
+  const frozenSpecDocumentKey = await resolveFrozenSpecDocumentKey(db, companyId, input.issueId);
+
+  // Block the issue BEFORE the decision is created so the decision's `strict`
+  // effect snapshots capture the blocked state and the effects run correctly.
+  await db
+    .update(issues)
+    .set({ status: "blocked", updatedAt: new Date() })
+    .where(and(eq(issues.companyId, companyId), eq(issues.id, input.issueId)));
 
   const optionSpecs: Record<string, { specText: string; frozenSpecDocumentKey: string }> = {};
   const options: DecisionOption[] = input.options.map((opt) => {
@@ -213,11 +242,6 @@ export async function escalateToHuman(
     },
   });
 
-  await db
-    .update(issues)
-    .set({ status: "blocked", updatedAt: new Date() })
-    .where(and(eq(issues.companyId, companyId), eq(issues.id, input.issueId)));
-
   return { decisionId: created.id };
 }
 
@@ -235,8 +259,15 @@ export type DecideDecisionArgs = {
   userActor: AuthorizationActor;
 };
 
+export type WakeImplementerArgs = {
+  companyId: string;
+  issueId: string;
+  implementerAgentId: string;
+};
+
 export type DecideEscalationDeps = {
   decideDecision?: (args: DecideDecisionArgs) => Promise<unknown>;
+  wakeImplementer?: (args: WakeImplementerArgs) => Promise<unknown>;
 };
 
 export async function decideEscalation(
@@ -257,6 +288,8 @@ export async function decideEscalation(
     .where(and(eq(decisions.companyId, companyId), eq(decisions.id, input.decisionId)))
     .limit(1);
   if (!decision) throw notFound("Decision not found");
+  if (decision.status !== "open") throw unprocessable("Decision is not open");
+  if (decision.expiresAt.getTime() <= Date.now()) throw unprocessable("Decision has expired");
 
   const routing = (decision.metadata as Record<string, unknown> | null)
     ?.decisionRouting as DecisionRoutingMetadata | undefined;
@@ -341,12 +374,30 @@ export async function decideEscalation(
     })
     .returning({ approvedAt: frozenSpecApprovals.approvedAt });
 
-  // Release the issue and wake the implementer through the decision effects.
   const decideDecision =
     deps?.decideDecision ??
     (async (args: DecideDecisionArgs) => {
       const { decisionService } = await import("./decisions.js");
       return decisionService(db, { wakeOriginAgent: async () => {} }).decide(args);
+    });
+
+  const wakeImplementer =
+    deps?.wakeImplementer ??
+    (async (args: WakeImplementerArgs) => {
+      const [{ heartbeatService }, { queueIssueAssignmentWakeup }] = await Promise.all([
+        import("./heartbeat.js"),
+        import("./issue-assignment-wakeup.js"),
+      ]);
+      await queueIssueAssignmentWakeup({
+        heartbeat: heartbeatService(db),
+        issue: { id: args.issueId, assigneeAgentId: args.implementerAgentId, status: "todo" },
+        reason: "issue_assigned",
+        mutation: "decision_routing.escalation_decided",
+        contextSource: "decision_routing.escalation_decided",
+        requestedByActorType: "user",
+        requestedByActorId: approvedByUserId,
+        requestedByActorCompanyId: companyId,
+      });
     });
 
   await decideDecision({
@@ -355,6 +406,25 @@ export async function decideEscalation(
     decidedByUserId: approvedByUserId,
     userActor: actor,
   });
+
+  // Explicitly release the issue and wake the implementer. The decision's own
+  // effects can be skipped when the issue was blocked after the decision was
+  // snapshotted, so we do not rely on them to unblock the lane.
+  const implementerAgentId = routing?.implementerAgentId ?? null;
+  if (issueId) {
+    await db
+      .update(issues)
+      .set({
+        status: "todo",
+        ...(implementerAgentId ? { assigneeAgentId: implementerAgentId } : {}),
+        updatedAt: new Date(),
+      })
+      .where(and(eq(issues.companyId, companyId), eq(issues.id, issueId)));
+  }
+
+  if (issueId && implementerAgentId) {
+    await wakeImplementer({ companyId, issueId, implementerAgentId });
+  }
 
   return {
     issueId,

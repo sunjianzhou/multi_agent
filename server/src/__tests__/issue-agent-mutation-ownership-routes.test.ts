@@ -1273,6 +1273,18 @@ describe("agent issue mutation checkout ownership", () => {
     );
   });
 
+  it("rejects an agent overwriting the frozen-spec document key through the document route", async () => {
+    const app = await createApp(ownerActor());
+
+    const res = await request(app)
+      .put(`/api/issues/${issueId}/documents/frozen_spec`)
+      .send({ format: "markdown", body: "# attempt to overwrite the frozen spec" });
+
+    expect(res.status, JSON.stringify(res.body)).toBe(403);
+    expect(res.body.error).toBe("Frozen spec can only be changed by a human decision");
+    expect(mockDocumentService.upsertIssueDocument).not.toHaveBeenCalled();
+  });
+
   it("adds the authenticated run diff summary to PR work products", async () => {
     mockWorkProductService.latestRunDiffSummary.mockResolvedValue({
       additions: 17,

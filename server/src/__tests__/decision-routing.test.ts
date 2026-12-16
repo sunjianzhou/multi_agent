@@ -20,7 +20,7 @@ import {
   startEmbeddedPostgresTestDatabase,
 } from "./helpers/embedded-postgres.js";
 import {
-  assertFrozenSpecWritableByActor,
+  assertFrozenSpecDocumentWritable,
   decideEscalation,
   escalateToHuman,
   getCurrentFrozenSpec,
@@ -74,7 +74,7 @@ describeEmbeddedPostgres("decision routing service", () => {
     await db.insert(agents).values({ id: reviewerAgentId, companyId, name: "Reviewer" });
     await db.insert(agents).values({ id: implementerAgentId, companyId, name: "Implementer" });
     await db.insert(projects).values({ id: projectId, companyId, name: "Lane project" });
-    await db.insert(issues).values({ id: issueId, companyId, title: "Lane issue" });
+    await db.insert(issues).values({ id: issueId, companyId, projectId, title: "Lane issue" });
 
     return { companyId, reviewerAgentId, implementerAgentId, projectId, issueId };
   }
@@ -161,13 +161,6 @@ describeEmbeddedPostgres("decision routing service", () => {
     expect(spec?.source).toBe("initial");
   });
 
-  it("assertFrozenSpecWritableByActor rejects agents and allows users", () => {
-    expect(() => assertFrozenSpecWritableByActor({ actorType: "agent" })).toThrow(
-      /Frozen spec/,
-    );
-    expect(() => assertFrozenSpecWritableByActor({ actorType: "user" })).not.toThrow();
-  });
-
   it("escalateToHuman creates a non-resuming decision and blocks the issue", async () => {
     const { companyId, reviewerAgentId, implementerAgentId, issueId } = await seedLane();
 
@@ -238,6 +231,44 @@ describeEmbeddedPostgres("decision routing service", () => {
     expect(blocked?.status).toBe("blocked");
   });
 
+  it("escalateToHuman applies the project-level policy's frozen spec key", async () => {
+    const { companyId, reviewerAgentId, implementerAgentId, projectId, issueId } = await seedLane();
+
+    await db.insert(decisionRoutingPolicies).values({
+      companyId,
+      reviewerAgentId,
+      projectId,
+      issueId: null,
+      frozenSpecDocumentKey: "project_frozen",
+    });
+
+    const calls: Array<Record<string, unknown>> = [];
+    await escalateToHuman(
+      db,
+      companyId,
+      {
+        issueId,
+        conflictSummary: "conflict",
+        options: [{ id: "a", label: "A", specText: "spec" }],
+        reviewerAgentId,
+        implementerAgentId,
+      },
+      { type: "agent", companyId, agentId: reviewerAgentId },
+      reviewerAgentId,
+      "run-1",
+      {
+        createDecision: async (args: Record<string, unknown>) => {
+          calls.push(args);
+          return { id: "d1" };
+        },
+      },
+    );
+
+    const metadata = (calls[0] as { metadata: { decisionRouting: { optionSpecs: Record<string, unknown> } } })
+      .metadata.decisionRouting;
+    expect(metadata.optionSpecs.a).toMatchObject({ frozenSpecDocumentKey: "project_frozen" });
+  });
+
   it("decideEscalation freezes the chosen spec and records the decision", async () => {
     const { companyId, reviewerAgentId, implementerAgentId, issueId } = await seedLane();
     const runId = randomUUID();
@@ -269,6 +300,7 @@ describeEmbeddedPostgres("decision routing service", () => {
     });
 
     const decided: Array<Record<string, unknown>> = [];
+    const woken: Array<Record<string, unknown>> = [];
     const spec = await decideEscalation(
       db,
       companyId,
@@ -278,6 +310,9 @@ describeEmbeddedPostgres("decision routing service", () => {
         decideDecision: async (args: Record<string, unknown>) => {
           decided.push(args);
           return {};
+        },
+        wakeImplementer: async (input: Record<string, unknown>) => {
+          woken.push(input);
         },
       },
     );
@@ -296,6 +331,80 @@ describeEmbeddedPostgres("decision routing service", () => {
     const current = await getCurrentFrozenSpec(db, companyId, issueId);
     expect(current?.body).toBe("click spec");
     expect(current?.source).toBe("escalation_decision");
+
+    // The issue is released and reassigned to the implementer, and the wake is queued.
+    const [released] = await db
+      .select({ status: issues.status, assigneeAgentId: issues.assigneeAgentId })
+      .from(issues)
+      .where(eq(issues.id, issueId));
+    expect(released?.status).toBe("todo");
+    expect(released?.assigneeAgentId).toBe(implementerAgentId);
+    expect(woken).toEqual([{ companyId, issueId, implementerAgentId }]);
+  });
+
+  it("decideEscalation rejects a non-open decision without writing a frozen spec", async () => {
+    const { companyId, reviewerAgentId, issueId } = await seedLane();
+    const runId = randomUUID();
+    const decisionId = randomUUID();
+
+    await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId: reviewerAgentId });
+    await db.insert(decisions).values({
+      id: decisionId,
+      companyId,
+      originAgentId: reviewerAgentId,
+      originIssueId: issueId,
+      originRunId: runId,
+      title: "Escalation",
+      body: "conflict",
+      options: [],
+      expiresAt: new Date(Date.now() + 86_400_000),
+      signedSpec: "{}",
+      targetSnapshots: {},
+      status: "cancelled",
+      metadata: {
+        decisionRouting: {
+          optionSpecs: {
+            use_click: { specText: "click spec", frozenSpecDocumentKey: "frozen_spec" },
+          },
+          implementerAgentId: reviewerAgentId,
+          reviewerAgentId,
+          issueId,
+        },
+      },
+    });
+
+    await expect(
+      decideEscalation(
+        db,
+        companyId,
+        { decisionId, optionId: "use_click" },
+        { type: "board", userId: "user-1", source: "local_implicit", isInstanceAdmin: true },
+        { decideDecision: async () => ({}) },
+      ),
+    ).rejects.toThrow(/not open/);
+
+    const current = await getCurrentFrozenSpec(db, companyId, issueId);
+    expect(current).toBeNull();
+  });
+
+  it("assertFrozenSpecDocumentWritable rejects an agent writing the frozen-spec key", async () => {
+    const { companyId, issueId } = await seedLane();
+
+    await expect(
+      assertFrozenSpecDocumentWritable(db, companyId, issueId, "frozen_spec", {
+        actorType: "agent",
+      }),
+    ).rejects.toThrow(/Frozen spec/);
+    await expect(
+      assertFrozenSpecDocumentWritable(db, companyId, issueId, "other_doc", {
+        actorType: "agent",
+      }),
+    ).resolves.toBeUndefined();
+    await expect(
+      assertFrozenSpecDocumentWritable(db, companyId, issueId, "frozen_spec", {
+        actorType: "user",
+      }),
+    ).resolves.toBeUndefined();
   });
 
   it("decideEscalation rejects an agent actor", async () => {

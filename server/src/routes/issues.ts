@@ -418,6 +418,7 @@ import {
   STALE_REOPEN_PENDING_CONSUMPTION_GRACE_MS,
 } from "../services/execution-workspaces.js";
 import { decisionTrainingService } from "../services/decision-training.js";
+import { assertFrozenSpecDocumentWritable } from "../services/decision-routing.js";
 import { feedbackService } from "../services/feedback.js";
 import { instanceSettingsService } from "../services/instance-settings.js";
 import {
@@ -12831,6 +12832,11 @@ export function issueRoutes(
       }
 
       const actor = getActorInfo(req);
+      // The frozen spec is the human-confirmed contract; an agent may not
+      // overwrite it through the ordinary document-write path.
+      await assertFrozenSpecDocumentWritable(db, issue.companyId, issue.id, keyParsed.data, {
+        actorType: actor.actorType,
+      });
       const sourceTrust = await sourceTrustForActorWrite(issue, actor);
       const referenceSummaryBefore =
         await issueReferencesSvc.listIssueReferenceSummary(issue.id);
