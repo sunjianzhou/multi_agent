@@ -16,6 +16,8 @@ import {
   updateIssueSchema,
   upsertIssueDocumentSchema,
   linkIssueApprovalSchema,
+  decideEscalationInputSchema,
+  escalateToHumanInputSchema,
 } from "@paperclipai/shared";
 import { PaperclipApiClient } from "./client.js";
 import { formatErrorResponse, formatTextResponse } from "./format.js";
@@ -673,6 +675,85 @@ export function createToolDefinitions(client: PaperclipApiClient): ToolDefinitio
         client.requestJson("POST", `/approvals/${encodeURIComponent(approvalId)}/comments`, {
           body: { body },
         }),
+    ),
+    makeTool(
+      "submit_for_review",
+      "Request a record review, optionally scoped to specific requirement ids or keys",
+      z.object({
+        companyId: companyIdOptional,
+        recordId: z.string().guid(),
+        note: z.string().trim().max(4000).nullable().optional(),
+        recordRequirementIds: z.array(z.string().guid()).min(1).max(50).optional(),
+        requirementKeys: z.array(z.string().trim().min(1).max(64)).min(1).max(50).optional(),
+      }),
+      async ({ companyId, recordId, ...body }) =>
+        client.requestJson(
+          "POST",
+          `/companies/${client.resolveCompanyId(companyId)}/records/${encodeURIComponent(recordId)}/reviews/request`,
+          { body },
+        ),
+    ),
+    makeTool(
+      "request_changes",
+      "Reject a record requirement review, requesting changes",
+      z.object({
+        companyId: companyIdOptional,
+        recordRequirementId: z.string().guid(),
+        note: z.string().trim().max(4000).nullable().optional(),
+      }),
+      async ({ companyId, recordRequirementId, note }) =>
+        client.requestJson(
+          "POST",
+          `/companies/${client.resolveCompanyId(companyId)}/record-requirements/${encodeURIComponent(recordRequirementId)}/review-decision`,
+          { body: { decision: "changes_requested", ...(note ? { note } : {}) } },
+        ),
+    ),
+    makeTool(
+      "approve_review",
+      "Approve a record requirement review",
+      z.object({
+        companyId: companyIdOptional,
+        recordRequirementId: z.string().guid(),
+        note: z.string().trim().max(4000).nullable().optional(),
+      }),
+      async ({ companyId, recordRequirementId, note }) =>
+        client.requestJson(
+          "POST",
+          `/companies/${client.resolveCompanyId(companyId)}/record-requirements/${encodeURIComponent(recordRequirementId)}/review-decision`,
+          { body: { decision: "approved", ...(note ? { note } : {}) } },
+        ),
+    ),
+    makeTool(
+      "read_frozen_spec",
+      "Read the current human-approved frozen spec for an issue",
+      z.object({ companyId: companyIdOptional, issueId: issueIdSchema }),
+      async ({ companyId, issueId }) =>
+        client.requestJson(
+          "GET",
+          `/companies/${client.resolveCompanyId(companyId)}/issues/${encodeURIComponent(issueId)}/frozen-spec`,
+        ),
+    ),
+    makeTool(
+      "escalate_to_human",
+      "Escalate a spec conflict to a human decision, with concrete options",
+      z.object({ companyId: companyIdOptional }).merge(escalateToHumanInputSchema),
+      async ({ companyId, issueId, ...body }) =>
+        client.requestJson(
+          "POST",
+          `/companies/${client.resolveCompanyId(companyId)}/issues/${encodeURIComponent(issueId)}/escalate`,
+          { body },
+        ),
+    ),
+    makeTool(
+      "decide_escalation",
+      "Decide an open escalation as a human, choosing one of its options",
+      z.object({ companyId: companyIdOptional }).merge(decideEscalationInputSchema),
+      async ({ companyId, decisionId, ...body }) =>
+        client.requestJson(
+          "POST",
+          `/companies/${client.resolveCompanyId(companyId)}/decisions/${encodeURIComponent(decisionId)}/decide-escalation`,
+          { body },
+        ),
     ),
     makeTool(
       "paperclipApiRequest",
