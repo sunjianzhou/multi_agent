@@ -136,6 +136,14 @@ export {
   decisionRetention,
   decisionArchiveNotificationOutbox,
 } from "./decision_queues.js";
+export {
+  decisionRoutingPolicies,
+  frozenSpecApprovals,
+  type DecisionRoutingPolicyRow,
+  type NewDecisionRoutingPolicyRow,
+  type FrozenSpecApprovalRow,
+  type NewFrozenSpecApprovalRow,
+} from "./decision-routing.js";
 export { feedbackExports } from "./feedback_exports.js";
 export { issueReadStates } from "./issue_read_states.js";
 export { userRecentTasks } from "./user_recent_tasks.js";
