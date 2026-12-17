@@ -76,9 +76,9 @@ describe("attention close helpers (PAP-749 task 2c)", () => {
       body: { error: "Already answered", details: { code: "attention_already_closed", resolvedByUserId: "dotta", resolvedByAgentId: null } },
     });
     const details = readAttentionAlreadyClosed(error)!;
-    expect(attentionAlreadyClosedText(details, labels)).toBe("Already answered by @Dotta");
+    expect(attentionAlreadyClosedText(details, labels)).toBe("已由 @Dotta 回答");
     expect(readAttentionAlreadyClosed(new Error("boom"))).toBeNull();
-    expect(attentionAlreadyClosedText({ ...details, resolvedByUserId: null, resolvedByAgentId: "agent-1" }, labels)).toBe("Already answered by an agent");
+    expect(attentionAlreadyClosedText({ ...details, resolvedByUserId: null, resolvedByAgentId: "agent-1" }, labels)).toBe("已有 Agent 回答");
   });
 });
 
@@ -96,8 +96,8 @@ describe("Archived view helpers (PAP-749 task 2e)", () => {
   });
 
   it('says "Archived <date>" and "Back <time>"', () => {
-    expect(attentionHiddenText({ kind: "archived", since: "2026-10-29T12:00:00.000Z" })).toMatch(/^Archived /);
-    expect(attentionHiddenText({ kind: "snoozed", since: "2026-10-29T12:00:00.000Z", until: "2026-10-31T09:00:00.000Z" })).toMatch(/^Back /);
+    expect(attentionHiddenText({ kind: "archived", since: "2026-10-29T12:00:00.000Z" })).toMatch(/^归档于 /);
+    expect(attentionHiddenText({ kind: "snoozed", since: "2026-10-29T12:00:00.000Z", until: "2026-10-31T09:00:00.000Z" })).toMatch(/ 恢复$/);
   });
 
   it("puts archived cards first and the Snoozed group soonest first", () => {

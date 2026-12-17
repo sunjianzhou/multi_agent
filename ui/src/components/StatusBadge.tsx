@@ -23,6 +23,15 @@ function sentenceCaseStatus(status: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+const APPROVAL_STATUS_LABELS: Record<string, string> = {
+  pending: "待审批",
+  approved: "已批准",
+  rejected: "已拒绝",
+  revision_requested: "已请求修改",
+  cancelled: "已取消",
+  expired: "已过期",
+};
+
 /**
  * Generic status badge for runs / goals / approvals (not task status).
  */
@@ -37,7 +46,7 @@ export function StatusBadge({ status, label, className }: { status: string; labe
         className
       )}
     >
-      {label ?? status.replace(/[_-]/g, " ")}
+      {label ?? APPROVAL_STATUS_LABELS[status] ?? status.replace(/[_-]/g, " ")}
     </span>
   );
 }

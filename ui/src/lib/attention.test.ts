@@ -77,7 +77,7 @@ describe("attention group preference persistence", () => {
 
   it("defaults to None and lists it as the first group option", () => {
     expect(loadAttentionGroupBy()).toBe("none");
-    expect(ATTENTION_GROUP_BY_OPTIONS[0]).toEqual(["none", "None"]);
+    expect(ATTENTION_GROUP_BY_OPTIONS[0]).toEqual(["none", "无"]);
   });
 
   it("round-trips explicit grouped choices and treats stale values as None", () => {
@@ -158,7 +158,7 @@ describe("buildDeskShelves", () => {
     ];
     const shelves = buildDeskShelves(items, NOW);
     expect(shelves.map((s) => s.key)).toEqual(["desk:new-today", "desk:earlier"]);
-    expect(shelves[0]!.label).toBe("New today");
+    expect(shelves[0]!.label).toBe("今日新增");
     expect(shelves[0]!.items.map((i) => i.id).sort()).toEqual(["new-1", "new-2"]);
     expect(shelves[1]!.items.map((i) => i.id)).toEqual(["old-1"]);
   });
@@ -198,7 +198,7 @@ describe("attentionIsNewToday", () => {
 
 describe("sourceMeta + severityStyle", () => {
   it("uses a generic task label for persisted legacy productivity decisions", () => {
-    expect(sourceMeta("productivity_review").label).toBe("Task");
+    expect(sourceMeta("productivity_review").label).toBe("任务");
   });
   it("labels every catalog source kind", () => {
     const kinds: AttentionSourceKind[] = [
@@ -389,7 +389,7 @@ describe("attentionDetailLine (§7)", () => {
         detail: { kind: "questions", questionCount: 2, firstQuestionText: "Which auth provider?", images: [] },
       }),
     );
-    expect(line).toContain("2 questions");
+    expect(line).toContain("2 个问题");
     expect(line).toContain("Which auth provider?");
   });
 
@@ -399,7 +399,7 @@ describe("attentionDetailLine (§7)", () => {
         detail: { kind: "suggested_tasks", taskCount: 1, firstTaskTitle: "Add index", images: [] },
       }),
     );
-    expect(line).toContain("1 suggested task");
+    expect(line).toContain("1 个建议任务");
     expect(line).not.toContain("tasks");
   });
 
@@ -421,7 +421,7 @@ describe("attentionDetailLine (§7)", () => {
         detail: { kind: "budget", observedPercent: 100, amountObserved: 10000, amountLimit: 10000, images: [] },
       }),
     );
-    expect(line).toBe("100% of budget used ($100.00 / $100.00)");
+    expect(line).toBe("预算已用 100%（$100.00 / $100.00）");
   });
 
   it("returns null when there is no detail block", () => {
@@ -502,7 +502,7 @@ describe("groupAttentionItems", () => {
       buildItem({ id: "yesterday", activityAt: localTime(7, 9, 8).toISOString() }),
     ];
     const groups = groupAttentionItems(items, "date", { now });
-    expect(groups.map((g) => g.label)).toEqual(["Today", "Yesterday", "Earlier"]);
+    expect(groups.map((g) => g.label)).toEqual(["今天", "昨天", "更早"]);
     expect(groups.map((g) => g.key)).toEqual(["date:today", "date:yesterday", "date:earlier"]);
   });
 
@@ -513,7 +513,7 @@ describe("groupAttentionItems", () => {
       buildItem({ id: "med", severity: "medium" }),
     ];
     const groups = groupAttentionItems(items, "severity");
-    expect(groups.map((g) => g.label)).toEqual(["Critical", "Medium", "Low"]);
+    expect(groups.map((g) => g.label)).toEqual(["紧急", "中", "低"]);
   });
 
   it("groups by project, keeping a 'No project' bucket for unassigned rows", () => {
@@ -523,7 +523,7 @@ describe("groupAttentionItems", () => {
     ];
     const groups = groupAttentionItems(items, "project");
     const noneGroup = groups.find((g) => g.key === `project:${NO_GROUP_SENTINEL}`);
-    expect(noneGroup?.label).toBe("No project");
+    expect(noneGroup?.label).toBe("无项目");
     expect(groups.find((g) => g.key === "project:proj-1")?.label).toBe("Alpha");
     // Freshest group floats first (No project row is newer).
     expect(groups[0].key).toBe(`project:${NO_GROUP_SENTINEL}`);

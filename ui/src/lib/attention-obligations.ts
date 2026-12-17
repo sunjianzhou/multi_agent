@@ -62,7 +62,7 @@ export function inboxProjectOptions(folded: FoldedAttentionObligations, cards: r
     }
   }
   for (const receipt of receipts) {
-    if (receipt.projectId) projects.set(receipt.projectId, receipt.projectName ?? "Unnamed project");
+    if (receipt.projectId) projects.set(receipt.projectId, receipt.projectName ?? "未命名项目");
   }
   return [...projects.entries()];
 }
@@ -86,11 +86,11 @@ export function inboxCardMatchesFilters(folded: FoldedAttentionObligations, item
  * the work a failed run blocks, or another cause.
  */
 export function attentionEvidenceLabel(lead: AttentionItem, evidence: AttentionItem): string {
-  if (evidence.sourceKind === "review") return lead.sourceKind === "approval" ? "Task waiting on this approval" : "Task in review";
-  if (evidence.sourceKind === "blocker_attention") return lead.sourceKind === "failed_run" ? "Blocked by this run" : "Blocked work";
-  if (evidence.sourceKind === "failed_run") return "Also failed";
+  if (evidence.sourceKind === "review") return lead.sourceKind === "approval" ? "等待此审批的任务" : "评审中的任务";
+  if (evidence.sourceKind === "blocker_attention") return lead.sourceKind === "failed_run" ? "被此次运行阻塞" : "被阻塞的工作";
+  if (evidence.sourceKind === "failed_run") return "也失败了";
   // Raise limit approves the override approval and Keep paused rejects it (PAP-768).
-  if (evidence.sourceKind === "approval" && lead.sourceKind === "budget_alert") return "Approval this answers";
+  if (evidence.sourceKind === "approval" && lead.sourceKind === "budget_alert") return "此操作回应的审批";
   return sourceMeta(evidence.sourceKind).label;
 }
 

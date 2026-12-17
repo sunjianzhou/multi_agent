@@ -15,9 +15,24 @@ function payloadString(payload: Record<string, unknown> | undefined, key: string
 }
 
 const APPROVAL_KIND_LABELS: Record<string, string> = {
-  request_board_approval: "Board approval request",
-  approve_ceo_strategy: "Strategy approval",
-  budget_override_required: "Budget override request",
+  request_board_approval: "董事会审批请求",
+  approve_ceo_strategy: "策略审批",
+  budget_override_required: "预算覆盖请求",
+};
+
+const ROLE_LABELS: Record<string, string> = {
+  ceo: "CEO",
+  cto: "CTO",
+  cmo: "CMO",
+  cfo: "CFO",
+  security: "安全",
+  engineer: "工程师",
+  designer: "设计师",
+  pm: "产品经理",
+  qa: "测试",
+  devops: "运维",
+  researcher: "研究员",
+  general: "通用",
 };
 
 const wholeDollars =(cents: number) => formatCents(cents).replace(/\.00$/, "");
@@ -41,28 +56,28 @@ export function ApprovalCardPanel({ item, companyId, artifactRow, onViewDetails 
   if (artifactRow) return <NeedsYouPanel>{artifactRow}</NeedsYouPanel>;
   if (hire) {
     const budget = typeof payload?.budgetMonthlyCents === "number" && payload.budgetMonthlyCents > 0 ? payload.budgetMonthlyCents : null;
-    const name = payloadString(payload, "name") ?? item.subject.title ?? "New agent";
+    const name = payloadString(payload, "name") ?? item.subject.title ?? "新 Agent";
     const role = payloadString(payload, "role");
     const adapter = payloadString(payload, "adapterType");
     const manager = reportsTo ? agents.data?.find((agent) => agent.id === reportsTo)?.name : null;
     const meta = [
-      manager ? `Reports to ${manager}` : null,
-      payloadString(payload, "title") ?? (role ? `${AGENT_ROLE_LABELS[role as AgentRole] ?? role} role` : null),
+      manager ? `汇报给 ${manager}` : null,
+      payloadString(payload, "title") ?? (role ? `${ROLE_LABELS[role] ?? AGENT_ROLE_LABELS[role as AgentRole] ?? role} 角色` : null),
       adapter ? getAdapterLabel(adapter) : null,
     ].filter(Boolean).join(" · ");
     return <NeedsYouPanel>
-      <NeedsYouPanelRow icon={<UserRound />} title={budget ? `${name} · ${wholeDollars(budget)} / month` : name} meta={meta || undefined} onOpen={onViewDetails} label="View configuration" />
-      <NeedsYouPanelNote>{budget ? "Approval creates the agent with this monthly spending limit." : "Approval creates the agent."}</NeedsYouPanelNote>
+      <NeedsYouPanelRow icon={<UserRound />} title={budget ? `${name} · ${wholeDollars(budget)} / month` : name} meta={meta || undefined} onOpen={onViewDetails} label="查看配置" />
+      <NeedsYouPanelNote>{budget ? "批准后将按此每月支出限额创建该 Agent。" : "批准后将创建该 Agent。"}</NeedsYouPanelNote>
     </NeedsYouPanel>;
   }
   // The ask above already says the request's title and summary, so the panel
   // names the request and what it recommends.
-  const kind = APPROVAL_KIND_LABELS[String(item.subject.metadata?.type ?? "")] ?? "Approval request";
+  const kind = APPROVAL_KIND_LABELS[String(item.subject.metadata?.type ?? "")] ?? "审批请求";
   const recommended = payloadString(payload, "recommendedAction");
   const next = payloadString(payload, "nextActionOnApproval");
   return <NeedsYouPanel>
-    <NeedsYouPanelRow icon={<FileText />} title={recommended ?? kind} meta={recommended ? kind : undefined} onOpen={onViewDetails} label="View details" />
-    {next ? <NeedsYouPanelNote>{`On approval: ${next}`}</NeedsYouPanelNote> : null}
+    <NeedsYouPanelRow icon={<FileText />} title={recommended ?? kind} meta={recommended ? kind : undefined} onOpen={onViewDetails} label="查看详情" />
+    {next ? <NeedsYouPanelNote>{`批准后：${next}`}</NeedsYouPanelNote> : null}
   </NeedsYouPanel>;
 }
 

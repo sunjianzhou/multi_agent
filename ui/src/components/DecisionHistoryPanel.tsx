@@ -64,33 +64,33 @@ export function DecisionHistoryPanel({
   const items = history.data?.pages.flatMap((page) => page.items) ?? [];
   const groups = new Map<string, typeof items>();
   for (const item of items) {
-    const label = groupBy === "task" ? item.issueIdentifier ?? item.issueTitle ?? "No task" : groupBy === "agent" ? item.agentName ?? "Other agents" : groupBy === "project" ? item.projectName ?? "No project" : "";
+    const label = groupBy === "task" ? item.issueIdentifier ?? item.issueTitle ?? "无任务" : groupBy === "agent" ? item.agentName ?? "其他 Agent" : groupBy === "project" ? item.projectName ?? "无项目" : "";
     groups.set(label, [...(groups.get(label) ?? []), item]);
   }
   return <div className="space-y-5" data-decision-history>
-    <div role="toolbar" aria-label="Decision history controls" className="space-y-5">
-      <ToolbarSearch query={search} onQueryChange={setSearch} label="Search decision history" placeholder="Search decisions or task IDs…" />
+    <div role="toolbar" aria-label="决策历史控件" className="space-y-5">
+      <ToolbarSearch query={search} onQueryChange={setSearch} label="搜索决策历史" placeholder="搜索决策或任务 ID…" />
       <div data-canonical-toolbar="history">
-        <InboxFilter<DecisionHistoryScope> label="Whose decision history" heading="Whose decisions" value={scope}
+        <InboxFilter<DecisionHistoryScope> label="查看谁的决策历史" heading="决策归属" value={scope}
           options={DECISION_HISTORY_SCOPE_OPTIONS} onChange={setScope} />
-        <InboxFilter label="Filter decision outcomes" heading="Outcome" value={outcome} onChange={setOutcome}
-          options={[{ value: "", label: "All outcomes" }, ...DECISION_HISTORY_OUTCOME_OPTIONS, { value: HANDLED_FOR_ME, label: "Handled for me" }]} />
-        <InboxFilter<typeof sort> label="Sort decision history" heading="Sort by" value={sort} onChange={setSort}
-          options={[{ value: "newest", label: "Newest first" }, { value: "oldest", label: "Oldest first" }]} />
-        <InboxFilter label="Filter decision history by agent" heading="Agents" value={agentId} onChange={setAgentId}
-          options={[{ value: "", label: "All agents" }, ...agents.map(agent => ({ value: agent.id, label: agent.name }))]} />
-        <InboxFilter label="Filter decision history by project" heading="Projects" value={projectId} onChange={setProjectId}
-          options={[{ value: "", label: "All projects" }, ...(projects.data ?? []).map(project => ({ value: project.id, label: project.name }))]} />
-        <InboxFilter<Group> label="Group decision history" heading="Group by" value={groupBy} onChange={setGroupBy}
-          options={[{ value: "none", label: "No grouping" }, { value: "task", label: "By task" }, { value: "agent", label: "By agent" }, { value: "project", label: "By project" }]} />
+        <InboxFilter label="按结果筛选" heading="结果" value={outcome} onChange={setOutcome}
+          options={[{ value: "", label: "所有结果" }, ...DECISION_HISTORY_OUTCOME_OPTIONS, { value: HANDLED_FOR_ME, label: "替我处理的" }]} />
+        <InboxFilter<typeof sort> label="决策历史排序" heading="排序方式" value={sort} onChange={setSort}
+          options={[{ value: "newest", label: "最新优先" }, { value: "oldest", label: "最早优先" }]} />
+        <InboxFilter label="按 Agent 筛选决策历史" heading="Agent" value={agentId} onChange={setAgentId}
+          options={[{ value: "", label: "所有 Agent" }, ...agents.map(agent => ({ value: agent.id, label: agent.name }))]} />
+        <InboxFilter label="按项目筛选决策历史" heading="项目" value={projectId} onChange={setProjectId}
+          options={[{ value: "", label: "所有项目" }, ...(projects.data ?? []).map(project => ({ value: project.id, label: project.name }))]} />
+        <InboxFilter<Group> label="决策历史分组" heading="分组方式" value={groupBy} onChange={setGroupBy}
+          options={[{ value: "none", label: "不分组" }, { value: "task", label: "按任务" }, { value: "agent", label: "按 Agent" }, { value: "project", label: "按项目" }]} />
       </div>
     </div>
     {afterControls}
-    {waiting ? <p role="status" className="text-sm text-muted-foreground">Loading decisions…</p> : null}
+    {waiting ? <p role="status" className="text-sm text-muted-foreground">正在加载决策…</p> : null}
     {historyView.kind === "error" ? <QueryErrorState error={historyView.error} onRetry={historyView.retry} /> : null}
     {!waiting && historyView.kind !== "error" && !items.length && <EmptyState placement="upper"
-      message={scope === "mine" && !search && !outcome && !agentId && !projectId ? "No decisions handled by you or for you yet." : "No decisions match these filters."}
-      action={scope === "mine" ? "Show everyone's decisions" : undefined}
+      message={scope === "mine" && !search && !outcome && !agentId && !projectId ? "还没有由你处理或为你处理的决策。" : "没有符合这些筛选条件的决策。"}
+      action={scope === "mine" ? "查看所有人的决策" : undefined}
       onAction={() => setScope("all")}
       hideActionIcon
     />}
@@ -98,6 +98,6 @@ export function DecisionHistoryPanel({
       {label && <h3 className="text-sm font-medium text-muted-foreground">{label}</h3>}
       {entries.map(item => <Receipt key={item.id} item={item} onOpen={navigate} userLabelMap={userLabelMap} showTimestamp />)}
     </section>)}</div>
-    {history.hasNextPage ? <Button variant="outline" disabled={history.isFetchingNextPage} onClick={() => void history.fetchNextPage()}>{history.isFetchingNextPage ? "Loading…" : "Load more decisions"}</Button> : null}
+    {history.hasNextPage ? <Button variant="outline" disabled={history.isFetchingNextPage} onClick={() => void history.fetchNextPage()}>{history.isFetchingNextPage ? "加载中…" : "加载更多决策"}</Button> : null}
   </div>;
 }

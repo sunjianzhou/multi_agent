@@ -1,10 +1,17 @@
 import {
   ATTENTION_CLAIMABLE_SOURCE_KINDS,
-  attentionStaleReasonText,
   type AttentionAlreadyClosedDetails,
   type AttentionCloseMode,
   type AttentionItem,
+  type AttentionStaleReason,
 } from "@paperclipai/shared";
+
+const ATTENTION_STALE_REASON_LABELS: Record<AttentionStaleReason, string> = {
+  issue_closed: "任务已关闭",
+  aged: "已等待 30 天以上",
+  decision_expiring: "即将过期",
+  unowned: "7 天以上无人认领",
+};
 
 /**
  * The Close… menu (PAP-749 plan §2, Rule 6) and the Stale group (§3). Pure
@@ -47,7 +54,7 @@ export function attentionUserLabel(
   userId: string,
   userLabelMap: ReadonlyMap<string, string> | null | undefined,
 ): string {
-  return userLabelMap?.get(userId) ?? "another person";
+  return userLabelMap?.get(userId) ?? "其他人";
 }
 
 /** People the card can go to: everyone in the directory but the viewer and the current owner. */
@@ -85,15 +92,15 @@ export function attentionHiddenState(item: AttentionItem): AttentionHiddenState 
 /** "Archived Oct 29" or "Back Fri, Oct 31, 9:00 AM" (local time). */
 export function attentionHiddenText(hidden: AttentionHiddenState): string {
   if (hidden.kind === "snoozed") {
-    return `Back ${new Date(hidden.until).toLocaleString(undefined, {
+    return `${new Date(hidden.until).toLocaleString(undefined, {
       weekday: "short",
       month: "short",
       day: "numeric",
       hour: "numeric",
       minute: "2-digit",
-    })}`;
+    })} 恢复`;
   }
-  return `Archived ${new Date(hidden.since).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
+  return `归档于 ${new Date(hidden.since).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
 }
 
 /**
@@ -147,7 +154,7 @@ export function planStaleWithdraw(items: AttentionItem[]): {
 }
 
 export function attentionStaleChipText(item: AttentionItem): string | null {
-  return item.stale ? attentionStaleReasonText(item.stale.reason) : null;
+  return item.stale ? ATTENTION_STALE_REASON_LABELS[item.stale.reason] ?? null : null;
 }
 
 /** The 409 the close, claim and transfer endpoints send when someone else was first. */
@@ -167,10 +174,10 @@ export function attentionAlreadyClosedText(
   details: AttentionAlreadyClosedDetails,
   userLabelMap: ReadonlyMap<string, string> | null | undefined,
 ): string {
-  if (details.resolvedByUserId) return `Already answered by @${attentionUserLabel(details.resolvedByUserId, userLabelMap)}`;
-  return details.resolvedByAgentId ? "Already answered by an agent" : "Already answered";
+  if (details.resolvedByUserId) return `已由 @${attentionUserLabel(details.resolvedByUserId, userLabelMap)} 回答`;
+  return details.resolvedByAgentId ? "已有 Agent 回答" : "已有回答";
 }
 
 export function attentionForOtherText(name: string, verb: "withdraw" | "continue"): string {
-  return verb === "withdraw" ? `This is for @${name}. Withdraw anyway?` : `This is for @${name}. Continue?`;
+  return verb === "withdraw" ? `此卡片是给 @${name} 的。仍要撤回吗？` : `此卡片是给 @${name} 的。仍要继续吗？`;
 }

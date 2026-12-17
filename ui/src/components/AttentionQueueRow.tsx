@@ -186,12 +186,12 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
     <button
       type="button"
       className="inline-flex shrink-0 items-center gap-1 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-ring focus-visible:ring-(length:--rad-3) focus-visible:outline-none"
-      aria-label={expanded ? "Collapse decision" : "Expand decision"}
+      aria-label={expanded ? "收起决策" : "展开决策"}
       aria-expanded={expanded}
       onClick={activate}
     >
       {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-      {expanded ? "See less" : "See more"}
+      {expanded ? "收起" : "查看更多"}
     </button>
   ) : null;
 
@@ -222,7 +222,7 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
           {showOpen && (
             <Button asChild variant="default" size="xs" className={ACTION_BTN}>
               <Link to={href!}>
-                Open
+                打开
                 <ExternalLink className="h-3 w-3" />
               </Link>
             </Button>
@@ -277,12 +277,12 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
               <span
                 className="inline-flex items-center gap-1 text-(length:--text-nano) text-muted-foreground"
                 data-attention-decide-by={item.decideBy}
-                title={decideByProvenance(item) ? `Set by ${decideByProvenance(item)}` : undefined}
+                title={decideByProvenance(item) ? `由 ${decideByProvenance(item)} 设置` : undefined}
               >
                 <CalendarClock className="h-3 w-3" />
                 {decideByLabel(item.decideBy)}
                 {decideByProvenance(item) && (
-                  <span className="text-muted-foreground/80">· set by {decideByProvenance(item)}</span>
+                  <span className="text-muted-foreground/80">· 由 {decideByProvenance(item)} 设置</span>
                 )}
               </span>
             </>
@@ -329,7 +329,7 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
               role: "button",
               tabIndex: 0,
               "aria-expanded": expanded,
-              "aria-label": expanded ? "Collapse decision" : "Expand decision",
+              "aria-label": expanded ? "收起决策" : "展开决策",
               onClick: activate,
               onKeyDown: onHeaderKeyDown,
             }
@@ -462,8 +462,39 @@ const VERB_ORDER: Record<"outline" | "destructive" | "default", number> = {
 interface CompactAction {
   action: CompactDecisionAction;
   label: string;
+  displayLabel: string;
   id: string;
   description: string;
+}
+
+/** Chinese display labels for the server's known decision verbs; custom
+ * labels on confirmations keep their original wording. */
+const VERB_LABEL_ZH: Record<string, string> = {
+  respond: "回答",
+  accept: "接受",
+  reject: "拒绝",
+  approve: "批准",
+  request_revision: "请求修改",
+  decide: "审查",
+  open_recovery: "打开恢复",
+  unblock: "解除阻塞",
+  reassign: "重新分配",
+  nudge: "提醒",
+  choose_review_path: "选择评审路径",
+  request_changes: "请求修改",
+  retry: "重试",
+  inspect: "查看",
+  raise_budget_and_resume: "提高限额",
+  keep_paused: "保持暂停",
+};
+
+export function decisionVerbDisplayLabel(verb: { id: string; label: string }): string {
+  if (verb.id === "accept" && verb.label === "Confirm") return "确认";
+  if (verb.id === "inspect" && verb.label === "Open run") return "打开运行";
+  if (verb.id === "accept" && verb.label !== "Accept") return verb.label;
+  if (verb.id === "reject" && verb.label !== "Reject" && verb.label !== "Decline") return verb.label;
+  if (verb.id === "inspect" && verb.label !== "Inspect") return verb.label;
+  return VERB_LABEL_ZH[verb.id] ?? verb.label;
 }
 
 /** The compact accept/reject verbs a collapsed row can resolve in place. */
@@ -472,7 +503,7 @@ function collectCompactActions(item: AttentionItem): CompactAction[] {
     .slice(0, 3)
     .flatMap((verb) => {
       const action = compactDecisionAction(item, verb.id);
-      return action ? [{ action, label: verb.label, id: verb.id, description: verb.description ?? "" }] : [];
+      return action ? [{ action, label: verb.label, displayLabel: decisionVerbDisplayLabel(verb), id: verb.id, description: verb.description ?? "" }] : [];
     })
     .sort((a, b) => VERB_ORDER[decisionVerbVariant(a)] - VERB_ORDER[decisionVerbVariant(b)]);
 }
@@ -507,11 +538,11 @@ function CompactDecisionActions({
       }
       if (item.sourceKind === "issue_thread_interaction") {
         const issueId = item.subject.metadata?.issueId;
-        if (typeof issueId !== "string") throw new Error("Missing issue reference for this decision.");
+        if (typeof issueId !== "string") throw new Error("此决策缺少任务引用。");
         if (action === "accept") return issuesApi.acceptInteraction(issueId, item.subject.id);
         return issuesApi.rejectInteraction(issueId, item.subject.id);
       }
-      throw new Error("This decision must be completed from its detail view.");
+      throw new Error("此决策必须在其详情视图中完成。");
     },
     onSuccess: (_result, action) => {
       // Task detail, chat and the approval page show the same record.
@@ -525,7 +556,7 @@ function CompactDecisionActions({
       // A policy denial is permanent, so it keeps the server's reason and names
       // the real responder instead of asking for a retry that will fail again.
       pushToast({
-        title: `Could not ${decisionLabel(action)}`,
+        title: `无法${compactDecisionActionZh(action)}`,
         body: interactionResolutionErrorMessage(error, audience),
         tone: "error",
       });
@@ -535,8 +566,8 @@ function CompactDecisionActions({
   if (actions.length === 0) return null;
 
   return (
-    <div className="flex w-full flex-wrap items-center gap-2 @xl:w-auto @xl:justify-end @xl:gap-1" aria-label="Decision actions">
-      {actions.map(({ action, id, label, description }) => (
+    <div className="flex w-full flex-wrap items-center gap-2 @xl:w-auto @xl:justify-end @xl:gap-1" aria-label="决策操作">
+      {actions.map(({ action, id, label, displayLabel, description }) => (
         <Button
           key={id}
           type="button"
@@ -554,23 +585,25 @@ function CompactDecisionActions({
           }}
         >
           {decision.isPending && decision.variables === action && <Loader2 className="h-3 w-3 animate-spin" />}
-          {label}
+          {displayLabel}
         </Button>
       ))}
     </div>
   );
 }
 
-function decisionLabel(action: CompactDecisionAction): string {
-  if (action === "request_revision") return "sent for revision";
-  if (action === "accept" || action === "approve") return "approved";
-  return "rejected";
+function compactDecisionActionZh(action: CompactDecisionAction): string {
+  if (action === "request_revision") return "请求修改";
+  if (action === "accept") return "接受确认";
+  if (action === "approve") return "批准";
+  return "拒绝";
 }
 
 function compactDecisionSuccessLabel(sourceKind: AttentionItem["sourceKind"], action: CompactDecisionAction): string {
-  if (sourceKind === "approval") return `Approval ${decisionLabel(action)}`;
-  if (sourceKind === "join_request") return `Join request ${decisionLabel(action)}`;
-  return action === "accept" ? "Confirmation accepted" : "Confirmation declined";
+  const zh = compactDecisionActionZh(action);
+  if (sourceKind === "approval") return `审批已${action === "accept" || action === "approve" ? "批准" : zh}`;
+  if (sourceKind === "join_request") return `加入申请已${action === "approve" ? "批准" : zh}`;
+  return action === "accept" ? "已接受确认" : "已拒绝确认";
 }
 
 function decisionVerbVariant(verb: AttentionItem["decisionVerbs"][number]): "default" | "outline" | "destructive" {
@@ -657,15 +690,15 @@ function ExpandedImages({ images, issueHref }: { images: AttentionDetailImage[];
           onClick={(e) => e.stopPropagation()}
           className="flex h-32 w-24 flex-col items-center justify-center rounded-md border border-dashed border-border bg-muted/40 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-ring focus-visible:ring-(length:--rad-3) focus-visible:outline-none"
         >
-          <span className="text-base font-semibold">{extra} more</span>
+          <span className="text-base font-semibold">另外 {extra} 张</span>
           <span className="mt-0.5 inline-flex items-center gap-1 text-(length:--text-nano)">
-            View issue
+            查看任务
             <ExternalLink className="h-3 w-3" />
           </span>
         </Link>
       ) : (
         <span className="flex h-32 w-24 items-center justify-center rounded-md border border-dashed border-border bg-muted/40 text-sm font-semibold text-muted-foreground">
-          {extra} more
+          另外 {extra} 张
         </span>
       ))}
     </div>
@@ -680,8 +713,8 @@ function ExpandedImages({ images, issueHref }: { images: AttentionDetailImage[];
 function decideByProvenance(item: AttentionItem): string | null {
   const attribution = item.decideByAttribution;
   if (!attribution) return null;
-  if (attribution.type === "agent") return attribution.agentName ?? "an agent";
-  return "you";
+  if (attribution.type === "agent") return attribution.agentName ?? "某个 Agent";
+  return "你";
 }
 
 /**
@@ -719,7 +752,7 @@ function InlineResolver({
   if (item.sourceKind === "issue_thread_interaction") {
     const issueId = (item.subject.metadata?.issueId as string | undefined) ?? item.relatedIssue?.id;
     if (!issueId) {
-      return <p className="text-xs text-muted-foreground">Missing issue reference for this decision.</p>;
+      return <p className="text-xs text-muted-foreground">此决策缺少任务引用。</p>;
     }
     return (
       <>
@@ -803,7 +836,7 @@ export function ApprovalResolver({ item, companyId, toggle, onResolved, shareDra
 }) {
   const queryClient = useQueryClient();
   const [actionError, setActionError] = useState<string | null>(null);
-  const onError = (error: unknown) => setActionError(error instanceof Error ? error.message : "The decision could not be saved.");
+  const onError = (error: unknown) => setActionError(error instanceof Error ? error.message : "无法保存决策。");
   // Keyed by the request's last (re)submission: a revised request starts clean.
   const draftKey = shareDraft ? reviseDraftKey(`approval:${item.subject.id}`, item.updatedAt) : null;
   const [sharedDraft, updateSharedDraft] = useReviseDraft(draftKey);
@@ -813,7 +846,7 @@ export function ApprovalResolver({ item, companyId, toggle, onResolved, shareDra
   const invalidate = () => { if (draftKey) clearReviseDraft(draftKey); invalidateAttentionRecordViews(queryClient, companyId, item); onResolved?.(); };
   const send = (work: ReviseDraftWork, request: (note?: string) => Promise<unknown>) => async () => {
     // The other view is already sending this approval: never send it twice.
-    if (draftKey && !claimReviseDraftWork(draftKey, work)) throw new Error("This approval is already being sent.");
+    if (draftKey && !claimReviseDraftWork(draftKey, work)) throw new Error("此审批已在发送中。");
     try {
       return await request(note.trim() || undefined);
     } finally {
@@ -849,14 +882,14 @@ export function ApprovalResolver({ item, companyId, toggle, onResolved, shareDra
       {footerContext}
       {actionError ? <p role="alert" className="text-sm text-destructive">{actionError}</p> : null}
       <DecisionCardFooter leading={toggle}>
-        {onViewDetails ? <Button size="sm" variant="ghost" onClick={onViewDetails}>{hire ? "View configuration" : "View details"}</Button> : null}
+        {onViewDetails ? <Button size="sm" variant="ghost" onClick={onViewDetails}>{hire ? "查看配置" : "查看详情"}</Button> : null}
         <Button size="sm" variant="outline" onClick={() => reject.mutate()} disabled={pending}>
           {working === "reject" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Reject
+          拒绝
         </Button>
         <Button size="sm" onClick={() => approve.mutate()} disabled={pending}>
           {working === "accept" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {hire ? "Approve hire" : "Approve"}
+          {hire ? "批准雇佣" : "批准"}
         </Button>
       </DecisionCardFooter>
     </>;
@@ -870,22 +903,22 @@ export function ApprovalResolver({ item, companyId, toggle, onResolved, shareDra
       <Textarea
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        placeholder="Optional decision note…"
+        placeholder="决策备注（可选）…"
         className="min-h-16 text-sm"
         disabled={pending}
       />
       <ResolverFooter toggle={toggle}>
         <Button size="sm" variant="outline" onClick={() => revise.mutate()} disabled={pending}>
           {working === "revise" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Request revision
+          请求修改
         </Button>
         <Button size="sm" variant="destructive" onClick={() => reject.mutate()} disabled={pending}>
           {working === "reject" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Reject
+          拒绝
         </Button>
         <Button size="sm" onClick={() => approve.mutate()} disabled={pending}>
           {working === "accept" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Approve
+          批准
         </Button>
       </ResolverFooter>
     </>
@@ -903,7 +936,7 @@ export function JoinRequestResolver({ item, companyId, toggle, onResolved, prese
 }) {
   const queryClient = useQueryClient();
   const [actionError, setActionError] = useState<string | null>(null);
-  const onError = (error: unknown) => setActionError(error instanceof Error ? error.message : "The join request could not be saved.");
+  const onError = (error: unknown) => setActionError(error instanceof Error ? error.message : "无法保存加入申请。");
   const invalidate = () => { invalidateAttentionRecordViews(queryClient, companyId, item); onResolved?.(); };
   const approve = useMutation({
     mutationFn: () => accessApi.approveJoinRequest(companyId, item.subject.id),
@@ -924,19 +957,19 @@ export function JoinRequestResolver({ item, companyId, toggle, onResolved, prese
     const adapter = typeof item.subject.metadata?.adapterType === "string" ? item.subject.metadata.adapterType : null;
     return <>
       <NeedsYouPanel>
-        <NeedsYouPanelRow icon={agent ? <Bot /> : <UserRound />} title={item.subject.title ?? "Join request"}
-          meta={agent ? ["Agent access", adapter ? getAdapterLabel(adapter) : null].filter(Boolean).join(" · ") : "Member access"} />
-        <NeedsYouPanelNote>{agent ? "Approval adds this agent to the company." : "Approval adds them to the company as a member."}</NeedsYouPanelNote>
+        <NeedsYouPanelRow icon={agent ? <Bot /> : <UserRound />} title={item.subject.title ?? "加入申请"}
+          meta={agent ? ["Agent 访问", adapter ? getAdapterLabel(adapter) : null].filter(Boolean).join(" · ") : "成员访问"} />
+        <NeedsYouPanelNote>{agent ? "批准后会把此 Agent 加入公司。" : "批准后会把对方作为成员加入公司。"}</NeedsYouPanelNote>
       </NeedsYouPanel>
       {actionError ? <p role="alert" className="text-sm text-destructive">{actionError}</p> : null}
       <DecisionCardFooter leading={toggle}>
         <Button size="sm" variant="ghost" onClick={() => reject.mutate()} disabled={pending}>
           {reject.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Decline
+          拒绝
         </Button>
         <Button size="sm" onClick={() => approve.mutate()} disabled={pending}>
           {approve.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Approve access
+          批准访问
         </Button>
       </DecisionCardFooter>
     </>;
@@ -948,11 +981,11 @@ export function JoinRequestResolver({ item, companyId, toggle, onResolved, prese
     <ResolverFooter toggle={toggle}>
       <Button size="sm" variant="destructive" onClick={() => reject.mutate()} disabled={pending}>
         {reject.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-        Reject
+        拒绝
       </Button>
       <Button size="sm" onClick={() => approve.mutate()} disabled={pending}>
         {approve.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-        Approve
+        批准
       </Button>
     </ResolverFooter>
     </>

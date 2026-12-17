@@ -172,7 +172,7 @@ function ClassicWhatNeedsMe() {
   );
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Decisions" }]);
+    setBreadcrumbs([{ label: "决策" }]);
   }, [setBreadcrumbs]);
 
   // Re-hydrate per-company preferences when the company changes.
@@ -578,7 +578,7 @@ function ClassicWhatNeedsMe() {
   }, [handleDismiss, keyboardItems, navigate, selectedAttentionId]);
 
   if (!selectedCompanyId) {
-    return <p className="text-sm text-muted-foreground">Select an organization first.</p>;
+    return <p className="text-sm text-muted-foreground">请先选择公司。</p>;
   }
 
   // Keep a loaded feed on screen through a failed refetch; only a real
@@ -591,7 +591,7 @@ function ClassicWhatNeedsMe() {
       <QueryErrorState
         size="page"
         error={feedView.error}
-        action="load your decisions"
+        action="加载你的决策"
         onRetry={feedView.retry}
         retrying={feedView.isFetching}
       />
@@ -608,7 +608,7 @@ function ClassicWhatNeedsMe() {
       <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
         <SheetContent side="right" className="w-full gap-0 overflow-y-auto sm:max-w-md" data-classic-decision-history>
           <SheetHeader>
-            <SheetTitle>Decision history</SheetTitle>
+            <SheetTitle>决策历史</SheetTitle>
           </SheetHeader>
           <div className="p-4">
             {historyOpen && <DecisionHistoryPanel companyId={selectedCompanyId} agents={agents ?? []} userLabelMap={userLabelMap} />}
@@ -617,10 +617,10 @@ function ClassicWhatNeedsMe() {
       </Sheet>
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-xl font-bold">Decisions</h1>
+          <h1 className="text-xl font-bold">决策</h1>
           <Button variant="ghost" size="sm" onClick={() => setHistoryOpen(true)}>
             <History className="h-4 w-4" />
-            Decision history
+            决策历史
           </Button>
         </div>
         <AttentionViewSwitch value={view} counts={viewCounts} onChange={setView} everyone={everyone} />
@@ -811,13 +811,13 @@ function ClassicWhatNeedsMe() {
 
           {agingItems.length > 0 && (
             <Curtain
-              label="Aging"
+              label="长期搁置"
               count={agingItems.length}
               open={agingOpen}
               onToggle={() => setAgingOpen((prev) => !prev)}
             >
               <p className="text-xs text-muted-foreground">
-                Idle past {ATTENTION_AGING_DAYS} days — kept off the desk. Keep any you still want surfaced.
+                已闲置超过 {ATTENTION_AGING_DAYS} 天——已移出决策台。仍想保留的可以点击保留。
               </p>
               {agingItems.map((item) => (
                 <AgingItemRow
@@ -843,13 +843,13 @@ function ClassicWhatNeedsMe() {
 
       <div className="space-y-4">
         <Curtain
-          label="Decided"
+          label="已决定"
           count={decisionHistoryCount(decidedDecisions?.length)}
           open={decidedOpen}
           onToggle={() => setDecidedOpen((prev) => !prev)}
         >
           {decidedDecisionsLoading ? (
-            <p className="text-xs text-muted-foreground">Loading decided decisions…</p>
+            <p className="text-xs text-muted-foreground">正在加载已决定的决策…</p>
           ) : (decidedDecisions?.length ?? 0) > 0 ? (
             decidedDecisions!.slice(0, DECISION_HISTORY_VISIBLE_LIMIT).map((decision) => (
               <DecisionResolver
@@ -861,18 +861,18 @@ function ClassicWhatNeedsMe() {
               />
             ))
           ) : (
-            <p className="text-xs text-muted-foreground">No decided decisions.</p>
+            <p className="text-xs text-muted-foreground">没有已决定的决策。</p>
           )}
         </Curtain>
 
         <Curtain
-          label="Expired"
+          label="已过期"
           count={decisionHistoryCount(expiredDecisions?.length)}
           open={expiredOpen}
           onToggle={() => setExpiredOpen((prev) => !prev)}
         >
           {expiredDecisionsLoading ? (
-            <p className="text-xs text-muted-foreground">Loading expired decisions…</p>
+            <p className="text-xs text-muted-foreground">正在加载已过期的决策…</p>
           ) : (expiredDecisions?.length ?? 0) > 0 ? (
             expiredDecisions!.slice(0, DECISION_HISTORY_VISIBLE_LIMIT).map((decision) => (
               <DecisionResolver
@@ -884,7 +884,7 @@ function ClassicWhatNeedsMe() {
               />
             ))
           ) : (
-            <p className="text-xs text-muted-foreground">No expired decisions.</p>
+            <p className="text-xs text-muted-foreground">没有已过期的决策。</p>
           )}
         </Curtain>
       </div>
@@ -908,15 +908,14 @@ export function DecisionBundleHeader({
   originIssue: AttentionSubject | null;
   count: number;
 }) {
-  const noun = count === 1 ? "decision" : "decisions";
   return (
     <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-sm border-l-2 border-violet-500/60 bg-violet-500/5 px-3 py-1.5 text-xs">
       <span className="font-semibold text-violet-800 dark:text-violet-200">
-        {agentName ?? "An agent"} proposed {count} {noun}
+        {agentName ?? "某个 Agent"} 提出了 {count} 项决策
       </span>
       {originIssue && (originIssue.identifier || originIssue.title) && (
         <span className="text-muted-foreground">
-          {"· from "}
+          {"· 来自 "}
           {originIssue.href ? (
             <a href={originIssue.href} className="hover:underline">
               {originIssue.identifier ?? originIssue.title}
@@ -927,17 +926,17 @@ export function DecisionBundleHeader({
         </span>
       )}
       {title && <span className="text-muted-foreground">· {title}</span>}
-      <span className="text-muted-foreground">· {count} pending</span>
+      <span className="text-muted-foreground">· {count} 项待决定</span>
     </div>
   );
 }
 
 const CAUGHT_UP_TEXT: Record<AttentionPersonalView, string> = {
-  mine: "You're all caught up.",
-  unassigned: "No cards need an owner.",
-  company: "No company alerts right now.",
-  archived: "Nothing archived.",
-  all: "No open cards for anyone.",
+  mine: "你已全部处理完。",
+  unassigned: "没有需要认领的卡片。",
+  company: "当前没有公司提醒。",
+  archived: "没有归档内容。",
+  all: "所有人都没有待处理卡片。",
 };
 
 function CaughtUpNote({ filtered, view, snoozedBelow = false }: { filtered: boolean; view: AttentionPersonalView; snoozedBelow?: boolean }) {
@@ -945,22 +944,22 @@ function CaughtUpNote({ filtered, view, snoozedBelow = false }: { filtered: bool
     <div className="rounded-xl border border-dashed border-border py-10 text-center">
       <p className="text-sm font-medium text-foreground">
         {filtered
-          ? "No decisions match your search or filters."
-          : snoozedBelow ? "No archived cards. Snoozed cards are below." : CAUGHT_UP_TEXT[view]}
+          ? "没有符合搜索或筛选条件的决策。"
+          : snoozedBelow ? "没有归档的卡片。暂缓的卡片在下方。" : CAUGHT_UP_TEXT[view]}
       </p>
       {filtered && (
-        <p className="mt-1 text-xs text-muted-foreground">Adjust or clear your search and filters to see the rest.</p>
+        <p className="mt-1 text-xs text-muted-foreground">调整或清除搜索与筛选条件以查看其余内容。</p>
       )}
     </div>
   );
 }
 
 const ZERO_STATE_DETAIL: Record<AttentionPersonalView, string> = {
-  mine: "Nothing needs a decision from you right now.",
-  unassigned: "Every open card has an owner.",
-  company: "No failed runs, agent errors, budget stops or join requests.",
-  archived: "Cards you archive or snooze for yourself show here. Restore one to see it again.",
-  all: "Nobody has a card waiting right now.",
+  mine: "目前没有需要你决定的事项。",
+  unassigned: "每张未关闭的卡片都有负责人。",
+  company: "没有失败的运行、Agent 错误、预算暂停或加入申请。",
+  archived: "你为自己归档或暂缓的卡片会显示在这里。恢复一张即可再次看到它。",
+  all: "目前没有人有待处理的卡片。",
 };
 
 function ZeroState({ view }: { view: AttentionPersonalView }) {
@@ -969,7 +968,7 @@ function ZeroState({ view }: { view: AttentionPersonalView }) {
       <div className="mb-4 rounded-full bg-green-500/10 p-4">
         <CheckCircle2 className="h-10 w-10 text-green-500" />
       </div>
-      <p className="text-lg font-semibold text-foreground">{view === "mine" ? "You're all caught up" : CAUGHT_UP_TEXT[view]}</p>
+      <p className="text-lg font-semibold text-foreground">{view === "mine" ? "你已全部处理完" : CAUGHT_UP_TEXT[view]}</p>
       <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
         <Inbox className="h-4 w-4" />
         {ZERO_STATE_DETAIL[view]}

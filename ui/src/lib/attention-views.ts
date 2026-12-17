@@ -1,11 +1,11 @@
 import {
   ATTENTION_CLAIMABLE_SOURCE_KINDS,
   ATTENTION_PERSONAL_VIEWS,
-  attentionAudienceReasonText,
-  attentionReceiptText,
+  type AttentionAudienceReason,
   type AttentionItem,
   type AttentionPersonalView,
   type AttentionReceipt,
+  type AttentionReceiptOutcome,
   type AttentionViewCounts,
 } from "@paperclipai/shared";
 import type { CurrentBoardAccess } from "@/api/access";
@@ -18,12 +18,52 @@ import type { CurrentBoardAccess } from "@/api/access";
  * holds every person's cards, for board members only (PAP-768).
  */
 export const ATTENTION_VIEW_LABELS: Record<AttentionPersonalView, string> = {
-  mine: "For you",
-  unassigned: "Unassigned",
-  company: "Company",
-  archived: "Archived",
-  all: "Everyone",
+  mine: "为你",
+  unassigned: "未分配",
+  company: "公司",
+  archived: "已归档",
+  all: "所有人",
 };
+
+const ATTENTION_AUDIENCE_REASON_LABELS: Record<AttentionAudienceReason, string | null> = {
+  addressee: "发送给你",
+  conversation: "你发起了此对话",
+  reviewer: "你是审查者",
+  assignee: "分配给你",
+  instigator: "你创建了原始任务",
+  requester: "你发起了此请求",
+  escalation_owner: "你是默认决策负责人",
+  project_owner: "你负责此项目的决策",
+  budget_owner: "你负责预算升级",
+  none: null,
+};
+
+const ATTENTION_RECEIPT_OUTCOME_LABELS: Record<AttentionReceiptOutcome, string> = {
+  answered: "已回答",
+  approved: "已批准",
+  rejected: "已拒绝",
+  changes_requested: "已请求修改",
+  revision_requested: "已请求修改",
+  decided: "已决定",
+  withdrawn: "已撤回",
+  skipped: "已跳过",
+  transferred: "已转交",
+  kept_paused: "保持暂停",
+  limit_raised: "已提高限额",
+};
+
+/** UI-language receipt line: "已批准 · @Scott" / "已转交 · @Scott → @Riley". */
+export function attentionReceiptTextZh(input: {
+  outcome: AttentionReceiptOutcome;
+  actorLabel: string;
+  transferredToLabel?: string | null;
+}): string {
+  const verb = ATTENTION_RECEIPT_OUTCOME_LABELS[input.outcome] ?? input.outcome;
+  if (input.outcome === "transferred" && input.transferredToLabel) {
+    return `${verb} · @${input.actorLabel} → @${input.transferredToLabel}`;
+  }
+  return `${verb} · @${input.actorLabel}`;
+}
 
 export const ATTENTION_VIEW_PARAM = "view";
 
@@ -60,7 +100,7 @@ export function attentionEveryoneViewAllowed(
 
 /** "N cards need an owner" (recommendation e). Never part of the badge. */
 export function unassignedBannerText(count: number) {
-  return count === 1 ? "1 card needs an owner" : `${count} cards need an owner`;
+  return `${count} 张卡片需要认领`;
 }
 
 /**
@@ -76,8 +116,8 @@ export type AttentionAudienceDescription =
   | { kind: "pool"; text: string; claimable: boolean }
   | { kind: "company"; text: string; claimable: boolean };
 
-export const ATTENTION_POOL_AUDIENCE_TEXT = "No owner yet. Any board member can answer it.";
-export const ATTENTION_COMPANY_AUDIENCE_TEXT = "Company alert for operators";
+export const ATTENTION_POOL_AUDIENCE_TEXT = "暂无负责人。任何董事会成员都可以回答。";
+export const ATTENTION_COMPANY_AUDIENCE_TEXT = "面向运营者的公司提醒";
 
 /**
  * Whether Claim can store an owner for this card. Only sources with an
@@ -109,7 +149,7 @@ export function attentionClaimAlternative(item: AttentionItem): AttentionClaimAl
   return task?.href ? { kind: "assign", href: task.href } : { kind: "none" };
 }
 
-export const ATTENTION_NO_CLAIM_TEXT = "It has no task to assign, so it can't be claimed.";
+export const ATTENTION_NO_CLAIM_TEXT = "没有可分配的任务，因此无法认领。";
 
 export function describeAttentionAudience(
   item: AttentionItem,
@@ -121,9 +161,9 @@ export function describeAttentionAudience(
     if (audience.userId !== currentUserId) return { kind: "other", userId: audience.userId };
     // "Transferred by @x" replaces "Sent to you" (PAP-749 plan §6, Rule 12).
     if (audience.transferredByUserId) {
-      return { kind: "mine", text: "Transferred by", transferredByUserId: audience.transferredByUserId };
+      return { kind: "mine", text: "由", transferredByUserId: audience.transferredByUserId };
     }
-    const text = attentionAudienceReasonText(audience.reason);
+    const text = ATTENTION_AUDIENCE_REASON_LABELS[audience.reason] ?? null;
     return text ? { kind: "mine", text } : null;
   }
   if (audience.kind === "pool") {
@@ -148,17 +188,22 @@ export function attentionResponderText(
   const facts = item.sourceKind === "issue_thread_interaction" ? item.resolverAudience : null;
   if (!facts) return null;
   const mine = description.kind === "mine";
-  const too = mine ? " too" : "";
   if (facts.addresseeUserId) {
-    if (mine) return "Only you can answer it.";
-    return `Only @${userLabelMap?.get(facts.addresseeUserId) ?? "the addressed person"} can answer it.`;
+    if (mine) return "只有你可以回答。";
+    return `只有 @${userLabelMap?.get(facts.addresseeUserId) ?? "被指定的成员"} 可以回答。`;
   }
-  if (facts.effectiveResolverPolicy === "human_only") return `Any board member can answer it${too}.`;
-  if (facts.addresseeAgentId) return `${facts.addresseeName?.trim() || "The addressed agent"} or any board member can answer it${too}.`;
+  if (facts.effectiveResolverPolicy === "human_only") {
+    return mine ? "任何董事会成员也可以回答。" : "任何董事会成员都可以回答。";
+  }
+  if (facts.addresseeAgentId) {
+    const name = facts.addresseeName?.trim() || "被指定的 Agent";
+    return mine ? `${name} 或任何董事会成员也可以回答。` : `${name} 或任何董事会成员都可以回答。`;
+  }
   if (facts.effectiveResolverPolicy === "not_creator") {
-    return `Anyone except ${facts.createdByAgentName?.trim() || "the agent that asked"} can answer it${too}.`;
+    const name = facts.createdByAgentName?.trim() || "发起提问的 Agent";
+    return mine ? `除 ${name} 外，其他人也可以回答。` : `除 ${name} 外，任何人都可以回答。`;
   }
-  return mine ? "Anyone else can answer it too." : "Anyone can answer it.";
+  return mine ? "任何其他人也可以回答。" : "任何人都可以回答。";
 }
 
 /**
@@ -172,7 +217,7 @@ export function attentionUnownedAudienceText(
 ) {
   const responders = attentionResponderText(item, description, userLabelMap);
   if (!responders) return description.text;
-  return description.kind === "pool" ? `No owner yet. ${responders}` : `${description.text}. ${responders}`;
+  return description.kind === "pool" ? `暂无负责人。${responders}` : `${description.text}。${responders}`;
 }
 
 /**
@@ -186,7 +231,7 @@ export function attentionAudienceLineNamesResponders(item: AttentionItem, curren
 
 /** Display name for a person on a receipt; never an ID. */
 function receiptUserLabel(userId: string | null | undefined, userLabelMap?: ReadonlyMap<string, string> | null) {
-  return (userId ? userLabelMap?.get(userId) : null) ?? "someone";
+  return (userId ? userLabelMap?.get(userId) : null) ?? "某人";
 }
 
 /**
@@ -194,7 +239,7 @@ function receiptUserLabel(userId: string | null | undefined, userLabelMap?: Read
  * @scott", "Withdrawn by @scott", "Transferred to @riley by @scott".
  */
 export function attentionReceiptLine(receipt: AttentionReceipt, userLabelMap?: ReadonlyMap<string, string> | null) {
-  return attentionReceiptText({
+  return attentionReceiptTextZh({
     outcome: receipt.outcome,
     actorLabel: receiptUserLabel(receipt.actorUserId, userLabelMap),
     transferredToLabel: receipt.transferredToUserId ? receiptUserLabel(receipt.transferredToUserId, userLabelMap) : null,

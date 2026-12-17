@@ -22,7 +22,7 @@ export function AttentionObligationEvidence({
   if (!evidence?.length) return null;
   return (
     <ul
-      aria-label="Part of this request"
+      aria-label="此请求的组成部分"
       data-attention-obligation={item.obligationKey ?? undefined}
       className={cn("space-y-1 border-l-2 border-border pl-3 text-xs leading-5 text-muted-foreground", className)}
     >

@@ -254,7 +254,7 @@ export function AttentionInteractionResolver({
     return (
       <div className="space-y-3 py-3">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading decision…
+          <Loader2 className="h-3.5 w-3.5 animate-spin" /> 正在加载决策…
         </div>
         <DecisionCardFooter leading={footerSlot} />
       </div>
@@ -265,7 +265,7 @@ export function AttentionInteractionResolver({
     return (
       <div className="space-y-3 py-3">
         <p className="text-xs text-muted-foreground">
-          This decision is no longer available — it may have been resolved elsewhere.
+          此决策已不可用——可能已在其他地方处理。
         </p>
         <DecisionCardFooter leading={footerSlot} />
       </div>

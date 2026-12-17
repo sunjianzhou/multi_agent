@@ -148,14 +148,14 @@ export function useClaimAttentionItem(companyId: string | null | undefined) {
     mutationFn: (item: AttentionItem) => attentionApi.claim(companyId!, item.sourceKind, item.subject.id),
     onSuccess: (_result, item) => {
       toasts?.pushToast({
-        title: "Claimed",
-        body: item.subject.title ? `${item.subject.title} is now in For you.` : "The card is now in For you.",
+        title: "已认领",
+        body: item.subject.title ? `${item.subject.title} 现在在“为你”中。` : "此卡片现在在“为你”中。",
         tone: "success",
       });
     },
     onError: (error) => {
       toasts?.pushToast({
-        title: "Could not claim this card",
+        title: "无法认领此卡片",
         body: error instanceof Error ? error.message : undefined,
         tone: "error",
       });
@@ -177,7 +177,7 @@ export function useDismissAttentionReceipt(companyId: string | null | undefined)
     mutationFn: (receipt: AttentionReceipt) => inboxDismissalsApi.dismiss(companyId!, receipt.dismissalKey),
     onError: (error) => {
       toasts?.pushToast({
-        title: "Could not dismiss this receipt",
+        title: "无法忽略此回执",
         body: error instanceof Error ? error.message : undefined,
         tone: "error",
       });
@@ -206,9 +206,9 @@ export interface AttentionWithdrawAllResult {
 }
 
 const CLOSE_TOAST_TITLE: Record<AttentionCloseMode, string> = {
-  withdraw: "Request withdrawn",
-  archive: "Archived for you",
-  snooze: "Snoozed for you",
+  withdraw: "请求已撤回",
+  archive: "已为你归档",
+  snooze: "已为你暂缓",
 };
 
 /**
@@ -261,13 +261,13 @@ export function useAttentionCloseActions(
       onRestored?.(item);
       toasts?.pushToast({
         id: `attention-restore-${item.id}`,
-        title: "Restored",
+        title: "已恢复",
         body: item.subject.title ?? undefined,
         tone: "info",
       });
     } catch (error) {
       restored = false;
-      toasts?.pushToast({ title: "Could not restore this card", body: errorBody(error), tone: "error" });
+      toasts?.pushToast({ title: "无法恢复此卡片", body: errorBody(error), tone: "error" });
     }
     invalidate();
     return restored;
@@ -289,16 +289,16 @@ export function useAttentionCloseActions(
         dedupeKey: `attention-close-${item.dismissalKey}`,
         title: CLOSE_TOAST_TITLE[mode],
         body: mode === "snooze" && result.until
-          ? `Back ${new Date(result.until).toLocaleString()}.`
+          ? `${new Date(result.until).toLocaleString()} 恢复。`
           : item.subject.title ?? undefined,
         tone: mode === "withdraw" ? "success" : "info",
-        ...(mode === "withdraw" ? {} : { ttlMs: 8000, action: { label: "Undo", onClick: () => void restore(item) } }),
+        ...(mode === "withdraw" ? {} : { ttlMs: 8000, action: { label: "撤销", onClick: () => void restore(item) } }),
       });
     },
     onError: (error, { item, mode }) => {
       onCloseFailed?.(item, mode);
       toasts?.pushToast({
-        title: mode === "withdraw" ? "Could not withdraw this request" : "Could not hide this card",
+        title: mode === "withdraw" ? "无法撤回此请求" : "无法隐藏此卡片",
         body: errorBody(error),
         tone: "error",
       });
@@ -311,13 +311,13 @@ export function useAttentionCloseActions(
       attentionApi.transfer(companyId!, item.sourceKind, item.subject.id, { userId, reason: reason?.trim() || undefined }),
     onSuccess: (_result, { item, userId }) => {
       toasts?.pushToast({
-        title: `Transferred to @${attentionUserLabel(userId, userLabelMap)}`,
+        title: `已转交给 @${attentionUserLabel(userId, userLabelMap)}`,
         body: item.subject.title ?? undefined,
         tone: "success",
       });
     },
     onError: (error) => {
-      toasts?.pushToast({ title: "Could not transfer this card", body: errorBody(error), tone: "error" });
+      toasts?.pushToast({ title: "无法转交此卡片", body: errorBody(error), tone: "error" });
     },
     onSettled: (_result, _error, { item }) => {
       invalidate();
@@ -350,11 +350,11 @@ export function useAttentionCloseActions(
       invalidate();
     }
     const notes = [
-      result.alreadyClosed.length ? `${result.alreadyClosed.length} already answered by someone else.` : null,
-      result.failed.length ? `${result.failed.length} could not be withdrawn.` : null,
+      result.alreadyClosed.length ? `${result.alreadyClosed.length} 个已由其他人回答。` : null,
+      result.failed.length ? `${result.failed.length} 个无法撤回。` : null,
     ].filter(Boolean).join(" ");
     toasts?.pushToast({
-      title: result.withdrawn.length === 1 ? "Withdrew 1 stale request" : `Withdrew ${result.withdrawn.length} stale requests`,
+      title: result.withdrawn.length === 1 ? "已撤回 1 个长期搁置请求" : `已撤回 ${result.withdrawn.length} 个长期搁置请求`,
       body: notes || undefined,
       tone: result.failed.length ? "error" : "success",
     });

@@ -89,8 +89,8 @@ describe("useAttentionCloseActions (PAP-749 task 2c)", () => {
     expect(result!.failed.map((entry) => entry.id)).toEqual(["c"]);
     expect(onClosed).toHaveBeenCalledTimes(1);
     expect(fixture.pushToast).toHaveBeenCalledWith(expect.objectContaining({
-      title: "Withdrew 1 stale request",
-      body: "1 already answered by someone else. 1 could not be withdrawn.",
+      title: "已撤回 1 个长期搁置请求",
+      body: "1 个已由其他人回答。 1 个无法撤回。",
       tone: "error",
     }));
   });
@@ -100,8 +100,8 @@ describe("useAttentionCloseActions (PAP-749 task 2c)", () => {
     await act(async () => { actions!.close({ item: item("a"), mode: "withdraw", reason: "" }); });
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
     expect(fixture.pushToast).toHaveBeenCalledWith(expect.objectContaining({
-      title: "Could not withdraw this request",
-      body: "Already answered by @Dotta",
+      title: "无法撤回此请求",
+      body: "已由 @Dotta 回答",
     }));
     expect(onClosed).not.toHaveBeenCalled();
   });

@@ -946,7 +946,7 @@ describe("IssueRecoveryActionCard owner-sticky retry lineage", () => {
     expect(progress?.getAttribute("data-recovery-max-attempts")).toBe("5");
     expect(progress?.textContent).toContain("Attempt 2 of 5");
     expect(node.querySelector("[data-testid='recovery-next-retry']")?.textContent).toBe(
-      "Next try in 3m",
+      "Next try 3 分钟后",
     );
   });
 
@@ -1047,7 +1047,7 @@ describe("IssueRecoveryActionCard owner-sticky retry lineage", () => {
     expect(node.textContent).toContain("RECOVERY NEEDED");
     expect(node.textContent).not.toContain("RECOVERY IN PROGRESS");
     const retry = node.querySelector("[data-testid='recovery-next-retry']");
-    expect(retry?.textContent).toBe("Retry missed 5m ago");
+    expect(retry?.textContent).toBe("Retry missed 5 分钟前");
     expect(retry?.getAttribute("data-recovery-retry-expired")).toBe("true");
     // Nothing may still read as an upcoming attempt or as needing no action.
     expect(node.textContent).not.toContain("Next try");

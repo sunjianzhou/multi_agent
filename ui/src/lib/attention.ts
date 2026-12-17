@@ -54,18 +54,18 @@ interface SourceMeta {
 }
 
 const SOURCE_META: Record<AttentionSourceKind, SourceMeta> = {
-  approval: { label: "Approval" },
-  decision: { label: "Decision" },
-  issue_thread_interaction: { label: "Decision requested" },
-  join_request: { label: "Join request" },
-  recovery_action: { label: "Recovery" },
+  approval: { label: "审批" },
+  decision: { label: "决策" },
+  issue_thread_interaction: { label: "请求决策" },
+  join_request: { label: "加入申请" },
+  recovery_action: { label: "恢复" },
   // Read compatibility for persisted decisions from the retired feature.
-  productivity_review: { label: "Task" },
-  blocker_attention: { label: "Blocked dependency" },
-  review: { label: "Review" },
-  failed_run: { label: "Failed run" },
-  budget_alert: { label: "Budget" },
-  agent_error_alert: { label: "Agent error" },
+  productivity_review: { label: "任务" },
+  blocker_attention: { label: "阻塞依赖" },
+  review: { label: "审查" },
+  failed_run: { label: "失败的运行" },
+  budget_alert: { label: "预算" },
+  agent_error_alert: { label: "Agent 错误" },
 };
 
 export function sourceMeta(kind: AttentionSourceKind): SourceMeta {
@@ -80,10 +80,10 @@ interface SeverityStyle {
 }
 
 const SEVERITY_STYLE: Record<AttentionSeverity, SeverityStyle> = {
-  critical: { accent: "bg-red-500", dot: "bg-red-500", label: "Critical" },
-  high: { accent: "bg-orange-500", dot: "bg-orange-500", label: "High" },
-  medium: { accent: "bg-yellow-500", dot: "bg-yellow-500", label: "Medium" },
-  low: { accent: "bg-blue-500", dot: "bg-blue-500", label: "Low" },
+  critical: { accent: "bg-red-500", dot: "bg-red-500", label: "紧急" },
+  high: { accent: "bg-orange-500", dot: "bg-orange-500", label: "高" },
+  medium: { accent: "bg-yellow-500", dot: "bg-yellow-500", label: "中" },
+  low: { accent: "bg-blue-500", dot: "bg-blue-500", label: "低" },
 };
 
 export function severityStyle(severity: AttentionSeverity): SeverityStyle {
@@ -193,10 +193,6 @@ function quote(text: string | null | undefined): string | null {
   return `“${trimmed}”`;
 }
 
-function countNoun(count: number, singular: string): string {
-  return `${count} ${count === 1 ? singular : `${singular}s`}`;
-}
-
 /**
  * A concise human-readable detail line for a row, e.g.
  *   "2 questions — “Which auth provider…”"
@@ -216,21 +212,22 @@ export function attentionDetailLine(item: AttentionItem): string | null {
       return quote(detail.promptExcerpt);
     case "checkbox_confirmation": {
       const q = quote(detail.promptExcerpt);
-      return q ? `${countNoun(detail.optionCount, "option")} — ${q}` : countNoun(detail.optionCount, "option");
+      const label = `${detail.optionCount} 个选项`;
+      return q ? `${label} — ${q}` : label;
     }
     case "questions": {
       const q = quote(detail.firstQuestionText);
-      const label = countNoun(detail.questionCount, "question");
+      const label = `${detail.questionCount} 个问题`;
       return q ? `${label} — ${q}` : label;
     }
     case "suggested_tasks": {
       const q = quote(detail.firstTaskTitle);
-      const label = countNoun(detail.taskCount, "suggested task");
+      const label = `${detail.taskCount} 个建议任务`;
       return q ? `${label} — ${q}` : label;
     }
     case "item_verdicts": {
       const q = quote(detail.promptExcerpt);
-      const label = `${countNoun(detail.itemCount, "item")} to verdict`;
+      const label = `${detail.itemCount} 个项目待判定`;
       return q ? `${label} — ${q}` : label;
     }
     case "failed_run":
@@ -243,11 +240,11 @@ export function attentionDetailLine(item: AttentionItem): string | null {
       const b = detail.blockingIssue;
       if (!b) return null;
       const id = b.identifier ? `${b.identifier} ` : "";
-      return b.title ? `Blocked by ${id}${b.title}` : b.identifier ? `Blocked by ${b.identifier}` : null;
+      return b.title ? `被 ${id}${b.title} 阻塞` : b.identifier ? `被 ${b.identifier} 阻塞` : null;
     }
     case "budget":
       // Budget amounts are cents, like the Spend line of the budget card.
-      return `${Math.round(detail.observedPercent)}% of budget used (${formatCents(detail.amountObserved)} / ${formatCents(detail.amountLimit)})`;
+      return `预算已用 ${Math.round(detail.observedPercent)}%（${formatCents(detail.amountObserved)} / ${formatCents(detail.amountLimit)}）`;
     case "generic":
       return quote(detail.summaryExcerpt);
     default:
@@ -376,9 +373,9 @@ export function buildDeskShelves(items: AttentionItem[], now: number): DeskShelf
   const earlier = rest.filter((item) => !attentionIsNewToday(item, now));
 
   const shelves: DeskShelf[] = [];
-  if (decideNow.length > 0) shelves.push({ key: "desk:decide-now", label: "Decide now", items: decideNow });
-  if (newToday.length > 0) shelves.push({ key: "desk:new-today", label: "New today", items: newToday });
-  if (earlier.length > 0) shelves.push({ key: "desk:earlier", label: "Earlier", items: earlier });
+  if (decideNow.length > 0) shelves.push({ key: "desk:decide-now", label: "立即决定", items: decideNow });
+  if (newToday.length > 0) shelves.push({ key: "desk:new-today", label: "今日新增", items: newToday });
+  if (earlier.length > 0) shelves.push({ key: "desk:earlier", label: "更早", items: earlier });
   return shelves;
 }
 
@@ -418,17 +415,17 @@ export function attentionIdleDays(item: AttentionItem, now: number): number {
 export type DecideByPreset = "today" | "this_week" | "whenever";
 
 export const DECIDE_BY_OPTIONS: ReadonlyArray<[DecideByPreset, string]> = [
-  ["today", "Today"],
-  ["this_week", "This week"],
-  ["whenever", "Whenever"],
+  ["today", "今天"],
+  ["this_week", "本周"],
+  ["whenever", "随时"],
 ];
 
 /** Human label for any stored `decideBy` value (preset or `YYYY-MM-DD`). */
 export function decideByLabel(decideBy: string | null): string {
-  if (!decideBy) return "Not set";
-  if (decideBy === "today") return "Today";
-  if (decideBy === "this_week") return "This week";
-  if (decideBy === "whenever") return "Whenever";
+  if (!decideBy) return "未设置";
+  if (decideBy === "today") return "今天";
+  if (decideBy === "this_week") return "本周";
+  if (decideBy === "whenever") return "随时";
   if (/^\d{4}-\d{2}-\d{2}$/.test(decideBy)) {
     const parsed = new Date(`${decideBy}T00:00:00.000Z`);
     return Number.isFinite(parsed.getTime())
@@ -447,11 +444,11 @@ export function decideByLabel(decideBy: string | null): string {
 export type AttentionDateRangeId = "all" | "today" | "yesterday" | "last_7_days" | "this_month" | "custom";
 
 export const ATTENTION_DATE_RANGE_OPTIONS: ReadonlyArray<[AttentionDateRangeId, string]> = [
-  ["all", "All"],
-  ["today", "Today"],
-  ["yesterday", "Yesterday"],
-  ["last_7_days", "Last 7 days"],
-  ["this_month", "This month"],
+  ["all", "全部"],
+  ["today", "今天"],
+  ["yesterday", "昨天"],
+  ["last_7_days", "最近 7 天"],
+  ["this_month", "本月"],
 ];
 
 export interface AttentionActivityBounds {
@@ -527,16 +524,16 @@ export type AttentionSortOrder = "newest" | "oldest";
 
 /** Ordered list used to render the group-by picker (label + value). */
 export const ATTENTION_GROUP_BY_OPTIONS: ReadonlyArray<[AttentionGroupBy, string]> = [
-  ["none", "None"],
-  ["date", "Date"],
-  ["type", "Type"],
-  ["project", "Project"],
-  ["severity", "Severity"],
+  ["none", "无"],
+  ["date", "日期"],
+  ["type", "类型"],
+  ["project", "项目"],
+  ["severity", "严重程度"],
 ];
 
 export const ATTENTION_SORT_OPTIONS: ReadonlyArray<[AttentionSortOrder, string]> = [
-  ["newest", "Newest first"],
-  ["oldest", "Oldest first"],
+  ["newest", "最新优先"],
+  ["oldest", "最早优先"],
 ];
 
 /**
@@ -824,10 +821,10 @@ const DATE_BUCKET_ORDER = ["today", "yesterday", "this_week", "earlier"] as cons
 type DateBucket = (typeof DATE_BUCKET_ORDER)[number];
 
 const DATE_BUCKET_LABELS: Record<DateBucket, string> = {
-  today: "Today",
-  yesterday: "Yesterday",
-  this_week: "This week",
-  earlier: "Earlier",
+  today: "今天",
+  yesterday: "昨天",
+  this_week: "本周",
+  earlier: "更早",
 };
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -847,10 +844,10 @@ export function attentionDateBucket(activityAt: string, now: number): DateBucket
 }
 
 const SEVERITY_LABEL: Record<AttentionSeverity, string> = {
-  critical: "Critical",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
+  critical: "紧急",
+  high: "高",
+  medium: "中",
+  low: "低",
 };
 
 /**
@@ -909,7 +906,7 @@ export function groupAttentionItems(
         ? { key: `type:${item.sourceKind}`, label: sourceMeta(item.sourceKind).label }
         : item.project
           ? { key: `project:${item.project.id}`, label: item.project.name }
-          : { key: `project:${NO_GROUP_SENTINEL}`, label: "No project" };
+          : { key: `project:${NO_GROUP_SENTINEL}`, label: "无项目" };
     const existing = groups.get(resolved.key);
     const ts = attentionActivityTimestamp(item);
     if (existing) {

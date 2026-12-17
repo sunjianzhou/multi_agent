@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { attentionReceiptText, type AttentionItem, type DecisionHistoryItem } from "@paperclipai/shared";
+import type { AttentionItem, DecisionHistoryItem } from "@paperclipai/shared";
+import { attentionReceiptTextZh } from "./attention-views";
 import {
   COORDINATOR_RECENT_DECISION_MS,
   DECISION_HISTORY_OUTCOME_OPTIONS,
@@ -51,13 +52,13 @@ describe("Decision history presentation (PAP-749 task 2e)", () => {
   }) as DecisionHistoryItem;
 
   it("offers Withdrawn, Expired and Closed with task as separate outcome filters", () => {
-    expect(DECISION_HISTORY_OUTCOME_OPTIONS.map((option) => option.label)).toEqual(expect.arrayContaining(["Withdrawn", "Expired", "Closed with task"]));
-    expect(DECISION_HISTORY_OUTCOME_OPTIONS.find((option) => option.label === "Closed with task")?.value).toBe("issue_closed");
+    expect(DECISION_HISTORY_OUTCOME_OPTIONS.map((option) => option.label)).toEqual(expect.arrayContaining(["已撤回", "已过期", "随任务关闭"]));
+    expect(DECISION_HISTORY_OUTCOME_OPTIONS.find((option) => option.label === "随任务关闭")?.value).toBe("issue_closed");
   });
 
   it("names who withdrew a card and keeps every other label", () => {
     const labels = new Map([["scott", "Scott"]]);
-    expect(decisionHistoryHeadline(entry({}), labels)).toBe("Withdrawn by @Scott");
+    expect(decisionHistoryHeadline(entry({}), labels)).toBe("由 @Scott 撤回");
     expect(decisionHistoryHeadline(entry({ resolvedByUserId: null, label: "Withdrawn" }), labels)).toBe("Withdrawn");
     expect(decisionHistoryHeadline(entry({ resultOutcome: null, label: "Approved", outcome: "accepted" }), labels)).toBe("Approved");
   });
@@ -65,13 +66,13 @@ describe("Decision history presentation (PAP-749 task 2e)", () => {
   it("names who acted with the receipt's verb for the same action (PAP-767)", () => {
     const labels = new Map([["scott", "Scott"], ["dotta", "Dotta"]]);
     const approved = entry({ resultOutcome: null, label: "Approved", outcome: "accepted", action: { outcome: "approved", detail: null } });
-    expect(decisionHistoryHeadline(approved, labels)).toBe("Approved by @Scott");
-    expect(decisionHistoryHeadline(approved, labels)).toBe(attentionReceiptText({ outcome: "approved", actorLabel: "Scott" }));
+    expect(decisionHistoryHeadline(approved, labels)).toBe("已批准 · @Scott");
+    expect(decisionHistoryHeadline(approved, labels)).toBe(attentionReceiptTextZh({ outcome: "approved", actorLabel: "Scott" }));
     const keptPaused = entry({ sourceKind: "approval", resultOutcome: null, label: "Kept paused", outcome: "rejected",
       resolvedByUserId: "dotta", action: { outcome: "kept_paused", detail: null } });
-    expect(decisionHistoryHeadline(keptPaused, labels)).toBe("Kept paused by @Dotta");
+    expect(decisionHistoryHeadline(keptPaused, labels)).toBe("保持暂停 · @Dotta");
     const decided = entry({ sourceKind: "decision", resultOutcome: null, label: "Ship it", outcome: "decided", action: { outcome: "decided", detail: "Ship it" } });
-    expect(decisionHistoryHeadline(decided, labels)).toBe("Decided by @Scott: Ship it");
+    expect(decisionHistoryHeadline(decided, labels)).toBe("已决定 · @Scott：Ship it");
     // An expired card has no actor: the label stays.
     expect(decisionHistoryHeadline(entry({ resultOutcome: null, label: "Expired", outcome: "expired", resolvedByUserId: null, action: null }), labels)).toBe("Expired");
   });
@@ -96,19 +97,19 @@ describe("Decision history presentation (PAP-749 task 2e)", () => {
       subject: { id: "t", kind: "issue", title: "Today's weather forecast", metadata: {} }, relatedIssue: null,
       detail: { kind: "blocker", blockingIssue: null, blockedTaskCount: 0, images: [] },
     } as unknown as AttentionItem;
-    expect(coordinatorCardTitle(blocker)).toBe("Get “Today's weather forecast” moving again");
-    expect(coordinatorCardDetail(blocker, null)).toBe("No one is working on it. Unblock it, reassign it, or nudge its owner.");
+    expect(coordinatorCardTitle(blocker)).toBe("让“Today's weather forecast”重新推进");
+    expect(coordinatorCardDetail(blocker, null)).toBe("没有人在处理。请解除阻塞、重新分配或提醒负责人。");
     const holding = { ...blocker, detail: { kind: "blocker", blockingIssue: null, blockedTaskCount: 2, images: [] } } as unknown as AttentionItem;
-    expect(coordinatorCardDetail(holding, null)).toBe("It's holding up 2 tasks, and no one is working on it. Unblock it, reassign it, or nudge its owner.");
+    expect(coordinatorCardDetail(holding, null)).toBe("它阻塞了 2 个任务，且没有人在处理。请解除阻塞、重新分配或提醒负责人。");
     const agentError = { ...blocker, sourceKind: "agent_error_alert", subject: { id: "a", kind: "agent", title: "Chief of Staff" },
       detail: { kind: "agent_error", agentName: "Chief of Staff", failureReasonExcerpt: null, images: [] } } as unknown as AttentionItem;
-    expect(coordinatorCardTitle(agentError)).toBe("Chief of Staff hit an error and needs help");
+    expect(coordinatorCardTitle(agentError)).toBe("Chief of Staff 遇到错误，需要帮助");
   });
 
   it("shows the task, or names an approval that has no task", () => {
     expect(decisionHistoryContext(entry({}))).toBe("PAP-1 · Launch copy");
     expect(decisionHistoryContext(entry({ sourceKind: "approval", issueId: null, issueIdentifier: null, issueTitle: null, title: "Hire a designer" })))
-      .toBe("Approval · Hire a designer");
+      .toBe("审批 · Hire a designer");
   });
 });
 

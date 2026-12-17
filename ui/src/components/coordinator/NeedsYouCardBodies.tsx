@@ -107,7 +107,7 @@ export function BlockedTaskCardBody({ item, companyId, agentMap, userLabelMap, l
     return <>
       {panel}
       <StalledReviewActions presentation="card" footerSlot={leading} issueId={item.subject.id} companyId={companyId}
-        reviewPolicy={readIssueReviewPolicyMetadata(item.subject.metadata)} approveLabel="Mark task done" onResolved={() => onResolved?.()} />
+        reviewPolicy={readIssueReviewPolicyMetadata(item.subject.metadata)} approveLabel="标记任务完成" onResolved={() => onResolved?.()} />
     </>;
   }
   return <>

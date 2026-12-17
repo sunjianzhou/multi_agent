@@ -50,7 +50,7 @@ export type InlineVerbsPresentation = "card" | "panel";
 
 function failedRunError(item: AttentionItem): string {
   const excerpt = item.detail?.kind === "failed_run" || item.detail?.kind === "agent_error" ? item.detail.failureReasonExcerpt : null;
-  return metadataString(item, "error") ?? metadataString(item, "errorReason") ?? excerpt ?? metadataString(item, "errorCode") ?? "The run failed";
+  return metadataString(item, "error") ?? metadataString(item, "errorReason") ?? excerpt ?? metadataString(item, "errorCode") ?? "运行失败";
 }
 
 /** Retry the failed run's task, and open the run log. */
@@ -85,7 +85,7 @@ export function FailedRunActions({
       const notStarted = taskRetryNotStartedReason(result);
       setRetryNotice(notStarted);
       toasts?.pushToast({
-        title: notStarted ? "Retry did not start" : "Retry requested",
+        title: notStarted ? "重试未启动" : "已请求重试",
         body: notStarted ?? item.relatedIssue?.identifier ?? undefined,
         tone: notStarted ? "info" : "success",
       });
@@ -95,14 +95,14 @@ export function FailedRunActions({
     },
     onError: (error) => {
       idempotencyKey.current = null;
-      toasts?.pushToast({ title: "Could not retry this run", body: error instanceof Error ? error.message : undefined, tone: "error" });
+      toasts?.pushToast({ title: "无法重试此次运行", body: error instanceof Error ? error.message : undefined, tone: "error" });
     },
   });
 
   if (presentation === "card") {
     const error = failedRunError(item);
     const reason = metadataString(item, "retryExhaustedReason");
-    const note = [reason && reason !== error ? reason : null, issueId ? "Retry starts a new run." : null].filter(Boolean).join(" ");
+    const note = [reason && reason !== error ? reason : null, issueId ? "重试会启动一次新的运行。" : null].filter(Boolean).join(" ");
     return <>
       <NeedsYouPanel>
         <NeedsYouPanelRow icon={<TriangleAlert className="text-destructive" />} title={error} />
@@ -113,13 +113,13 @@ export function FailedRunActions({
       <DecisionCardFooter leading={leading}>
         {item.subject.href && (
           <Button asChild variant={issueId ? "outline" : "default"} size="sm">
-            <Link to={item.subject.href}>View run</Link>
+            <Link to={item.subject.href}>查看运行</Link>
           </Button>
         )}
         {issueId && (
           <Button type="button" size="sm" disabled={retry.isPending} onClick={() => retry.mutate()}>
             {retry.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Retry run
+            重试运行
           </Button>
         )}
       </DecisionCardFooter>
@@ -133,7 +133,7 @@ export function FailedRunActions({
       {item.subject.href && (
         <Button asChild variant="outline" size="sm">
           <Link to={item.subject.href}>
-            Open run
+            打开运行
             <ExternalLink className="h-3.5 w-3.5" />
           </Link>
         </Button>
@@ -141,7 +141,7 @@ export function FailedRunActions({
       {issueId && (
         <Button type="button" size="sm" disabled={retry.isPending} onClick={() => retry.mutate()}>
           {retry.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
-          Retry
+          重试
         </Button>
       )}
     </ActionsFooter>
@@ -194,7 +194,7 @@ export function BudgetAlertActions({
       budgetsApi.resolveIncident(companyId, item.subject.id, input),
     onSuccess: (_result, input) => {
       toasts?.pushToast({
-        title: input.action === "keep_paused" ? (isWarning ? "Warning dismissed" : "Kept paused") : "Limit raised",
+        title: input.action === "keep_paused" ? (isWarning ? "已忽略警告" : "保持暂停") : "已提高限额",
         body: item.subject.title ?? undefined,
         tone: "success",
       });
@@ -203,14 +203,14 @@ export function BudgetAlertActions({
       onResolved?.();
     },
     onError: (error) => {
-      toasts?.pushToast({ title: "Could not update the budget", body: error instanceof Error ? error.message : undefined, tone: "error" });
+      toasts?.pushToast({ title: "无法更新预算", body: error instanceof Error ? error.message : undefined, tone: "error" });
     },
   });
 
   const limitInput = (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
       <label className="text-xs font-medium text-muted-foreground" htmlFor={`attention-budget-${item.id}`}>
-        New limit (USD)
+        新限额（USD）
       </label>
       <Input
         id={`attention-budget-${item.id}`}
@@ -231,30 +231,30 @@ export function BudgetAlertActions({
     return <>
       <NeedsYouPanel>
         <div className="flex items-baseline justify-between gap-3">
-          <span className="truncate text-(length:--text-compact) font-medium text-foreground">{`${formatCents(observed)} spent of ${formatCents(limit)}`}</span>
-          <span className="shrink-0 text-xs text-muted-foreground">{`${percent}% used`}</span>
+          <span className="truncate text-(length:--text-compact) font-medium text-foreground">{`已花费 ${formatCents(observed)} / ${formatCents(limit)}`}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">{`已使用 ${percent}%`}</span>
         </div>
-        <div className="h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Budget used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(percent, 100)}>
+        <div className="h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="已用预算" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(percent, 100)}>
           <div className={cn("h-full rounded-full", !isWarning || percent >= 100 ? "bg-destructive" : "bg-amber-500")} style={{ width: `${Math.min(percent, 100)}%` }} />
         </div>
         <NeedsYouPanelNote>
-          {[scope ? `${scope[0]!.toUpperCase()}${scope.slice(1)} limit` : "Limit", isWarning ? "Work continues until the limit is reached" : "New runs are paused"].join(" · ")}
+          {[scope ? `${({ company: "公司", project: "项目", agent: "Agent" } as Record<string, string>)[scope] ?? scope}限额` : "限额", isWarning ? "在达到限额前工作会继续" : "新的运行已暂停"].join(" · ")}
         </NeedsYouPanelNote>
         {raising ? limitInput : null}
-        {raising && tooLow ? <p className="text-xs text-destructive">The new limit must be more than the current spend.</p> : null}
+        {raising && tooLow ? <p className="text-xs text-destructive">新限额必须高于当前支出。</p> : null}
       </NeedsYouPanel>
       {footerContext}
       <DecisionCardFooter leading={leading}>
         <Button type="button" variant="ghost" size="sm" disabled={resolve.isPending} onClick={() => resolve.mutate({ action: "keep_paused" })}>
-          {isWarning ? "Dismiss warning" : "Keep paused"}
+          {isWarning ? "忽略警告" : "保持暂停"}
         </Button>
         {raising ? <>
-          <Button type="button" variant="outline" size="sm" disabled={resolve.isPending} onClick={() => setRaising(false)}>Cancel</Button>
+          <Button type="button" variant="outline" size="sm" disabled={resolve.isPending} onClick={() => setRaising(false)}>取消</Button>
           <Button type="button" size="sm" disabled={raiseDisabled} onClick={raise}>
             {resolve.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            {isWarning ? "Raise limit" : "Raise limit & resume"}
+            {isWarning ? "提高限额" : "提高限额并恢复"}
           </Button>
-        </> : <Button type="button" size="sm" disabled={resolve.isPending} onClick={() => setRaising(true)}>Increase limit…</Button>}
+        </> : <Button type="button" size="sm" disabled={resolve.isPending} onClick={() => setRaising(true)}>提高限额…</Button>}
       </DecisionCardFooter>
     </>;
   }
@@ -262,11 +262,11 @@ export function BudgetAlertActions({
   return (
     <div className="space-y-3" data-attention-budget-actions>
       <p className="text-sm text-muted-foreground">
-        {`Spend is ${formatCents(observed)} of a ${formatCents(limit)} limit.`}
-        {isWarning ? " This warning does not pause work." : " Work in this scope is paused."}
+        {`当前已花费 ${formatCents(observed)}，限额为 ${formatCents(limit)}。`}
+        {isWarning ? "此警告不会暂停工作。" : "此范围内的运行已暂停。"}
       </p>
       {limitInput}
-      {tooLow && <p className="text-xs text-destructive">The new limit must be more than the current spend.</p>}
+      {tooLow && <p className="text-xs text-destructive">新限额必须高于当前支出。</p>}
       <ActionsFooter leading={leading}>
         <Button
           type="button"
@@ -275,11 +275,11 @@ export function BudgetAlertActions({
           disabled={resolve.isPending}
           onClick={() => resolve.mutate({ action: "keep_paused" })}
         >
-          {isWarning ? "Dismiss warning" : "Keep paused"}
+          {isWarning ? "忽略警告" : "保持暂停"}
         </Button>
         <Button type="button" size="sm" disabled={raiseDisabled} onClick={raise}>
           {resolve.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowUpRight className="h-3.5 w-3.5" />}
-          {isWarning ? "Raise limit" : "Raise limit & resume"}
+          {isWarning ? "提高限额" : "提高限额并恢复"}
         </Button>
       </ActionsFooter>
     </div>

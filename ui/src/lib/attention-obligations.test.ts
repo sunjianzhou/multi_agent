@@ -100,13 +100,13 @@ describe("one card for each obligation (PAP-749 task 2d)", () => {
     const run = item("failed_run:run:r1", { sourceKind: "failed_run" });
     const blocked = item("blocker_attention:blocker:t2", { sourceKind: "blocker_attention" });
     const blockedOwner = item("blocker_attention:blocked-owner:t2", { sourceKind: "blocker_attention" });
-    expect(attentionEvidenceLabel(approval, review)).toBe("Task waiting on this approval");
-    expect(attentionEvidenceLabel(run, blocked)).toBe("Blocked by this run");
-    expect(attentionEvidenceLabel(blockedOwner, blocked)).toBe("Blocked work");
-    expect(attentionEvidenceLabel(run, item("failed_run:run:r2", { sourceKind: "failed_run" }))).toBe("Also failed");
+    expect(attentionEvidenceLabel(approval, review)).toBe("等待此审批的任务");
+    expect(attentionEvidenceLabel(run, blocked)).toBe("被此次运行阻塞");
+    expect(attentionEvidenceLabel(blockedOwner, blocked)).toBe("被阻塞的工作");
+    expect(attentionEvidenceLabel(run, item("failed_run:run:r2", { sourceKind: "failed_run" }))).toBe("也失败了");
     // PAP-768: a hard stop's Raise limit / Keep paused answer its override approval.
     const stop = item("budget_alert:budget:p1", { sourceKind: "budget_alert" });
-    expect(attentionEvidenceLabel(stop, item("approval:approval:b1"))).toBe("Approval this answers");
+    expect(attentionEvidenceLabel(stop, item("approval:approval:b1"))).toBe("此操作回应的审批");
     expect(attentionEvidenceText(review)).toEqual({
       title: "PAP-7 Ship the page",
       detail: "Issue is in review with a linked pending approval.",

@@ -36,9 +36,9 @@ interface StalledReviewActionsProps {
 }
 
 const ACTION_PAST_TENSE: Record<StalledReviewDecisionAction, string> = {
-  approve: "Review approved — issue marked done.",
-  request_changes: "Changes requested — issue returned to the assignee.",
-  send_back: "Sent back to work — issue returned to the assignee.",
+  approve: "评审已批准——任务已标记为完成。",
+  request_changes: "已请求修改——任务已退回给负责人。",
+  send_back: "已退回重做——任务已退回给负责人。",
 };
 
 /**
@@ -57,7 +57,7 @@ export function StalledReviewActions({
   footerSlot,
   onResolved,
   reviewPolicy,
-  approveLabel = "Approve",
+  approveLabel = "批准",
   presentation = "panel",
   className,
 }: StalledReviewActionsProps) {
@@ -81,8 +81,8 @@ export function StalledReviewActions({
     },
     onError: (error) => {
       pushToast({
-        title: "Could not record the review decision",
-        body: error instanceof Error ? error.message : "Please try again.",
+        title: "无法记录评审决策",
+        body: error instanceof Error ? error.message : "请重试。",
         tone: "error",
       });
     },
@@ -109,7 +109,7 @@ export function StalledReviewActions({
       ) : card ? null : (
         <Undo2 className="h-3.5 w-3.5" aria-hidden />
       )}
-      Send back to work
+      退回重做
     </Button>
   );
   const requestChanges = (
@@ -119,7 +119,7 @@ export function StalledReviewActions({
       size="sm"
       className={card ? undefined : "w-full border-amber-400/70 text-amber-900 hover:bg-amber-100 dark:border-amber-500/50 dark:text-amber-100 dark:hover:bg-amber-500/15 sm:w-auto sm:flex-1 @xl:flex-none"}
       disabled={pending || noteEmpty}
-      title={noteEmpty ? "Add a note to request changes" : undefined}
+      title={noteEmpty ? "请添加备注以请求修改" : undefined}
       onClick={() => decide.mutate("request_changes")}
       data-testid="stalled-review-request-changes"
     >
@@ -128,7 +128,7 @@ export function StalledReviewActions({
       ) : card ? null : (
         <RotateCcw className="h-3.5 w-3.5" aria-hidden />
       )}
-      Request changes
+      请求修改
     </Button>
   );
   const approve = (
@@ -169,7 +169,7 @@ export function StalledReviewActions({
       <Textarea
         value={note}
         onChange={(event) => setNote(event.target.value)}
-        placeholder="Add a note — required to request changes, optional otherwise…"
+        placeholder="添加备注——请求修改时必填，其他情况可选…"
         className="min-h-16 text-sm"
         data-testid="stalled-review-note"
         disabled={pending}

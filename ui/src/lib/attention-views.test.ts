@@ -61,20 +61,20 @@ describe("attention views (PAP-749 task 1b)", () => {
 
   it("answers Why me? for your own card from the audience reason", () => {
     expect(describeAttentionAudience(item({ kind: "user", userId: "scott", reason: "addressee" }), "scott"))
-      .toEqual({ kind: "mine", text: "Sent to you" });
+      .toEqual({ kind: "mine", text: "发送给你" });
     expect(describeAttentionAudience(item({ kind: "user", userId: "scott", reason: "reviewer" }), "scott"))
-      .toEqual({ kind: "mine", text: "You are the reviewer" });
+      .toEqual({ kind: "mine", text: "你是审查者" });
     expect(describeAttentionAudience(item({ kind: "user", userId: "scott", reason: "instigator" }), "scott"))
-      .toEqual({ kind: "mine", text: "You created the original task" });
+      .toEqual({ kind: "mine", text: "你创建了原始任务" });
     expect(describeAttentionAudience(item({ kind: "user", userId: "scott", reason: "escalation_owner" }), "scott"))
-      .toEqual({ kind: "mine", text: "You are the default decision owner" });
+      .toEqual({ kind: "mine", text: "你是默认决策负责人" });
   });
 
   it("names the project and budget escalation owners (PAP-749 task 1d)", () => {
     expect(describeAttentionAudience(item({ kind: "user", userId: "riley", reason: "project_owner" }), "riley"))
-      .toEqual({ kind: "mine", text: "You own this project's decisions" });
+      .toEqual({ kind: "mine", text: "你负责此项目的决策" });
     const budgetStop = item({ kind: "user", userId: "scott", reason: "budget_owner", alsoInCompany: true }, "budget_alert");
-    expect(describeAttentionAudience(budgetStop, "scott")).toEqual({ kind: "mine", text: "You own budget escalation" });
+    expect(describeAttentionAudience(budgetStop, "scott")).toEqual({ kind: "mine", text: "你负责预算升级" });
     // Company still shows the hard stop to everyone else, as "For @scott".
     expect(describeAttentionAudience(budgetStop, "dotta")).toEqual({ kind: "other", userId: "scott" });
     expect(attentionItemClaimable(budgetStop)).toBe(false);
@@ -99,17 +99,17 @@ describe("attention views (PAP-749 task 1b)", () => {
 
   it("says \"Transferred by\" on a card routed to you (PAP-749 plan §6)", () => {
     expect(describeAttentionAudience(item({ kind: "user", userId: "riley", reason: "addressee", transferredByUserId: "scott" }), "riley"))
-      .toEqual({ kind: "mine", text: "Transferred by", transferredByUserId: "scott" });
+      .toEqual({ kind: "mine", text: "由", transferredByUserId: "scott" });
   });
 
   it("phrases receipts with display names, never IDs", () => {
     const labels = new Map([["scott", "Scott"], ["riley", "Riley"]]);
     const receipt = (outcome: AttentionReceipt["outcome"], transferredToUserId: string | null = null) =>
       ({ outcome, actorUserId: "scott", transferredToUserId }) as AttentionReceipt;
-    expect(attentionReceiptLine(receipt("answered"), labels)).toBe("Answered by @Scott");
-    expect(attentionReceiptLine(receipt("withdrawn"), labels)).toBe("Withdrawn by @Scott");
-    expect(attentionReceiptLine(receipt("transferred", "riley"), labels)).toBe("Transferred to @Riley by @Scott");
-    expect(attentionReceiptLine(receipt("approved"), null)).toBe("Approved by @someone");
+    expect(attentionReceiptLine(receipt("answered"), labels)).toBe("已回答 · @Scott");
+    expect(attentionReceiptLine(receipt("withdrawn"), labels)).toBe("已撤回 · @Scott");
+    expect(attentionReceiptLine(receipt("transferred", "riley"), labels)).toBe("已转交 · @Scott → @Riley");
+    expect(attentionReceiptLine(receipt("approved"), null)).toBe("已批准 · @某人");
   });
 
   it("says who may answer in the same statement as why the card is here (PAP-767)", () => {
@@ -124,19 +124,19 @@ describe("attention views (PAP-749 task 1b)", () => {
 
     // NEE-15: the project owner's card is open to anyone, so others may answer it too.
     const owned = card({ kind: "user", userId: "dotta", reason: "project_owner" }, resolver());
-    expect(attentionResponderText(owned, describe_(owned, "dotta"))).toBe("Anyone else can answer it too.");
+    expect(attentionResponderText(owned, describe_(owned, "dotta"))).toBe("任何其他人也可以回答。");
     const sent = card({ kind: "user", userId: "dotta", reason: "addressee" }, resolver({ addresseeUserId: "dotta" }));
-    expect(attentionResponderText(sent, describe_(sent, "dotta"))).toBe("Only you can answer it.");
-    expect(attentionResponderText(sent, describe_(sent, "scott"), new Map([["dotta", "Dotta"]]))).toBe("Only @Dotta can answer it.");
+    expect(attentionResponderText(sent, describe_(sent, "dotta"))).toBe("只有你可以回答。");
+    expect(attentionResponderText(sent, describe_(sent, "scott"), new Map([["dotta", "Dotta"]]))).toBe("只有 @Dotta 可以回答。");
 
     // An ownerless card addressed to a napping agent names the agent and the board, once.
     const napping = card({ kind: "pool", userId: null, reason: "none" }, resolver({ addresseeAgentId: "agent-2", addresseeName: "Napping Agent" }));
     const pool = describe_(napping, "scott") as Extract<ReturnType<typeof describeAttentionAudience>, { kind: "pool" }>;
-    expect(attentionUnownedAudienceText(napping, pool)).toBe("No owner yet. Napping Agent or any board member can answer it.");
+    expect(attentionUnownedAudienceText(napping, pool)).toBe("暂无负责人。Napping Agent 或任何董事会成员都可以回答。");
     const boardOnly = card({ kind: "pool", userId: null, reason: "none" }, resolver({ effectiveResolverPolicy: "human_only" }));
-    expect(attentionUnownedAudienceText(boardOnly, pool)).toBe("No owner yet. Any board member can answer it.");
+    expect(attentionUnownedAudienceText(boardOnly, pool)).toBe("暂无负责人。任何董事会成员都可以回答。");
     const notCreator = card({ kind: "pool", userId: null, reason: "none" }, resolver({ effectiveResolverPolicy: "not_creator" }));
-    expect(attentionUnownedAudienceText(notCreator, pool)).toBe("No owner yet. Anyone except Watchdog can answer it.");
+    expect(attentionUnownedAudienceText(notCreator, pool)).toBe("暂无负责人。除 Watchdog 外，任何人都可以回答。");
     // A card with no resolver facts (an approval, a recovery) keeps the plain line.
     const approval = { ...item({ kind: "pool", userId: null, reason: "none" }, "approval"), resolverAudience: null } as AttentionItem;
     expect(attentionUnownedAudienceText(approval, pool)).toBe(ATTENTION_POOL_AUDIENCE_TEXT);
@@ -161,7 +161,7 @@ describe("attention views (PAP-749 task 1b)", () => {
   });
 
   it("phrases the Unassigned banner", () => {
-    expect(unassignedBannerText(1)).toBe("1 card needs an owner");
-    expect(unassignedBannerText(3)).toBe("3 cards need an owner");
+    expect(unassignedBannerText(1)).toBe("1 张卡片需要认领");
+    expect(unassignedBannerText(3)).toBe("3 张卡片需要认领");
   });
 });
