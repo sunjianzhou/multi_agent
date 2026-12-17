@@ -70,6 +70,12 @@ describe("built-in adapter login capabilities", () => {
   });
 });
 
+describe("built-in adapter model detection", () => {
+  it("wires a detectModel hook onto claude_local", () => {
+    expect(typeof requireServerAdapter("claude_local").detectModel).toBe("function");
+  });
+});
+
 describe("built-in runtime connection tool delivery", () => {
   const expectedStrategies = new Map([
     ["acpx_local", "environment"],
