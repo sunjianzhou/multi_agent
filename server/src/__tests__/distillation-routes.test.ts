@@ -7,11 +7,13 @@ import { distillationRoutes } from "../routes/distillation.js";
 const mocks = vi.hoisted(() => ({
   list: vi.fn(),
   confirm: vi.fn(),
+  create: vi.fn(),
 }));
 
 vi.mock("../services/distillation.js", () => ({
   listConclusions: (...args: unknown[]) => mocks.list(...args),
   confirmAndPublishConclusion: (...args: unknown[]) => mocks.confirm(...args),
+  recordConclusion: (...args: unknown[]) => mocks.create(...args),
 }));
 
 const companyId = "11111111-1111-4111-8111-111111111111";
@@ -51,6 +53,7 @@ describe("distillation routes", () => {
     vi.clearAllMocks();
     mocks.list.mockResolvedValue([]);
     mocks.confirm.mockResolvedValue({ id: conclusionId, status: "published" });
+    mocks.create.mockResolvedValue({ id: conclusionId, status: "draft" });
   });
 
   it("GET conclusions forwards to listConclusions", async () => {
@@ -79,6 +82,23 @@ describe("distillation routes", () => {
       .send({})
       .expect(403);
     expect(mocks.confirm).not.toHaveBeenCalled();
+  });
+
+  it("POST conclusions creates a push_conclusion draft for an agent", async () => {
+    const res = await request(makeApp(agentActor))
+      .post(`/api/companies/${companyId}/conclusions`)
+      .send({ issueId, topic: "t", finalConclusion: "c" })
+      .expect(201);
+
+    expect(mocks.create).toHaveBeenCalledTimes(1);
+    const [dbArg, coArg, body, opts] = mocks.create.mock.calls[0] as unknown[];
+    expect(coArg).toBe(companyId);
+    expect(body).toEqual({ issueId, topic: "t", finalConclusion: "c" });
+    expect(opts).toEqual({
+      source: "push_conclusion",
+      sourceAgentId: "44444444-4444-4444-8444-444444444444",
+    });
+    expect(res.body.conclusion.id).toBe(conclusionId);
   });
 
   it("GET issue conclusions forwards the issueId filter", async () => {

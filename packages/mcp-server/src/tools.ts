@@ -18,6 +18,7 @@ import {
   linkIssueApprovalSchema,
   decideEscalationInputSchema,
   escalateToHumanInputSchema,
+  recordConclusionInputSchema,
 } from "@paperclipai/shared";
 import { PaperclipApiClient } from "./client.js";
 import { formatErrorResponse, formatTextResponse } from "./format.js";
@@ -752,6 +753,28 @@ export function createToolDefinitions(client: PaperclipApiClient): ToolDefinitio
         client.requestJson(
           "POST",
           `/companies/${client.resolveCompanyId(companyId)}/decisions/${encodeURIComponent(decisionId)}/decide-escalation`,
+          { body },
+        ),
+    ),
+    makeTool(
+      "push_conclusion",
+      "Push a distilled conclusion (topic/disagreement/human_decision/final_conclusion) to the main agent, pending human confirmation",
+      z.object({ companyId: companyIdOptional }).merge(recordConclusionInputSchema),
+      async ({ companyId, ...body }) =>
+        client.requestJson(
+          "POST",
+          `/companies/${client.resolveCompanyId(companyId)}/conclusions`,
+          { body },
+        ),
+    ),
+    makeTool(
+      "record_decision",
+      "Record a structured decision conclusion (alias of push_conclusion)",
+      z.object({ companyId: companyIdOptional }).merge(recordConclusionInputSchema),
+      async ({ companyId, ...body }) =>
+        client.requestJson(
+          "POST",
+          `/companies/${client.resolveCompanyId(companyId)}/conclusions`,
           { body },
         ),
     ),
