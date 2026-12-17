@@ -935,6 +935,13 @@ describe("Claude runner defaults", () => {
   it.each(["agentCommand", "networkScope"])("rejects unsupported %s without fallback", key => {
     expect(() => resolveNewAgentRunner({ adapterType: "claude_local", target: mac, adapterConfig: { [key]: "configured" } })).toThrow(key);
   });
+  it("rejects followLocalRouting on the native runner and preserves it on Legacy", () => {
+    const adapterConfig = { followLocalRouting: true };
+    expect(() => resolveNewAgentRunner({ adapterType: "claude_local", target: mac, adapterConfig }))
+      .toThrow(expect.objectContaining({ status: 422, details: { code: "agent_runner_config_incompatible", fields: ["followLocalRouting"] } }));
+    expect(resolveNewAgentRunner({ adapterType: "claude_local", target: mac, runner: "legacy", adapterConfig }))
+      .toEqual({ adapterType: "claude_local", adapterConfig });
+  });
   it.each(["low", "medium", "high", "xhigh", "max"])("translates Claude effort %s and preserves it on an explicit Legacy switch", effort => {
     const native = resolveNewAgentRunner({ adapterType: "claude_local", target: mac, adapterConfig: { effort } });
     expect(native.adapterConfig.modelReasoningEffort).toBe(effort);
