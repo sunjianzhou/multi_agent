@@ -29,7 +29,7 @@ export function CoordinatorAgentSwitcher({ agent }: { agent: Agent }) {
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <Button variant="ghost" size="sm" className="min-w-0 max-w-full gap-1.5 px-1.5 text-foreground" aria-label={`Switch agent. Currently ${agent.name}`} aria-current="page" title="Switch agent">
+        <Button variant="ghost" size="sm" className="min-w-0 max-w-full gap-1.5 px-1.5 text-foreground" aria-label={`切换 Agent，当前为 ${agent.name}`} aria-current="page" title="切换 Agent">
           <AgentAvatar agent={agent} size={24} />
           <span data-agent-name className="truncate">{agent.name}</span>
           <ChevronDown className="size-4" />

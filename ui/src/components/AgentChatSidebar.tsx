@@ -41,9 +41,9 @@ export function AgentChatSidebar({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label={`${pinned ? "Unstar" : "Star"} ${agent.name}`}
+          aria-label={`${pinned ? "取消星标" : "星标"} ${agent.name}`}
           aria-pressed={pinned}
-          title={pinned ? "Unstar agent" : "Star agent to pin"}
+          title={pinned ? "取消星标该 Agent" : "星标 Agent 以置顶"}
           onClick={(event) => {
             event.stopPropagation();
             onToggleStar(agent.id);
@@ -59,15 +59,15 @@ export function AgentChatSidebar({
     );
   };
   return (
-    <section aria-label="Chats" className="group/chats flex flex-col gap-0.5">
+    <section aria-label="对话" className="group/chats flex flex-col gap-0.5">
       <div className="relative flex min-h-9 items-center px-4 py-1.5">
-        <span className="font-mono text-(length:--text-nano) font-medium uppercase tracking-widest text-muted-foreground/60">Chats</span>
+        <span className="font-mono text-(length:--text-nano) font-medium uppercase tracking-widest text-muted-foreground/60">对话</span>
         <Button
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label="Chat with an agent"
-          title="Chat with an agent"
+          aria-label="与 Agent 对话"
+          title="与 Agent 对话"
           onClick={onOpenChat}
           className="absolute right-2 top-(--pct-50) -translate-y-(--pct-50) text-muted-foreground opacity-0 group-hover/chats:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
         >

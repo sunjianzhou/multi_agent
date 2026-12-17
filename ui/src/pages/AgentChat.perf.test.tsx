@@ -856,9 +856,9 @@ describe("/chats duplicate read elimination, instant thread switch, and compact 
         </QueryClientProvider>,
       );
     });
-    const navLinks = [...container.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Agent conversations"] a[href*="/chats/"]')].map((el) => el.getAttribute("aria-label"));
-    expect(navLinks.indexOf("Open chat with Émile")).toBeGreaterThan(-1);
-    expect(navLinks.indexOf("Open chat with Émile")).toBeLessThan(navLinks.indexOf("Open chat with Zoe"));
+    const navLinks = [...container.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Agent 对话"] a[href*="/chats/"]')].map((el) => el.getAttribute("aria-label"));
+    expect(navLinks.indexOf("打开与 Émile 的对话")).toBeGreaterThan(-1);
+    expect(navLinks.indexOf("打开与 Émile 的对话")).toBeLessThan(navLinks.indexOf("打开与 Zoe 的对话"));
     await flushAnimationFrameWithPerCallbackMicrotasks();
     await act(async () => { await vi.advanceTimersByTimeAsync(250); });
     await flushAnimationFrameWithPerCallbackMicrotasks();
@@ -866,8 +866,8 @@ describe("/chats duplicate read elimination, instant thread switch, and compact 
     expect(mocks.chatBootstrap).toHaveBeenCalledWith(COMPANY_ID, expect.arrayContaining([firstChat.id, secondChat.id, thirdChat.id]));
 
     // Hovering Builder while the 10-task background batch is still in flight joins the batch without starting a duplicate request
-    const builderLink = container.querySelector<HTMLAnchorElement>('a[aria-label="Open chat with Builder"]')!;
-    const reviewerLink = container.querySelector<HTMLAnchorElement>('a[aria-label="Open chat with Reviewer"]')!;
+    const builderLink = container.querySelector<HTMLAnchorElement>('a[aria-label="打开与 Builder 的对话"]')!;
+    const reviewerLink = container.querySelector<HTMLAnchorElement>('a[aria-label="打开与 Reviewer 的对话"]')!;
     act(() => { builderLink.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })); });
     await act(async () => { await vi.advanceTimersByTimeAsync(130); });
     expect(mocks.chatBootstrap).toHaveBeenCalledTimes(1);

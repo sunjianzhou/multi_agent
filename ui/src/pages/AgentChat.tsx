@@ -183,7 +183,7 @@ export function AgentChat() {
       }).catch(error => {
         if (!cancelled) {
           captureOnboardingStepFailed({ step: "launch", reason: "greeting_failed" });
-          setGreetingError(error instanceof Error ? error.message : "The welcome could not start.");
+          setGreetingError(error instanceof Error ? error.message : "无法启动欢迎流程。");
         }
       });
     });
@@ -197,7 +197,7 @@ export function AgentChat() {
       recordAgentChatVisit(agent.companyId, userId, agent.id, chat.data?.id ?? null);
   }, [enabled, agent?.id, agent?.companyId, userId, session.isSuccess, chat.isSuccess, chat.data?.id]);
   const ensureIssue = useCallback(async () => {
-    if (!agent || !selectedCompanyId) throw new Error("Agent not found");
+    if (!agent || !selectedCompanyId) throw new Error("找不到 Agent");
     if (chat.data) return chat.data;
     const promise = (creating.current ??= agentChatsApi.ensure(
       selectedCompanyId,
@@ -220,14 +220,14 @@ export function AgentChat() {
     || chatView.kind === "reconnecting" || (!rosterAgent && historyView.kind === "reconnecting");
   if (!loaded || agents.isPending || session.isPending || historyAgent.isFetching && !agent || reconnecting)
     return (
-      <p className="text-sm text-muted-foreground">Loading conversation…</p>
+      <p className="text-sm text-muted-foreground">正在加载对话…</p>
     );
   if (!enabled && !chat.data)
     return (
       <p className="text-sm text-muted-foreground">
-        Agent Chat is disabled for this instance. An administrator can enable it in{" "}
-        <Link className="underline underline-offset-4" to="/company/settings/instance/experimental#experimental-enableAgentChat">Experimental settings</Link>.
-        {" "}Your workspace preference does not change Chat availability. Existing history remains available through task links.
+        此实例已关闭 Agent 对话。管理员可在{" "}
+        <Link className="underline underline-offset-4" to="/company/settings/instance/experimental#experimental-enableAgentChat">实验性设置</Link>中开启。
+        {" "}你的工作区偏好不会改变对话可用性。现有历史记录仍可通过任务链接访问。
       </p>
     );
   const failed = [agentsView, chatView, ...(rosterAgent ? [] : [historyView])].find((view) => view.kind === "error");
@@ -236,22 +236,22 @@ export function AgentChat() {
       <QueryErrorState
         size="page"
         error={failed.error}
-        action="load this conversation"
+        action="加载此对话"
         onRetry={failed.retry}
         retrying={failed.isFetching}
       />
     );
   if (!agent)
-    return <p className="text-sm text-destructive">Agent not found.</p>;
+    return <p className="text-sm text-destructive">找不到 Agent。</p>;
   if (chat.isPending)
     return (
-      <p className="text-sm text-muted-foreground">Loading conversation…</p>
+      <p className="text-sm text-muted-foreground">正在加载对话…</p>
     );
   return (
     <>
       {greetingError && <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
         <span>{greetingError}</span>
-        <Button variant="outline" size="sm" onClick={() => setGreetingAttempt(attempt => attempt + 1)}>Retry welcome</Button>
+        <Button variant="outline" size="sm" onClick={() => setGreetingAttempt(attempt => attempt + 1)}>重试欢迎</Button>
       </div>}
       <OnboardingWelcomeContext.Provider value={welcomeIssueId ? {
         runId: welcomeRun?.issueId === welcomeIssueId ? welcomeRun.runId : null,

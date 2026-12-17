@@ -13,7 +13,7 @@ function ActiveChatReferences({ children }: { children: ReactNode }) {
     for (const chat of chats.data ?? []) {
       const agent = agents.data?.find(candidate => candidate.id === chat.conversationAgentId);
       if (!agent) continue;
-      const reference = { label: `Chat with ${agent.name}`, href: `/chats/${encodeURIComponent(agentRouteRef(agent))}` };
+      const reference = { label: `与 ${agent.name} 对话`, href: `/chats/${encodeURIComponent(agentRouteRef(agent))}` };
       result.set(chat.id.toLowerCase(), reference);
       if (chat.identifier) result.set(chat.identifier.toLowerCase(), reference);
     }

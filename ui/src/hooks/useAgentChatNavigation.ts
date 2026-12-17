@@ -75,7 +75,7 @@ export function useStartAgentChat(companyId: string | null, userId: string | nul
     return () => { current.mounted = false; };
   }, [companyId, userId]);
   return useCallback(async ({ agent, body, files = [], runSettings, clientRequestId }: StartAgentChatMessage) => {
-    if (!companyId || agent.companyId !== companyId) throw new Error("Choose an agent from this company.");
+    if (!companyId || agent.companyId !== companyId) throw new Error("请选择当前公司的 Agent。");
     const current = scope.current;
     const chat = await agentChatsApi.ensure(companyId, agent.id);
     rememberChat(client, companyId, userId, agent.id, chat);
@@ -119,7 +119,7 @@ export function useOpenAgentChat(companyId: string | null, userId: string | null
   const navigate = useNavigate();
   const { isMobile, setSidebarOpen } = useSidebar();
   return useCallback(async (agent: Agent, signal?: AbortSignal) => {
-    if (!companyId || agent.companyId !== companyId) throw new Error("Choose an agent from this company.");
+    if (!companyId || agent.companyId !== companyId) throw new Error("请选择当前公司的 Agent。");
     if (signal?.aborted) return;
     const existing = client
       .getQueryData<Issue[]>(queryKeys.agentChats.list(companyId, userId))

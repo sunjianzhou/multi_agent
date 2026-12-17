@@ -228,7 +228,7 @@ describe("Mobile contextual section switchers", () => {
 
     const trigger = container.querySelector('[data-mobile-contextual-nav="agent-chat"]');
     expect(trigger).not.toBeNull();
-    expect(trigger?.getAttribute("aria-label")).toBe("Browse chats");
+    expect(trigger?.getAttribute("aria-label")).toBe("浏览对话");
     expect(trigger?.textContent).toContain("Chief of Staff");
     expect(trigger?.textContent).toContain("5");
   });
@@ -255,9 +255,9 @@ describe("Mobile contextual section switchers", () => {
     });
 
     const alert = container.querySelector('[role="alert"]');
-    expect(alert?.textContent).toContain("Some chat history couldn’t load.");
+    expect(alert?.textContent).toContain("部分对话记录无法加载。");
     const retryBtn = Array.from(alert!.querySelectorAll("button")).find((btn) =>
-      btn.textContent?.includes("Retry chat history"),
+      btn.textContent?.includes("重试加载对话记录"),
     ) as HTMLButtonElement;
     expect(retryBtn).toBeDefined();
     flushSync(() => {

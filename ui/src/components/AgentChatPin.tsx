@@ -22,8 +22,8 @@ export function AgentChatPin({ agent, pins, className, inline = false, showError
   const pinned = pins.keys.has(key);
   const Icon = pinned ? PinOff : Pin;
   return <>
-    <button type="button" aria-label={`${pinned ? "Unpin" : "Pin"} ${agent.name}`} aria-pressed={pinned}
-      title={`${pinned ? "Unpin" : "Pin"} ${agent.name}`} disabled={!pins.canPin}
+    <button type="button" aria-label={`${pinned ? "取消置顶" : "置顶"} ${agent.name}`} aria-pressed={pinned}
+      title={`${pinned ? "取消置顶" : "置顶"} ${agent.name}`} disabled={!pins.canPin}
       onClick={event => { event.preventDefault(); event.stopPropagation(); pins.toggle(key); }}
       className={cn(
         inline

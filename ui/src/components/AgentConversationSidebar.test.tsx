@@ -93,7 +93,7 @@ describe("AgentConversationSidebar row kebab menu", () => {
   }
 
   function openMenu(agentName: string) {
-    const trigger = container.querySelector<HTMLButtonElement>(`button[aria-label="More actions for ${agentName}"]`);
+    const trigger = container.querySelector<HTMLButtonElement>(`button[aria-label="${agentName} 的更多操作"]`);
     expect(trigger).toBeTruthy();
     act(() => {
       trigger!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, button: 0 }));
@@ -107,7 +107,7 @@ describe("AgentConversationSidebar row kebab menu", () => {
     const onConfigureAgent = vi.fn();
     renderSidebar({ onSelect, onConfigureAgent });
 
-    const nav = container.querySelector('nav[aria-label="Agent conversations"]');
+    const nav = container.querySelector('nav[aria-label="Agent 对话"]');
     expect(nav?.querySelectorAll("a")).toHaveLength(2);
 
     const trigger = openMenu("Antigravity");
@@ -118,11 +118,11 @@ describe("AgentConversationSidebar row kebab menu", () => {
     const actionLabels = [...(row?.querySelectorAll(".agent-contact-actions button") ?? [])].map((button) =>
       button.getAttribute("aria-label"),
     );
-    expect(actionLabels).toEqual(["More actions for Antigravity", "Pin Antigravity"]);
+    expect(actionLabels).toEqual(["Antigravity 的更多操作", "Pin Antigravity"]);
 
     const items = [...document.querySelectorAll<HTMLElement>('[role="menu"] [role="menuitem"]')];
     expect(items).toHaveLength(1);
-    expect(items[0]?.textContent).toBe("Configure Antigravity");
+    expect(items[0]?.textContent).toBe("配置 Antigravity");
     expect(items[0]?.getAttribute("href")).toBe("/PAP/agents/antigravity/runtime");
 
     act(() => {
@@ -140,21 +140,21 @@ describe("AgentConversationSidebar row kebab menu", () => {
     });
 
     const pinnedRow = container
-      .querySelector<HTMLButtonElement>('button[aria-label="More actions for Antigravity"]')
+      .querySelector<HTMLButtonElement>('button[aria-label="Antigravity 的更多操作"]')
       ?.closest(".agent-contact-pin-row");
     const unpinnedRow = container
-      .querySelector<HTMLButtonElement>('button[aria-label="More actions for Former Helper"]')
+      .querySelector<HTMLButtonElement>('button[aria-label="Former Helper 的更多操作"]')
       ?.closest(".agent-contact-pin-row");
     expect(
       [...(pinnedRow?.querySelectorAll(".agent-contact-actions button") ?? [])].map((button) =>
         button.getAttribute("aria-label"),
       ),
-    ).toEqual(["More actions for Antigravity", "Pin Antigravity", "调整 Antigravity 的顺序"]);
+    ).toEqual(["Antigravity 的更多操作", "Pin Antigravity", "调整 Antigravity 的顺序"]);
     expect(
       [...(unpinnedRow?.querySelectorAll(".agent-contact-actions button") ?? [])].map((button) =>
         button.getAttribute("aria-label"),
       ),
-    ).toEqual(["More actions for Former Helper", "Pin Former Helper"]);
+    ).toEqual(["Former Helper 的更多操作", "Pin Former Helper"]);
   });
 
   it("keeps kebab left of pin without overlap when pinnedAgentIds is passed without onReorderPins", () => {
@@ -163,13 +163,13 @@ describe("AgentConversationSidebar row kebab menu", () => {
     });
 
     const pinnedRow = container
-      .querySelector<HTMLButtonElement>('button[aria-label="More actions for Antigravity"]')
+      .querySelector<HTMLButtonElement>('button[aria-label="Antigravity 的更多操作"]')
       ?.closest(".agent-contact-pin-row");
     expect(
       [...(pinnedRow?.querySelectorAll(".agent-contact-actions button") ?? [])].map((button) =>
         button.getAttribute("aria-label"),
       ),
-    ).toEqual(["More actions for Antigravity", "Pin Antigravity"]);
+    ).toEqual(["Antigravity 的更多操作", "Pin Antigravity"]);
   });
 
   it("routes terminated agents to their configuration page by id", () => {
@@ -178,7 +178,7 @@ describe("AgentConversationSidebar row kebab menu", () => {
 
     const items = [...document.querySelectorAll<HTMLElement>('[role="menu"] [role="menuitem"]')];
     expect(items).toHaveLength(1);
-    expect(items[0]?.textContent).toBe("Configure Former Helper");
+    expect(items[0]?.textContent).toBe("配置 Former Helper");
     expect(items[0]?.getAttribute("href")).toBe("/PAP/agents/agent-2/runtime");
   });
 
@@ -192,7 +192,7 @@ describe("AgentConversationSidebar row kebab menu", () => {
     const row = container.querySelector(".agent-contact-row");
     expect(row?.className).not.toContain("pointer-coarse:pr-");
 
-    const badge = container.querySelector('[aria-label="12 unread messages from Antigravity"]');
+    const badge = container.querySelector('[aria-label="Antigravity 有 12 条未读消息"]');
     expect(badge?.className).toContain("pointer-coarse:absolute");
     expect(badge?.className).toContain("pointer-coarse:pointer-events-none");
   });
