@@ -5,9 +5,9 @@ import { instanceSettingsApi } from "@/api/instanceSettings";
 import { queryKeys } from "@/lib/queryKeys";
 
 function formatTimestamp(value: string | null | undefined): string {
-  if (!value) return "Unavailable";
+  if (!value) return "不可用";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unavailable";
+  if (Number.isNaN(date.getTime())) return "不可用";
   return new Intl.DateTimeFormat(undefined, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -24,27 +24,27 @@ function restartTimestamp(health: HealthStatus | undefined): string | null {
 
 function commitLabel(health: HealthStatus | undefined): string {
   const git = health?.serverInfo?.git;
-  if (!git?.available) return "Commit unavailable";
+  if (!git?.available) return "提交信息不可用";
   return `${git.shortSha} · ${git.subject}`;
 }
 
 function localChangesLabel(health: HealthStatus | undefined): string {
   const git = health?.serverInfo?.git;
-  if (!git?.available) return "Unavailable";
+  if (!git?.available) return "不可用";
   const localChanges = git.localChanges;
-  if (!localChanges) return "Change status unavailable";
-  if (!localChanges.available) return "Change status unavailable";
-  if (!localChanges.hasLocalChanges) return "Clean checkout";
+  if (!localChanges) return "变更状态不可用";
+  if (!localChanges.available) return "变更状态不可用";
+  if (!localChanges.hasLocalChanges) return "工作区干净";
 
   const parts = [
-    [localChanges.stagedFileCount, "staged"],
-    [localChanges.unstagedFileCount, "unstaged"],
-    [localChanges.untrackedFileCount, "untracked"],
+    [localChanges.stagedFileCount, "已暂存"],
+    [localChanges.unstagedFileCount, "未暂存"],
+    [localChanges.untrackedFileCount, "未跟踪"],
   ]
     .filter(([count]) => Number(count) > 0)
     .map(([count, label]) => `${count} ${label}`);
 
-  return parts.length > 0 ? `Local changes present (${parts.join(", ")})` : "Local changes present";
+  return parts.length > 0 ? `存在本地变更 (${parts.join(", ")})` : "存在本地变更";
 }
 
 function ServerInfoRow({
@@ -106,34 +106,34 @@ export function SidebarServerInfo() {
   const restartedAt = restartTimestamp(health);
   const restartedAtIsValid = isValidTimestamp(restartedAt);
   const lastRestartedLabel = healthUnavailable
-    ? "Health unavailable"
+    ? "健康检查不可用"
     : isWaitingForHealth
-      ? "Loading..."
+      ? "加载中..."
       : formatTimestamp(restartedAt);
   const commit = healthUnavailable
-    ? "Health unavailable"
+    ? "健康检查不可用"
     : isWaitingForHealth
-      ? "Loading..."
+      ? "加载中..."
       : commitLabel(health);
   const localChanges = healthUnavailable
-    ? "Health unavailable"
+    ? "健康检查不可用"
     : isWaitingForHealth
-      ? "Loading..."
+      ? "加载中..."
       : localChangesLabel(health);
 
   return (
     <div className="mt-2 border-t border-border pt-2">
       <p className="px-3 pb-1 pt-1 text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">
-        Server
+        服务器
       </p>
       <ServerInfoRow
         icon={Clock3}
-        label="Last restarted"
+        label="上次重启"
         value={lastRestartedLabel}
         dateTime={!healthUnavailable && !isWaitingForHealth && restartedAtIsValid ? restartedAt : null}
       />
-      <ServerInfoRow icon={GitCommit} label="Running commit" value={commit} />
-      <ServerInfoRow icon={FileDiff} label="Checkout state" value={localChanges} />
+      <ServerInfoRow icon={GitCommit} label="运行中的提交" value={commit} />
+      <ServerInfoRow icon={FileDiff} label="检出状态" value={localChanges} />
     </div>
   );
 }

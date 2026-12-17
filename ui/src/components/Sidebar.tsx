@@ -126,37 +126,37 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
 
   const tasksPrefetchHandlers = useInboxMinePrefetchHandlers(selectedCompanyId, { target: "issues" });
   const inboxPrefetchHandlers = useInboxMinePrefetchHandlers(selectedCompanyId, { target: "inbox" });
-  const chatItem = <SidebarNavItem to="/chats" label="Chat" icon={MessageCircle} badge={unreadChatCount} badgeLabel="unread chats" />;
+  const chatItem = <SidebarNavItem to="/chats" label="对话" icon={MessageCircle} badge={unreadChatCount} badgeLabel="未读对话" />;
   // Combined Inbox + Task List: Inbox is a view inside Tasks, so the
   // unread/failed-run badge rides on Tasks.
   const tasksItem = combinedInboxTasks ? (
     <SidebarNavItem
       to="/issues"
-      label="Tasks"
+      label="任务"
       icon={CircleCheck}
       badge={inboxBadge.inbox}
-      badgeLabel="unread"
+      badgeLabel="未读"
       badgeTone={inboxBadge.failedRuns > 0 ? "danger" : "default"}
       alert={inboxBadge.failedRuns > 0}
       linkHandlers={tasksPrefetchHandlers}
     />
   ) : (
-    <SidebarNavItem to="/issues" label="Tasks" icon={CircleCheck} />
+    <SidebarNavItem to="/issues" label="任务" icon={CircleCheck} />
   );
   const inboxItem = !combinedInboxTasks ? (
     <SidebarNavItem
       to="/inbox"
-      label="Inbox"
+      label="收件箱"
       icon={Inbox}
       badge={inboxBadge.inbox}
-      badgeLabel="unread"
+      badgeLabel="未读"
       badgeTone={inboxBadge.failedRuns > 0 ? "danger" : "default"}
       alert={inboxBadge.failedRuns > 0}
       linkHandlers={inboxPrefetchHandlers}
     />
   ) : null;
   // The classic dashboard. With Responsibilities as home that page takes the "Dashboard" name and this row is not shown.
-  const dashboardItem = <SidebarNavItem to="/dashboard" label="Dashboard" icon={LayoutDashboard} liveCount={liveRunCount} />;
+  const dashboardItem = <SidebarNavItem to="/dashboard" label="仪表盘" icon={LayoutDashboard} liveCount={liveRunCount} />;
 
   const pluginContext = {
     companyId: selectedCompanyId,
@@ -190,12 +190,12 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
             className="flex items-center gap-2.5 mx-2 rounded-lg px-2 py-1.5 pointer-coarse:py-1 text-(length:--text-compact) font-medium text-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
           >
             <SquarePen className="h-4 w-4 shrink-0" />
-            <span className="truncate">New Task</span>
+            <span className="truncate">新建任务</span>
           </button>
-          <SidebarNavItem to="/search" label="Search" icon={Search} />
+          <SidebarNavItem to="/search" label="搜索" icon={Search} />
           {responsibilitiesHome ? (
             <>
-              <SidebarNavItem to="/responsibilities" label="Dashboard" icon={Compass} />
+              <SidebarNavItem to="/responsibilities" label="仪表盘" icon={Compass} />
               {agentChatEnabled ? chatItem : null}
               {tasksItem}
               {inboxItem}
@@ -210,21 +210,21 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
           {showDecisions ? (
             <SidebarNavItem
               to="/decisions"
-              label="Decisions"
+              label="决策"
               icon={ListChecks}
               badge={attentionCount}
-              badgeLabel="decisions"
+              badgeLabel="决策"
             />
           ) : null}
           {showStatusCards ? (
-            <SidebarNavItem to="/status" label="Status" icon={LayoutGrid} textBadge="beta" />
+            <SidebarNavItem to="/status" label="状态" icon={LayoutGrid} textBadge="测试版" />
           ) : null}
           {conferenceRoomChatEnabled ? (
-            <SidebarNavItem to="/board-chat" label="Conference Room" icon={MessagesSquare} />
+            <SidebarNavItem to="/board-chat" label="会议室" icon={MessagesSquare} />
           ) : null}
         </div>
 
-        <SidebarSection label="Work" collapsible={{ open: workOpen, onOpenChange: setWorkOpen }}>
+        <SidebarSection label="工作" collapsible={{ open: workOpen, onOpenChange: setWorkOpen }}>
           {/* Agent Chat: Chat leads the Work group as a single row — the
               agents you talk to live in the Chat surface's own secondary rail
               (ChatContextualSidebar), not in the primary nav. */}
@@ -236,14 +236,14 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
           )}
           {streamlinedUiEnabled ? (
             <>
-              <SidebarNavItem to="/projects" label="Projects" icon={FolderOpen} />
+              <SidebarNavItem to="/projects" label="项目" icon={FolderOpen} />
               <SidebarStarredProjects />
             </>
           ) : null}
-          <SidebarNavItem to="/routines" label="Routines" icon={Repeat} />
-          <SidebarNavItem to="/artifacts" label="Artifacts" icon={Package} />
+          <SidebarNavItem to="/routines" label="例行任务" icon={Repeat} />
+          <SidebarNavItem to="/artifacts" label="产物" icon={Package} />
           {showGoalsLink ? (
-            <SidebarNavItem to="/goals" label="Goals" icon={Target} />
+            <SidebarNavItem to="/goals" label="目标" icon={Target} />
           ) : goalsLinkPending ? (
             <div
               data-testid="sidebar-goals-placeholder"
@@ -252,7 +252,7 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
             />
           ) : null}
           {showWorkspacesLink ? (
-            <SidebarNavItem to="/workspaces" label="Workspaces" icon={GitBranch} />
+            <SidebarNavItem to="/workspaces" label="工作区" icon={GitBranch} />
           ) : null}
           <PluginSlotOutlet
             slotTypes={["sidebar"]}
@@ -271,13 +271,13 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
 
         {streamlinedUiEnabled ? (
           <SidebarSection
-            label="Org"
+            label="组织"
             collapsible={{ open: organizationOpen, onOpenChange: setOrganizationOpen }}
           >
-            <SidebarNavItem to="/agents" label="Agents" icon={Users} />
-            <SidebarNavItem to="/skills" label="Skills" icon={Boxes} />
-            <SidebarNavItem to="/apps" label="Plugins" icon={Unplug} />
-            <SidebarNavItem to="/activity" label="Audit" icon={History} />
+            <SidebarNavItem to="/agents" label="Agent" icon={Users} />
+            <SidebarNavItem to="/skills" label="技能" icon={Boxes} />
+            <SidebarNavItem to="/apps" label="插件" icon={Unplug} />
+            <SidebarNavItem to="/activity" label="审计" icon={History} />
           </SidebarSection>
         ) : null}
 
@@ -290,16 +290,16 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
             <SidebarProjects />
             <SidebarAgents />
             <SidebarSection
-              label="Organization"
+              label="组织"
               collapsible={{ open: organizationOpen, onOpenChange: setOrganizationOpen }}
             >
-              <SidebarNavItem to="/org" label="Org" icon={Network} />
-              <SidebarNavItem to="/apps" label="Plugins" icon={Unplug} />
-              <SidebarNavItem to="/timeline" label="Timeline" icon={GanttChartSquare} />
-              <SidebarNavItem to="/costs" label="Costs" icon={DollarSign} />
-              <SidebarNavItem to="/activity" label="Activity" icon={History} />
-              <SidebarNavItem to="/activity/commentary" label="Commentary" icon={History} />
-              <SidebarNavItem to="/company/settings" label="Settings" icon={Settings} />
+              <SidebarNavItem to="/org" label="组织" icon={Network} />
+              <SidebarNavItem to="/apps" label="插件" icon={Unplug} />
+              <SidebarNavItem to="/timeline" label="时间线" icon={GanttChartSquare} />
+              <SidebarNavItem to="/costs" label="成本" icon={DollarSign} />
+              <SidebarNavItem to="/activity" label="活动" icon={History} />
+              <SidebarNavItem to="/activity/commentary" label="评论" icon={History} />
+              <SidebarNavItem to="/company/settings" label="设置" icon={Settings} />
             </SidebarSection>
           </>
         )}

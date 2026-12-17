@@ -142,11 +142,11 @@ function RecentTasksList({
       recordRecentTask(updated, userId, Date.now());
       await refreshIssueQueries(renameEntry.id);
       setRenameEntry(null);
-      toastActions?.pushToast({ title: "Task renamed", tone: "success" });
+      toastActions?.pushToast({ title: "任务已重命名", tone: "success" });
     } catch (error) {
       toastActions?.pushToast({
-        title: "Task rename failed",
-        body: errorMessage(error, "Unable to rename this task."),
+        title: "任务重命名失败",
+        body: errorMessage(error, "无法重命名此任务。"),
         tone: "error",
       });
     } finally {
@@ -165,8 +165,8 @@ function RecentTasksList({
       });
     } catch (error) {
       toastActions?.pushToast({
-        title: "Task archive failed",
-        body: errorMessage(error, "Unable to archive this task from the inbox."),
+        title: "任务归档失败",
+        body: errorMessage(error, "无法从收件箱归档此任务。"),
         tone: "error",
       });
     } finally {
@@ -196,13 +196,13 @@ function RecentTasksList({
             restartIssue.companyId,
           );
           if (!("id" in wakeResult)) {
-            throw new Error(wakeResult.message ?? "The assignee wake was skipped.");
+            throw new Error(wakeResult.message ?? "已跳过唤醒负责人。");
           }
         }
         setRestartWakeRetryPending(restartRetryStorageKey, entry.id, false);
-        toastActions?.pushToast({ title: "Task restarted", tone: "success" });
+        toastActions?.pushToast({ title: "任务已重启", tone: "success" });
       } else if (state.activePauseHold) {
-        throw new Error("This task is paused by a parent task. Restart it from the pause root.");
+        throw new Error("此任务被父任务暂停。请从暂停根任务处重启。");
       } else if (readRestartWakeRetryIssueIds(restartRetryStorageKey).has(entry.id)) {
         const restartIssue = await issuesApi.get(entry.id);
         if (restartIssue.assigneeAgentId) {
@@ -217,18 +217,18 @@ function RecentTasksList({
             restartIssue.companyId,
           );
           if (!("id" in wakeResult)) {
-            throw new Error(wakeResult.message ?? "The assignee wake was skipped.");
+            throw new Error(wakeResult.message ?? "已跳过唤醒负责人。");
           }
         }
         setRestartWakeRetryPending(restartRetryStorageKey, entry.id, false);
-        toastActions?.pushToast({ title: "Task restarted", tone: "success" });
+        toastActions?.pushToast({ title: "任务已重启", tone: "success" });
       } else {
         await issuesApi.createTreeHold(entry.id, {
           mode: "pause",
           reason: "Paused from Recent Tasks.",
           releasePolicy: { strategy: "manual" },
         });
-        toastActions?.pushToast({ title: "Task paused", tone: "success" });
+        toastActions?.pushToast({ title: "任务已暂停", tone: "success" });
       }
       await queryClient.invalidateQueries({
         queryKey: ["issues", "tree-control-state", entry.id],
@@ -236,8 +236,8 @@ function RecentTasksList({
       await queryClient.invalidateQueries({ queryKey: queryKeys.issues.summaries(companyId) });
     } catch (error) {
       toastActions?.pushToast({
-        title: "Task pause update failed",
-        body: errorMessage(error, "Unable to pause or restart this task."),
+        title: "任务暂停状态更新失败",
+        body: errorMessage(error, "无法暂停或重启此任务。"),
         tone: "error",
       });
     } finally {
@@ -252,7 +252,7 @@ function RecentTasksList({
       label={entry.title}
       iconNode={entry.displayStatus === "monitoring" && !liveIssueIds.has(entry.id) ? <StatusIcon {...taskStatusIconProps(entry)} /> : undefined}
       trailing={entry.status === "in_review" && entry.externalConversationState === "waiting"
-        ? <span className="text-xs text-muted-foreground">Idle</span> : undefined}
+        ? <span className="text-xs text-muted-foreground">空闲</span> : undefined}
       className="sidebar-action-link pointer-coarse:pr-8"
       liveCount={liveIssueIds.has(entry.id) ? 1 : undefined}
     />
@@ -262,7 +262,7 @@ function RecentTasksList({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label={`More actions for ${entry.title}`}
+          aria-label={`${entry.title} 的更多操作`}
           className="sidebar-action-menu absolute right-2 top-(--pct-50) z-10 -translate-y-(--pct-50) text-muted-foreground pointer-events-none opacity-0 transition-opacity hover:bg-sidebar-accent dark:hover:bg-sidebar-accent hover:text-foreground focus-visible:pointer-events-auto focus-visible:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:before:hidden group-hover/recent-task:pointer-events-auto group-hover/recent-task:opacity-100 group-focus-within/recent-task:pointer-events-auto group-focus-within/recent-task:opacity-100 data-[state=open]:pointer-events-auto data-[state=open]:bg-sidebar-accent data-[state=open]:text-foreground data-[state=open]:opacity-100"
         >
           <MoreHorizontal aria-hidden="true" />
@@ -278,7 +278,7 @@ function RecentTasksList({
           onSelect={() => beginRename(entry)}
         >
           <Pencil aria-hidden="true" />
-          Rename
+          重命名
         </DropdownMenuItem>
         <DropdownMenuItem
           className={RECENT_TASK_MENU_ITEM_CLASS}
@@ -286,7 +286,7 @@ function RecentTasksList({
           onSelect={() => void archiveTask(entry)}
         >
           <Archive aria-hidden="true" />
-          Archive
+          归档
         </DropdownMenuItem>
         <DropdownMenuItem
           className={RECENT_TASK_MENU_ITEM_CLASS}
@@ -294,7 +294,7 @@ function RecentTasksList({
           onSelect={() => void toggleTaskPause(entry)}
         >
           <RefreshCw aria-hidden="true" />
-          Pause/Restart
+          暂停/重启
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -303,7 +303,7 @@ function RecentTasksList({
 
   return (
     <>
-      <SidebarSection label="Recent Tasks">
+      <SidebarSection label="最近任务">
         {entries.map(renderTaskRow)}
       </SidebarSection>
 
@@ -316,12 +316,12 @@ function RecentTasksList({
         <DialogContent className="sm:max-w-md">
           <form className="grid gap-4" onSubmit={(event) => void submitRename(event)}>
             <DialogHeader>
-              <DialogTitle>Rename task</DialogTitle>
-              <DialogDescription>Choose a short, clear name for this task.</DialogDescription>
+              <DialogTitle>重命名任务</DialogTitle>
+              <DialogDescription>为这个任务起一个简洁清晰的名称。</DialogDescription>
             </DialogHeader>
             <Input
               autoFocus
-              aria-label="Task name"
+              aria-label="任务名称"
               value={renameValue}
               disabled={pendingAction === "rename"}
               onChange={(event) => setRenameValue(event.target.value)}
@@ -333,13 +333,13 @@ function RecentTasksList({
                 disabled={pendingAction === "rename"}
                 onClick={() => setRenameEntry(null)}
               >
-                Cancel
+                取消
               </Button>
               <Button
                 type="submit"
                 disabled={pendingAction === "rename" || !renameValue.trim()}
               >
-                {pendingAction === "rename" ? "Saving..." : "Save"}
+                {pendingAction === "rename" ? "正在保存..." : "保存"}
               </Button>
             </DialogFooter>
           </form>

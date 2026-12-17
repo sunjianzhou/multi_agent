@@ -9,9 +9,9 @@ const levelClasses: Record<BudgetSidebarMarkerLevel, string> = {
 };
 
 const defaultTitles: Record<BudgetSidebarMarkerLevel, string> = {
-  healthy: "Budget healthy",
-  warning: "Budget warning",
-  critical: "Paused by budget",
+  healthy: "预算正常",
+  warning: "预算预警",
+  critical: "因预算暂停",
 };
 
 export function BudgetSidebarMarker({

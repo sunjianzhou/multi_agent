@@ -149,7 +149,7 @@ describe("AgentConversationSidebar row kebab menu", () => {
       [...(pinnedRow?.querySelectorAll(".agent-contact-actions button") ?? [])].map((button) =>
         button.getAttribute("aria-label"),
       ),
-    ).toEqual(["More actions for Antigravity", "Pin Antigravity", "Reorder pinned Antigravity"]);
+    ).toEqual(["More actions for Antigravity", "Pin Antigravity", "调整 Antigravity 的顺序"]);
     expect(
       [...(unpinnedRow?.querySelectorAll(".agent-contact-actions button") ?? [])].map((button) =>
         button.getAttribute("aria-label"),

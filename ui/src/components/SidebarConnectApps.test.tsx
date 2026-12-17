@@ -191,7 +191,7 @@ describe("SidebarConnectApps", () => {
     const link = container.querySelector<HTMLAnchorElement>('[data-slot="sidebar-connect-apps-link"]');
     expect(link).not.toBeNull();
     expect(link?.getAttribute("href")).toBe("/PAP/apps");
-    expect(link?.textContent).toBe("Connect apps");
+    expect(link?.textContent).toBe("连接应用");
     expect(link?.getAttribute("data-group-index")).toBe("0");
 
     const renderedIds = Array.from(

@@ -421,7 +421,7 @@ export function SidebarConnectApps({
             )
           }
         >
-          <span className="min-w-0 truncate">Connect apps</span>
+          <span className="min-w-0 truncate">连接应用</span>
           <span
             ref={stackRef}
             className="sidebar-connect-apps-stack"

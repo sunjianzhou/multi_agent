@@ -262,7 +262,7 @@ describe("Layout mobile drawer & contextual navigation", () => {
     const switcher = container.querySelector('[data-slot="mobile-drawer-switcher"]');
     expect(switcher).not.toBeNull();
     const buttons = Array.from(switcher!.querySelectorAll("button"));
-    expect(buttons.map((b) => b.textContent)).toEqual(["Workspace", "Agent"]);
+    expect(buttons.map((b) => b.textContent)).toEqual(["工作区", "Agent"]);
 
     flushSync(() => {
       buttons[1]!.click();
@@ -294,7 +294,7 @@ describe("Layout mobile drawer & contextual navigation", () => {
 
     const workspaceBtn = Array.from(
       container.querySelectorAll('[data-slot="mobile-drawer-switcher"] button'),
-    ).find((b) => b.textContent?.includes("Workspace")) as HTMLButtonElement;
+    ).find((b) => b.textContent?.includes("工作区")) as HTMLButtonElement;
     expect(workspaceBtn).toBeDefined();
 
     flushSync(() => {
@@ -311,7 +311,7 @@ describe("Layout mobile drawer & contextual navigation", () => {
 
     const workspaceBtn = Array.from(
       container.querySelectorAll('[data-slot="mobile-drawer-switcher"] button'),
-    ).find((b) => b.textContent?.includes("Workspace")) as HTMLButtonElement;
+    ).find((b) => b.textContent?.includes("工作区")) as HTMLButtonElement;
     expect(workspaceBtn).toBeDefined();
 
     flushSync(() => {
