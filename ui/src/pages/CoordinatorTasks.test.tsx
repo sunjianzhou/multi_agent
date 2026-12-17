@@ -47,26 +47,26 @@ it("remembers the layout after reloading and keeps it scoped to the viewer and o
 
   try {
     await render(0);
-    expect(pressed("List view")).toBe("true");
-    await act(async () => button("Board view").click());
-    expect(pressed("Board view")).toBe("true");
+    expect(pressed("列表视图")).toBe("true");
+    await act(async () => button("看板视图").click());
+    expect(pressed("看板视图")).toBe("true");
     await render(1);
-    expect(pressed("Board view")).toBe("true");
+    expect(pressed("看板视图")).toBe("true");
 
     scope.companyId = "company-b";
     await render(1);
-    expect(pressed("List view")).toBe("true");
+    expect(pressed("列表视图")).toBe("true");
     scope.companyId = "company-a";
     scope.userId = "user-b";
     await render(1);
-    expect(pressed("List view")).toBe("true");
+    expect(pressed("列表视图")).toBe("true");
     scope.userId = "user-a";
     await render(1);
-    expect(pressed("Board view")).toBe("true");
+    expect(pressed("看板视图")).toBe("true");
 
-    await act(async () => button("List view").click());
+    await act(async () => button("列表视图").click());
     await render(2);
-    expect(pressed("List view")).toBe("true");
+    expect(pressed("列表视图")).toBe("true");
   } finally {
     await act(async () => root.unmount());
     client.clear();

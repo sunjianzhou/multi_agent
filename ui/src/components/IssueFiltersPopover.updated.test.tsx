@@ -141,19 +141,19 @@ describe("IssueFiltersPopover Updated time filter", () => {
     const option = (label: string) =>
       Array.from(updated().querySelectorAll("button, label")).find(el => el.textContent === label) as HTMLElement;
 
-    expect(updated().textContent).toBe("Any timeLast 24 hoursLast 3 daysLast 7 daysLast 30 daysCustom range");
+    expect(updated().textContent).toBe("任意时间最近 24 小时最近 3 天最近 7 天最近 30 天自定义范围");
     expect(container.querySelector('input[type="date"]')).toBeNull();
     expect(visibleIds()).toEqual(["fresh", "commented", "mid", "old"]);
 
     // Pick Last 3 days — keeps fresh + recently active task, hides older ones.
-    act(() => (option("Last 3 days").querySelector("input") ?? option("Last 3 days")).click());
+    act(() => (option("最近 3 天").querySelector("input") ?? option("最近 3 天")).click());
     expect(visibleIds()).toEqual(["fresh", "commented"]);
     expect(container.querySelector('[data-testid="updated-before"]')?.textContent).toBe("");
 
     // Switch to Custom range and set From / To dates.
-    act(() => (option("Custom range").querySelector("input") ?? option("Custom range")).click());
-    const from = container.querySelector<HTMLInputElement>('input[aria-label="Updated from"]');
-    const to = container.querySelector<HTMLInputElement>('input[aria-label="Updated to"]');
+    act(() => (option("自定义范围").querySelector("input") ?? option("自定义范围")).click());
+    const from = container.querySelector<HTMLInputElement>('input[aria-label="更新开始日期"]');
+    const to = container.querySelector<HTMLInputElement>('input[aria-label="更新结束日期"]');
     expect(from).not.toBeNull();
     expect(to).not.toBeNull();
 
@@ -170,7 +170,7 @@ describe("IssueFiltersPopover Updated time filter", () => {
     expect(container.querySelector('[data-testid="updated-before"]')?.textContent).toBe(new Date(2026, 10, 7).toISOString());
 
     // Clear resets Updated filter and shows all tasks again.
-    const clearButton = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Clear");
+    const clearButton = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "清除");
     expect(clearButton).toBeDefined();
     act(() => clearButton!.click());
     expect(visibleIds()).toEqual(["fresh", "commented", "mid", "old"]);

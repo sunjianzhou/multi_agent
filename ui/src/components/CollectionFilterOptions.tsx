@@ -11,8 +11,8 @@ import { TruncatedText } from "./TruncatedText";
 export function ToolbarFilterPopover({
   activeCount,
   onClear,
-  label = "Filter",
-  contentLabel = "Filters",
+  label = "筛选",
+  contentLabel = "筛选",
   align = "end",
   contentClassName,
   triggerDataAttr,
@@ -37,7 +37,7 @@ export function ToolbarFilterPopover({
             variant="outline"
             size="icon"
             className="design-toolbar-button design-toolbar-icon relative"
-            title={active ? `Filters: ${activeCount}` : "Filter"}
+            title={active ? `筛选：${activeCount}` : "筛选"}
             aria-label={active ? `${label} (${activeCount})` : label}
             data-active={active}
             {...(triggerDataAttr ? { [triggerDataAttr]: "" } : {})}
@@ -55,10 +55,10 @@ export function ToolbarFilterPopover({
         </PopoverTrigger>
         <PopoverContent align={align} className={cn("p-0", contentClassName)} aria-label={contentLabel}>
           <FlyoutHeader className="flex items-center justify-between">
-            <span>Filters</span>
+            <span>筛选</span>
             {active && onClear ? (
               <Button type="button" variant="ghost" size="xs" onClick={onClear}>
-                Clear
+                清除
               </Button>
             ) : null}
           </FlyoutHeader>
@@ -75,7 +75,7 @@ export function FilterGroup({ title, searchLabel, query, onQueryChange, children
     <section className="task-filter-group" aria-labelledby={headingId}>
       <h3 id={headingId}>{title}</h3>
       <div className="task-filter-group-body">
-        {searchLabel ? <div className="task-filter-search"><Search aria-hidden /><Input aria-label={`Search ${searchLabel}`} placeholder={`Search ${searchLabel}...`} value={query} onChange={event => onQueryChange?.(event.target.value)} /></div> : null}
+        {searchLabel ? <div className="task-filter-search"><Search aria-hidden /><Input aria-label={`搜索${searchLabel}`} placeholder={`搜索${searchLabel}…`} value={query} onChange={event => onQueryChange?.(event.target.value)} /></div> : null}
         <div className="task-filter-options" data-filter-options={optionsKey}>{children}</div>
       </div>
     </section>

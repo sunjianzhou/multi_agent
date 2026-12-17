@@ -52,7 +52,7 @@ export function PageTabBar({
   onValueChange,
   align = "center",
   size = "standard",
-  ariaLabel = "Page section",
+  ariaLabel = "页面分区",
 }: PageTabBarProps) {
   const { isMobile } = useSidebar();
 

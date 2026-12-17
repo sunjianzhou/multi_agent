@@ -328,11 +328,17 @@ function firstNonEmptyLine(value: string | null | undefined): string | null {
 }
 
 function runFailureMessage(run: HeartbeatRun): string {
-  return firstNonEmptyLine(run.error) ?? firstNonEmptyLine(run.stderrExcerpt) ?? "Run exited with an error.";
+  return firstNonEmptyLine(run.error) ?? firstNonEmptyLine(run.stderrExcerpt) ?? "运行因错误退出。";
 }
 
 function approvalStatusLabel(status: Approval["status"]): string {
-  return status.replaceAll("_", " ");
+  return ({
+    pending: "待审批",
+    approved: "已批准",
+    rejected: "已拒绝",
+    revision_requested: "需修改",
+    cancelled: "已取消",
+  } as Record<string, string>)[status] ?? status.replaceAll("_", " ");
 }
 
 function readIssueIdFromRun(run: HeartbeatRun): string | null {
@@ -356,7 +362,7 @@ export function formatJoinRequestInboxLabel(
   },
 ) {
   if (joinRequest.requestType !== "human") {
-    return `Agent join request${joinRequest.agentName ? `: ${joinRequest.agentName}` : ""}`;
+    return `Agent 加入请求${joinRequest.agentName ? `：${joinRequest.agentName}` : ""}`;
   }
 
   const requesterName = nonEmptyLabel(joinRequest.requesterUser?.name);
@@ -369,7 +375,7 @@ export function formatJoinRequestInboxLabel(
   if (requesterEmail) return requesterEmail;
   if (requesterName) return requesterName;
   if (requesterId) return requesterId;
-  return "Human join request";
+  return "人工加入请求";
 }
 
 
@@ -415,18 +421,18 @@ export function FailedRunInboxRow({
   const interruption = issue?.interruption;
   useSecondTick(interruption?.state === "retry_scheduled");
   const retrySeconds = Math.max(0, Math.ceil((Date.parse(interruption?.nextRetryAt ?? "") - Date.now()) / 1000));
-  const displayError = isRetrying ? "Thinking"
+  const displayError = isRetrying ? "思考中"
     : interruption?.retryWait ? interruption.retryWait.message
-    : interruption?.state === "working" ? "Thinking"
-    : interruption?.state === "retry_scheduled" ? `Trying again in ${retrySeconds}s…`
-      : interruption?.state === "failed" ? "Couldn’t finish this attempt. Your message is saved."
+    : interruption?.state === "working" ? "思考中"
+    : interruption?.state === "retry_scheduled" ? `${retrySeconds} 秒后重试…`
+      : interruption?.state === "failed" ? "本次尝试未能完成，你的消息已保存。"
         : interruption?.state === "waiting_for_user" ? ({
-          approval: "Approval required", question: "Respond to the pending question", reconnect: "Sign in to AI account", provider_billing: "Review provider billing and usage", assign_agent: "Assign an agent", choose_model: "Choose a supported model",
-          resume: "Work is paused", budget: "Budget limit reached",
-          project_access: "Agent needs project access",
-          confirm_owner_stop: "Confirm the previous server stopped",
-          confirm_run_stopped: "Confirm the previous run stopped",
-          unblock: "The agent needs your help",
+          approval: "需要审批", question: "请回答待处理的问题", reconnect: "登录 AI 账户", provider_billing: "查看服务商账单与用量", assign_agent: "分配一个 Agent", choose_model: "选择一个受支持的模型",
+          resume: "工作已暂停", budget: "已达预算上限",
+          project_access: "Agent 需要项目访问权限",
+          confirm_owner_stop: "确认之前的服务器已停止",
+          confirm_run_stopped: "确认之前的运行已停止",
+          unblock: "Agent 需要你的帮助",
         }[interruption.userAction ?? "resume"]) : runFailureMessage(run);
   const retryAvailable = !interruption || (interruption.canRetry && interruption.retryAction !== "move_forward");
   const showUnreadSlot = unreadState !== null;
@@ -448,7 +454,7 @@ export function FailedRunInboxRow({
                   "inline-flex h-4 w-4 items-center justify-center rounded-full transition-colors",
                   "hover:bg-blue-500/20",
                 )}
-                aria-label="Mark as read"
+                aria-label="标记为已读"
               >
                 <span className={cn(
                   "block h-2 w-2 rounded-full transition-opacity duration-300",
@@ -483,7 +489,7 @@ export function FailedRunInboxRow({
                   {issue.title}
                 </>
               ) : (
-                <>Failed run{linkedAgentName ? ` — ${linkedAgentName}` : ""}</>
+                <>失败的运行{linkedAgentName ? ` — ${linkedAgentName}` : ""}</>
               )}
             </span>
             <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
@@ -507,14 +513,14 @@ export function FailedRunInboxRow({
             disabled={isRetrying}
           >
             <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-            {isRetrying ? "Thinking" : "Retry"}
+            {isRetrying ? "思考中" : "重试"}
           </Button>}
           {!showUnreadSlot && (
             <button
               type="button"
               onClick={onDismiss}
               className="rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100"
-              aria-label="Dismiss"
+              aria-label="忽略"
             >
               <X className="h-4 w-4" />
             </button>
@@ -531,14 +537,14 @@ export function FailedRunInboxRow({
           disabled={isRetrying}
         >
           <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-          {isRetrying ? "Thinking" : "Retry"}
+          {isRetrying ? "思考中" : "重试"}
         </Button>}
         {!showUnreadSlot && (
           <button
             type="button"
             onClick={onDismiss}
             className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
-            aria-label="Dismiss"
+            aria-label="忽略"
           >
             <X className="h-4 w-4" />
           </button>
@@ -597,7 +603,7 @@ function ApprovalInboxRow({
                   "inline-flex h-4 w-4 items-center justify-center rounded-full transition-colors",
                   "hover:bg-blue-500/20",
                 )}
-                aria-label="Mark as read"
+                aria-label="标记为已读"
               >
                 <span className={cn(
                   "block h-2 w-2 rounded-full transition-opacity duration-300",
@@ -730,7 +736,7 @@ function JoinRequestInboxRow({
                   "inline-flex h-4 w-4 items-center justify-center rounded-full transition-colors",
                   "hover:bg-blue-500/20",
                 )}
-                aria-label="Mark as read"
+                aria-label="标记为已读"
               >
                 <span className={cn(
                   "block h-2 w-2 rounded-full transition-opacity duration-300",
@@ -816,7 +822,7 @@ function InboxCollectionToolbar({
   if (streamlined) {
     return (
       <CollectionToolbar
-        className={ariaLabel === "Tasks controls" ? "mobile-task-toolbar" : undefined}
+        className={ariaLabel === "任务控件" ? "mobile-task-toolbar" : undefined}
         ariaLabel={ariaLabel}
         context={context}
         search={search}
@@ -875,7 +881,7 @@ export function Inbox(props: InboxSurfaceProps = {}) {
 function StreamlinedInbox({
   tab: tabOverride,
   toolbarContext,
-  surfaceLabel = "Inbox",
+  surfaceLabel = "收件箱",
 }: InboxSurfaceProps) {
   const streamlinedUiEnabled = true;
   const { selectedCompanyId } = useCompany();
@@ -918,7 +924,7 @@ function StreamlinedInbox({
       : "mine";
   const tab: InboxTab = tabOverride ?? pathTab;
   const canArchiveFromTab = isMineInboxTab(tab);
-  const isTasksUnread = surfaceLabel === "Tasks" && tab === "unread";
+  const isTasksUnread = surfaceLabel === "任务" && tab === "unread";
   const issueLinkState = useMemo(
     () =>
       createIssueDetailLocationState(
@@ -1355,7 +1361,7 @@ function StreamlinedInbox({
     if (currentUserId) {
       options.set(`user:${currentUserId}`, {
         id: `user:${currentUserId}`,
-        label: currentUserId === "local-board" ? "Local user" : "Me",
+        label: currentUserId === "local-board" ? "本地用户" : "我",
         kind: "user",
         searchText: currentUserId === "local-board" ? "board me human local-board" : `me user human ${currentUserId}`,
       });
@@ -1990,7 +1996,7 @@ function StreamlinedInbox({
       navigate(`/approvals/${id}?resolved=approved`);
     },
     onError: (err) => {
-      setActionError(describeError(err, { action: "approve this request" }).body);
+      setActionError(describeError(err, { action: "批准此请求" }).body);
     },
   });
 
@@ -2001,7 +2007,7 @@ function StreamlinedInbox({
       queryClient.invalidateQueries({ queryKey: queryKeys.approvals.list(selectedCompanyId!) });
     },
     onError: (err) => {
-      setActionError(describeError(err, { action: "reject this request" }).body);
+      setActionError(describeError(err, { action: "拒绝此请求" }).body);
     },
   });
 
@@ -2082,8 +2088,8 @@ function StreamlinedInbox({
     },
     onError: (error) => {
       pushToast({
-        title: "Run retry failed",
-        body: error instanceof Error ? error.message : "Unable to retry run",
+        title: "运行重试失败",
+        body: error instanceof Error ? error.message : "无法重试运行",
         tone: "error",
       });
     },
@@ -2373,7 +2379,7 @@ function StreamlinedInbox({
     selectedIndex,
     canArchive: canArchiveFromTab,
     canArchiveTask: canArchiveTaskFromTab,
-    gmailArchiveShortcut: surfaceLabel === "Tasks",
+    gmailArchiveShortcut: surfaceLabel === "任务",
     nonInboxSearchIssueIds,
     archivingIssueIds,
     undoableArchiveIssueIds,
@@ -2388,7 +2394,7 @@ function StreamlinedInbox({
     selectedIndex,
     canArchive: canArchiveFromTab,
     canArchiveTask: canArchiveTaskFromTab,
-    gmailArchiveShortcut: surfaceLabel === "Tasks",
+    gmailArchiveShortcut: surfaceLabel === "任务",
     nonInboxSearchIssueIds,
     archivingIssueIds,
     undoableArchiveIssueIds,
@@ -2749,7 +2755,7 @@ function StreamlinedInbox({
   );
 
   if (!selectedCompanyId) {
-    return <EmptyState placement={surfaceLabel === "Inbox" ? "upper" : "center"} icon={InboxIcon} message={`Select an organization to view ${surfaceLabel.toLowerCase()}.`} />;
+    return <EmptyState placement={surfaceLabel === "收件箱" ? "upper" : "center"} icon={InboxIcon} message={`选择一个组织以查看${surfaceLabel}。`} />;
   }
 
   const markAllReadIssues = (tab === "mine" ? visibleMineIssues : unreadTouchedIssues)
@@ -2770,32 +2776,32 @@ function StreamlinedInbox({
       issueFilters.statuses.includes(status as IssueFilterState["statuses"][number]),
     );
   const issueFilterFeedback = issueFilters.liveOnly
-    ? "Live runs only — tasks currently connected to an agent run."
+    ? "仅正在运行——当前已关联 Agent 运行的任务。"
     : activeStatusFilterApplied
-      ? "Active statuses — open tasks, whether or not an agent is running."
+      ? "进行中的状态——未关闭的任务，无论是否有 Agent 正在运行。"
       : null;
   return (
     <div className="space-y-6">
       <IssueRowDetailsNotice
         error={optionalSourceError ?? rowDetailsError}
-        message={optionalSourceError ? "Some inbox items couldn’t load. Showing available items." : undefined}
-        retryLabel={optionalSourceError ? "Retry missing items" : undefined}
+        message={optionalSourceError ? "部分收件箱项目无法加载，已显示可用的项目。" : undefined}
+        retryLabel={optionalSourceError ? "重试缺失的项目" : undefined}
         onRetry={optionalSourceError ? retryFailedSources : () => void retryRowDetails()}
       />
       <InboxCollectionToolbar
         streamlined={streamlinedUiEnabled}
-        ariaLabel={`${surfaceLabel} controls`}
+        ariaLabel={`${surfaceLabel}控件`}
         context={toolbarContext ?? (
           <Tabs value={tab} onValueChange={(value) => navigate(`/inbox/${value}`)}>
             <PageTabBar
               value={tab}
               onValueChange={(value) => navigate(`/inbox/${value}`)}
               items={[
-                { value: "mine", label: "Mine" },
-                { value: "recent", label: "Recent" },
-                { value: "unread", label: "Unread" },
-                { value: "blocked", label: "Blocked" },
-                { value: "all", label: "All" },
+                { value: "mine", label: "我负责的" },
+                { value: "recent", label: "最近" },
+                { value: "unread", label: "未读" },
+                { value: "blocked", label: "已阻塞" },
+                { value: "all", label: "全部" },
               ]}
             />
           </Tabs>
@@ -2805,7 +2811,7 @@ function StreamlinedInbox({
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               type="search"
-              placeholder={`Search ${surfaceLabel.toLowerCase()}…`}
+              placeholder={`搜索${surfaceLabel}…`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -2856,7 +2862,7 @@ function StreamlinedInbox({
                     variant="outline"
                     size="icon"
                     className={cn("h-8 w-8 shrink-0", blockedGroupBy !== "none" && "bg-accent")}
-                    title="Group"
+                    title="分组"
                   >
                     <Layers className="h-3.5 w-3.5" />
                   </Button>
@@ -2892,7 +2898,7 @@ function StreamlinedInbox({
                   }));
                 }}
                 onResetColumns={() => setIssueColumns(DEFAULT_INBOX_ISSUE_COLUMNS)}
-                title="Choose which columns stay visible"
+                title="选择要显示的列"
                 iconOnly
               />
               <Popover>
@@ -2902,7 +2908,7 @@ function StreamlinedInbox({
                     variant="outline"
                     size="icon"
                     className="h-8 w-8 shrink-0"
-                    title="Sort"
+                    title="排序"
                   >
                     <ArrowUpDown className="h-3.5 w-3.5" />
                   </Button>
@@ -2935,7 +2941,7 @@ function StreamlinedInbox({
                 size="icon"
                 className={cn("inline-flex h-8 w-8 shrink-0", nestingEnabled && "bg-accent")}
                 onClick={toggleNesting}
-                title={nestingEnabled ? "Disable parent-child nesting" : "Enable parent-child nesting"}
+                title={nestingEnabled ? "禁用父子嵌套" : "启用父子嵌套"}
               >
                 <ListTree className="h-3.5 w-3.5" />
               </Button>
@@ -2975,7 +2981,7 @@ function StreamlinedInbox({
                     variant="outline"
                     size="icon"
                     className={cn("h-8 w-8 shrink-0", groupBy !== "none" && "bg-accent")}
-                    title="Group"
+                    title="分组"
                   >
                     <Layers className="h-3.5 w-3.5" />
                   </Button>
@@ -2983,11 +2989,11 @@ function StreamlinedInbox({
                 <PopoverContent align="end" className="w-40 p-2">
                   <div className="space-y-0.5">
                     {([
-                      ["none", "None"],
-                      ["type", "Type"],
-                      ["assignee", "Responsible"],
-                      ["project", "Project"],
-                      ...(isolatedWorkspacesEnabled ? ([["workspace", "Workspace"]] as const) : []),
+                      ["none", "无"],
+                      ["type", "类型"],
+                      ["assignee", "负责人"],
+                      ["project", "项目"],
+                      ...(isolatedWorkspacesEnabled ? ([["workspace", "工作区"]] as const) : []),
                     ] as const).map(([value, label]) => (
                       <button
                         key={value}
@@ -3017,7 +3023,7 @@ function StreamlinedInbox({
                   }));
                 }}
                 onResetColumns={() => setIssueColumns(DEFAULT_INBOX_ISSUE_COLUMNS)}
-                title="Choose which columns stay visible"
+                title="选择要显示的列"
                 iconOnly
                 rowPresentation={streamlinedUiEnabled ? "task" : "legacy"}
               />
@@ -3031,19 +3037,19 @@ function StreamlinedInbox({
                     onClick={() => setShowMarkAllReadConfirm(true)}
                     disabled={markAllReadMutation.isPending}
                   >
-                    {markAllReadMutation.isPending ? "Marking…" : "Mark all as read"}
+                    {markAllReadMutation.isPending ? "正在标记…" : "全部标为已读"}
                   </Button>
                   <Dialog open={showMarkAllReadConfirm} onOpenChange={setShowMarkAllReadConfirm}>
                     <DialogContent className="sm:max-w-md">
                       <DialogHeader>
-                        <DialogTitle>Mark all as read?</DialogTitle>
+                        <DialogTitle>全部标为已读？</DialogTitle>
                         <DialogDescription>
-                          This will mark {unreadIssueIds.length} unread {unreadIssueIds.length === 1 ? "item" : "items"} as read.
+                          这会将 {unreadIssueIds.length} 个未读项目标记为已读。
                         </DialogDescription>
                       </DialogHeader>
                       <DialogFooter>
                         <Button variant="outline" onClick={() => setShowMarkAllReadConfirm(false)}>
-                          Cancel
+                          取消
                         </Button>
                         <Button
                           onClick={() => {
@@ -3051,7 +3057,7 @@ function StreamlinedInbox({
                             markAllReadMutation.mutate(unreadIssueIds);
                           }}
                         >
-                          Mark all as read
+                          全部标为已读
                         </Button>
                       </DialogFooter>
                     </DialogContent>
@@ -3071,8 +3077,8 @@ function StreamlinedInbox({
 
       {listError && (
         <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <p>Unable to load the inbox: {describeError(listError).body}</p>
-          <Button variant="outline" size="sm" onClick={() => { retryFailedSources(); if (externalObjectSummariesError) retryExternalObjectSummaries(); }}>Retry</Button>
+          <p>无法加载收件箱：{describeError(listError).body}</p>
+          <Button variant="outline" size="sm" onClick={() => { retryFailedSources(); if (externalObjectSummariesError) retryExternalObjectSummaries(); }}>重试</Button>
         </div>
       )}
       {actionError && <p className="text-sm text-destructive">{actionError}</p>}
@@ -3107,18 +3113,18 @@ function StreamlinedInbox({
       )}
 
       {tab !== "blocked" && allLoaded && !listError && !optionalSourceError && visibleSections.length === 0 && (
-        <EmptyState placement={surfaceLabel === "Inbox" ? "upper" : "center"}
+        <EmptyState placement={surfaceLabel === "收件箱" ? "upper" : "center"}
           icon={searchQuery.trim() ? Search : InboxIcon}
           message={
             searchQuery.trim()
-              ? "No inbox items match your search."
+              ? "没有符合搜索条件的收件箱项目。"
               : tab === "mine"
-              ? "Inbox zero."
+              ? "收件箱已清空。"
               : tab === "unread"
-              ? "No new inbox items."
+              ? "没有新的收件箱项目。"
               : tab === "recent"
-                ? "No recent inbox items."
-                : "No inbox items match these filters."
+                ? "没有最近的收件箱项目。"
+                : "没有符合这些筛选条件的收件箱项目。"
           }
         />
       )}
@@ -3201,7 +3207,7 @@ function StreamlinedInbox({
                           type="button"
                           data-slot="icon-button"
                           className="inline-flex h-4 w-4 shrink-0 items-center justify-center"
-                          aria-label={isExpanded ? "Collapse sub-tasks" : "Expand sub-tasks"}
+                          aria-label={isExpanded ? "折叠子任务" : "展开子任务"}
                           onClick={(event) => {
                             event.preventDefault();
                             event.stopPropagation();
@@ -3236,7 +3242,7 @@ function StreamlinedInbox({
                                 type="button"
                                 data-slot="icon-button"
                                 className="inline-flex w-4 shrink-0 items-center justify-center"
-                                aria-label={isExpanded ? "Collapse sub-tasks" : "Expand sub-tasks"}
+                                aria-label={isExpanded ? "折叠子任务" : "展开子任务"}
                                 onClick={(event) => {
                                   event.preventDefault();
                                   event.stopPropagation();
@@ -3343,7 +3349,7 @@ function StreamlinedInbox({
                       >
                         <div className="h-px flex-1 bg-border/80" />
                         <span className="shrink-0 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                          {group.searchSection === "archived" ? "Archived" : "Other results"}
+                          {group.searchSection === "archived" ? "已归档" : "其他结果"}
                         </span>
                         <div className="h-px flex-1 bg-border/80" />
                       </div>,
@@ -3380,8 +3386,8 @@ function StreamlinedInbox({
                               variant="ghost"
                               size="icon-xs"
                               className="-mr-2 text-muted-foreground"
-                              title={`New task in ${group.label}`}
-                              aria-label={`New task in ${group.label}`}
+                              title={`在 ${group.label} 中新建任务`}
+                              aria-label={`在 ${group.label} 中新建任务`}
                               onClick={(event) => {
                                 event.stopPropagation();
                                 openCreateIssueForGroup(group);
@@ -3672,7 +3678,7 @@ function StreamlinedInbox({
           {showSeparatorBefore("alerts") && <Separator />}
           <div>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              Alerts
+              提醒
             </h3>
             <div className="divide-y divide-border border border-border">
               {showAggregateAgentError && (
@@ -3683,15 +3689,14 @@ function StreamlinedInbox({
                   >
                     <AlertTriangle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
                     <span className="text-sm">
-                      <span className="font-medium">{dashboard!.agents.error}</span>{" "}
-                      {dashboard!.agents.error === 1 ? "agent has" : "agents have"} errors
+                      <span className="font-medium">{dashboard!.agents.error}</span>{" "}个 Agent 存在错误
                     </span>
                   </Link>
                   <button
                     type="button"
                     onClick={() => dismissAlert("alert:agent-errors")}
                     className="rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground group-hover/alert:opacity-100"
-                    aria-label="Dismiss"
+                    aria-label="忽略"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -3705,16 +3710,15 @@ function StreamlinedInbox({
                   >
                     <AlertTriangle className="h-4 w-4 shrink-0 text-yellow-400" />
                     <span className="text-sm">
-                      Budget at{" "}
-                      <span className="font-medium">{dashboard!.costs.monthUtilizationPercent}%</span>{" "}
-                      utilization this month
+                      本月预算使用率已达{" "}
+                      <span className="font-medium">{dashboard!.costs.monthUtilizationPercent}%</span>
                     </span>
                   </Link>
                   <button
                     type="button"
                     onClick={() => dismissAlert("alert:budget")}
                     className="rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground group-hover/alert:opacity-100"
-                    aria-label="Dismiss"
+                    aria-label="忽略"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>

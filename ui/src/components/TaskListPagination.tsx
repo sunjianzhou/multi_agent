@@ -21,10 +21,10 @@ export function TaskListPagination({ hasMore, isLoadingMore, error, loadMore, au
 
   if (!hasMore && !isLoadingMore && !error) return null;
   return <div ref={sentinel} className="flex flex-wrap items-center gap-3 py-2 text-sm text-muted-foreground">
-    {error ? <p role="alert">Couldn’t load more tasks. {describeError(error).body}</p> : null}
-    {isLoadingMore ? <p role="status">Loading more tasks…</p> : null}
+    {error ? <p role="alert">无法加载更多任务。{describeError(error).body}</p> : null}
+    {isLoadingMore ? <p role="status">正在加载更多任务…</p> : null}
     <Button variant="outline" size="sm" disabled={isLoadingMore} onClick={loadMore}>
-      {isLoadingMore ? "Loading…" : error ? "Retry loading tasks" : "Load more tasks"}
+      {isLoadingMore ? "加载中…" : error ? "重试加载任务" : "加载更多任务"}
     </Button>
   </div>;
 }

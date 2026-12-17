@@ -62,9 +62,9 @@ export function CoordinatorTaskViews() {
       </Suspense>
     );
   }
-  return <section className="coordinator-task-list" aria-label="Tasks"><Inbox
+  return <section className="coordinator-task-list" aria-label="任务"><Inbox
     tab={definition.inboxTab}
-    surfaceLabel="Tasks"
-    toolbarContext={<div className="flex min-w-0 items-center gap-2">{views}<Button variant="outline" size="sm" onClick={() => openNewIssue()}><Plus className="size-4" />New Task</Button></div>}
+    surfaceLabel="任务"
+    toolbarContext={<div className="flex min-w-0 items-center gap-2">{views}<Button variant="outline" size="sm" onClick={() => openNewIssue()}><Plus className="size-4" />新建任务</Button></div>}
   /></section>;
 }

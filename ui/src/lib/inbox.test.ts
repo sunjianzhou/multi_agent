@@ -753,7 +753,7 @@ describe("inbox helpers", () => {
       defaultProjectWorkspaceIdByProjectId: new Map([["project-1", "project-workspace-1"]]),
     })).toEqual({
       key: "workspace:project:project-workspace-1",
-      label: "Primary workspace (default)",
+      label: "Primary workspace（默认）",
     });
   });
 
@@ -1279,10 +1279,10 @@ describe("inbox helpers", () => {
 
     expect(groupInboxWorkItems(items, "none")).toEqual([{ key: "__all", label: null, items }]);
     expect(groupInboxWorkItems(items, "type")).toEqual([
-      { key: "issue", label: "Tasks", items: [items[1], items[2]] },
-      { key: "approval", label: "Approvals", items: [items[0]] },
-      { key: "failed_run", label: "Failed runs", items: [items[3]] },
-      { key: "join_request", label: "Join requests", items: [items[4]] },
+      { key: "issue", label: "任务", items: [items[1], items[2]] },
+      { key: "approval", label: "审批", items: [items[0]] },
+      { key: "failed_run", label: "失败的运行", items: [items[3]] },
+      { key: "join_request", label: "加入请求", items: [items[4]] },
     ]);
   });
 
@@ -1328,10 +1328,10 @@ describe("inbox helpers", () => {
       { key: "workspace:project:project-workspace-2", label: "Secondary workspace", items: [items[3]] },
       {
         key: "workspace:project:project-workspace-1",
-        label: "Primary workspace (default)",
+        label: "Primary workspace（默认）",
         items: [items[0], items[2]],
       },
-      { key: "kind:approval", label: "Approvals", items: [items[1]] },
+      { key: "kind:approval", label: "审批", items: [items[1]] },
     ]);
   });
 
@@ -1355,10 +1355,10 @@ describe("inbox helpers", () => {
       agentById: new Map([["agent-1", "Coder"]]),
       userLabelById: new Map([["user-1", "Riley"]]),
     })).toEqual([
-      { key: "kind:approval", label: "Approvals", items: [items[1]] },
+      { key: "kind:approval", label: "审批", items: [items[1]] },
       { key: "assignee:user:user-1", label: "Riley", items: [items[2]] },
       { key: "assignee:agent:agent-1", label: "Coder", items: [items[0]] },
-      { key: "assignee:none", label: "Unassigned", items: [items[3]] },
+      { key: "assignee:none", label: "未分配", items: [items[3]] },
     ]);
   });
 
@@ -1385,9 +1385,9 @@ describe("inbox helpers", () => {
       ]),
     })).toEqual([
       { key: "project:project-1", label: "Paperclip App", items: [items[0]] },
-      { key: "kind:join_request", label: "Join requests", items: [items[2]] },
+      { key: "kind:join_request", label: "加入请求", items: [items[2]] },
       { key: "project:project-2", label: "Onboarding", items: [items[1]] },
-      { key: "project:none", label: "No project", items: [items[3]] },
+      { key: "project:none", label: "无项目", items: [items[3]] },
     ]);
   });
 

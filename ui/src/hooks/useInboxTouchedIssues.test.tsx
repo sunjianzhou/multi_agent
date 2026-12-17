@@ -81,7 +81,7 @@ it("loads past 100 on scroll and by button, dedupes overlapping pages, and stops
   await render();
   await vi.waitFor(() => expect(visibleIds()).toHaveLength(100));
   expect(api.listCompact).toHaveBeenCalledTimes(1);
-  expect(container.textContent).toContain("Load more tasks");
+  expect(container.textContent).toContain("加载更多任务");
 
   await act(async () => {
     const callbacks = [...intersections];
@@ -151,7 +151,7 @@ it("keeps loaded rows visible after a page failure and retries that page without
   await render();
   await vi.waitFor(() => expect(visibleIds()).toHaveLength(100));
   await intersect();
-  await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toContain("Couldn’t load more tasks"));
+  await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toContain("无法加载更多任务"));
   expect(visibleIds()).toHaveLength(100);
   expect(intersections.size).toBe(0);
   expect(api.listCompact).toHaveBeenCalledTimes(2);
@@ -193,7 +193,7 @@ it("lets filtered views and browsers without IntersectionObserver load older tas
   vi.stubGlobal("IntersectionObserver", undefined);
   autoLoad = true;
   await render();
-  expect(container.textContent).toContain("Load more tasks");
+  expect(container.textContent).toContain("加载更多任务");
   await clickMore();
   await vi.waitFor(() => expect(visibleIds()).toHaveLength(101));
 });

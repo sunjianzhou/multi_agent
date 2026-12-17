@@ -265,11 +265,11 @@ describe("blockedInbox", () => {
 
   it("formatStoppedAge produces stable buckets", () => {
     const now = new Date("2026-05-10T00:00:00.000Z").getTime();
-    expect(formatStoppedAge(null)).toBe("stopped");
-    expect(formatStoppedAge("2026-05-09T23:59:30.000Z", now)).toBe("stopped just now");
-    expect(formatStoppedAge("2026-05-09T23:30:00.000Z", now)).toBe("stopped 30m");
-    expect(formatStoppedAge("2026-05-09T20:00:00.000Z", now)).toBe("stopped 4h");
-    expect(formatStoppedAge("2026-05-07T00:00:00.000Z", now)).toBe("stopped 3d");
-    expect(formatStoppedAge("2026-04-15T00:00:00.000Z", now)).toBe("stopped 3w");
+    expect(formatStoppedAge(null)).toBe("已停止");
+    expect(formatStoppedAge("2026-05-09T23:59:30.000Z", now)).toBe("刚刚停止");
+    expect(formatStoppedAge("2026-05-09T23:30:00.000Z", now)).toBe("已停止 30 分钟");
+    expect(formatStoppedAge("2026-05-09T20:00:00.000Z", now)).toBe("已停止 4 小时");
+    expect(formatStoppedAge("2026-05-07T00:00:00.000Z", now)).toBe("已停止 3 天");
+    expect(formatStoppedAge("2026-04-15T00:00:00.000Z", now)).toBe("已停止 3 周");
   });
 });

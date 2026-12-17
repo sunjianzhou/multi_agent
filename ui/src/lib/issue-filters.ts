@@ -100,12 +100,12 @@ const ISSUE_UPDATED_WINDOW_MS: Record<Exclude<IssueUpdatedWithin, "custom">, num
 
 /** Same words as the Search page's "Updated within" filter, plus 3 days. */
 export const issueUpdatedWithinOptions: ReadonlyArray<{ value: IssueUpdatedWithin | null; label: string }> = [
-  { value: null, label: "Any time" },
-  { value: "24h", label: "Last 24 hours" },
-  { value: "3d", label: "Last 3 days" },
-  { value: "7d", label: "Last 7 days" },
-  { value: "30d", label: "Last 30 days" },
-  { value: "custom", label: "Custom range" },
+  { value: null, label: "任意时间" },
+  { value: "24h", label: "最近 24 小时" },
+  { value: "3d", label: "最近 3 天" },
+  { value: "7d", label: "最近 7 天" },
+  { value: "30d", label: "最近 30 天" },
+  { value: "custom", label: "自定义范围" },
 ];
 
 const ISSUE_UPDATED_WITHIN_VALUES = new Set<string>(["24h", "3d", "7d", "30d", "custom"]);
@@ -235,14 +235,14 @@ export const externalObjectFilterOrder = [
 ];
 
 const EXTERNAL_OBJECT_FILTER_LABELS: Record<string, string> = {
-  failed: "Any failed",
-  waiting: "Any waiting",
-  running: "Any running",
-  auth_required: "Auth required",
-  rate_limited: "Rate limited",
-  unreachable: "Unreachable",
-  stale: "Stale",
-  none: "No external objects",
+  failed: "任意失败",
+  waiting: "任意等待",
+  running: "任意运行中",
+  auth_required: "需要认证",
+  rate_limited: "受速率限制",
+  unreachable: "无法访问",
+  stale: "已过期",
+  none: "无外部对象",
 };
 
 export function externalObjectFilterLabel(value: string): string {
@@ -253,14 +253,29 @@ export const issueStatusOrder = ["in_progress", "monitoring", "todo", "backlog",
 export const issuePriorityOrder = ["critical", "high", "medium", "low"];
 
 export const issueQuickFilterPresets = [
-  { label: "All", statuses: [] as string[] },
-  { label: "Active", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"] },
-  { label: "Backlog", statuses: ["backlog"] },
-  { label: "Done", statuses: ["done", "cancelled"] },
+  { label: "全部", statuses: [] as string[] },
+  { label: "进行中", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"] },
+  { label: "待规划", statuses: ["backlog"] },
+  { label: "已完成", statuses: ["done", "cancelled"] },
 ];
 
+const ISSUE_FILTER_VALUE_LABELS: Record<string, string> = {
+  backlog: "待规划",
+  todo: "待办",
+  in_progress: "进行中",
+  monitoring: "监控中",
+  in_review: "评审中",
+  blocked: "已阻塞",
+  done: "已完成",
+  cancelled: "已取消",
+  critical: "紧急",
+  high: "高",
+  medium: "中",
+  low: "低",
+};
+
 export function issueFilterLabel(value: string): string {
-  return value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
+  return ISSUE_FILTER_VALUE_LABELS[value] ?? value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
 export function issueFilterArraysEqual(a: string[], b: string[]): boolean {

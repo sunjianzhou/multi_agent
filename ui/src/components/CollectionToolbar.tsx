@@ -31,7 +31,7 @@ export function CollectionToolbar({
   actions,
   feedback,
   className,
-  ariaLabel = "Collection controls",
+  ariaLabel = "集合控件",
 }: CollectionToolbarProps) {
   return (
     <div

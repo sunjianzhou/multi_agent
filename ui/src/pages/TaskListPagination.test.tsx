@@ -80,7 +80,7 @@ let root: Root;
 let container: HTMLDivElement;
 let createIssue: typeof import("../../storybook/fixtures/paperclipData").createIssue;
 const rows = () => container.querySelectorAll("[data-task]");
-const more = () => [...container.querySelectorAll("button")].find(button => /Load more tasks|Retry loading tasks/.test(button.textContent ?? ""));
+const more = () => [...container.querySelectorAll("button")].find(button => /加载更多任务|重试加载任务/.test(button.textContent ?? ""));
 const render = (children: ReactNode) => act(async () => root.render(<QueryClientProvider client={client}>{children}</QueryClientProvider>));
 
 beforeEach(async () => {
@@ -135,7 +135,7 @@ it("loads Needs attention in bounded ID pages without hiding readable rows", asy
   await act(async () => finishPage(tasks.slice(100, 200)));
   await vi.waitFor(() => expect(rows()).toHaveLength(200));
   await act(async () => more()!.click());
-  await vi.waitFor(() => expect(more()?.textContent).toBe("Retry loading tasks"));
+  await vi.waitFor(() => expect(more()?.textContent).toBe("重试加载任务"));
   expect(rows()).toHaveLength(200);
   await act(async () => more()!.click());
   await vi.waitFor(() => expect(rows()).toHaveLength(215));
@@ -187,7 +187,7 @@ it.each([false, true])("waits for manual retry after automatic paging fails with
     return tasks.slice(filters.offset, filters.offset + filters.limit);
   });
   await render(<Issues />);
-  await vi.waitFor(() => expect(more()?.textContent).toBe("Retry loading tasks"));
+  await vi.waitFor(() => expect(more()?.textContent).toBe("重试加载任务"));
   expect(rows()).toHaveLength(100);
   expect(api.compact).toHaveBeenCalledTimes(2);
   await render(<Issues />);
@@ -243,7 +243,7 @@ it.each([
   }
 });
 
-it.each(["Inbox", "Tasks", "All tasks"] as const)("archives a task without a toast in %s", async surface => {
+it.each(["收件箱", "任务", "All tasks"] as const)("archives a task without a toast in %s", async surface => {
   route.streamlined = true;
   route.pathname = "/inbox/mine";
   seedInboxQueries(true);

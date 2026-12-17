@@ -115,7 +115,7 @@ export function InboxArchiveButton({
   archived?: boolean;
   iconOnly?: boolean;
 }) {
-  const label = archived ? "Restore from archive" : "Archive";
+  const label = archived ? "从归档恢复" : "归档";
   const Icon = archived ? ArchiveRestore : Archive;
   return (
     <button
@@ -216,7 +216,7 @@ export function IssueRow({
         "inline-flex h-4 w-4 items-center justify-center rounded-full transition-colors",
         selected ? "hover:bg-muted/80" : "hover:bg-blue-500/20",
       )}
-      aria-label="Mark as read"
+      aria-label="标记为已读"
     >
       <span
         className={cn(
@@ -247,10 +247,10 @@ export function IssueRow({
     <Badge variant="outline"
       data-testid="issue-row-parked-blocker"
       className="[&>svg]:size-2.5 ml-1.5 gap-0.5 border-amber-500/60 bg-amber-500/15 text-(length:--text-nano) text-amber-700 dark:text-amber-300"
-      title="Blocked by parked work — at least one assigned blocker is in backlog and will not wake its assignee."
+      title="被搁置的工作阻塞——至少有一个已分配的阻塞项处于待规划状态，不会唤醒其负责人。"
     >
       <Flag className="h-2.5 w-2.5" aria-hidden />
-      Blocked by parked work
+      被搁置的工作阻塞
     </Badge>
   ) : null;
 
@@ -276,7 +276,7 @@ export function IssueRow({
             disableIssueQuicklook
             issuePrefetch={issue}
             onClickCapture={() => rememberIssueDetailLocationState(issuePathId, detailState)}
-            aria-label={`Open task ${identifier} (${statusLabel})`}
+            aria-label={`打开任务 ${identifier}（${statusLabel}）`}
             className="task-row-status-link"
             data-slot="task-row-status"
           >
@@ -309,7 +309,7 @@ export function IssueRow({
           refreshed && "task-row-link",
         )}
       >
-        <span className="sr-only">Open {identifier}: {issue.title}</span>
+        <span className="sr-only">打开 {identifier}：{issue.title}</span>
       </Link>
     );
     return (
@@ -518,7 +518,7 @@ export function IssueRow({
           "absolute inset-0 rounded-lg no-underline text-inherit focus-visible:z-10 focus-visible:outline-none focus-visible:ring-(length:--rad-3) focus-visible:ring-ring",
         )}
       >
-        <span className="sr-only">Open {identifier}: {issue.title}</span>
+        <span className="sr-only">打开 {identifier}：{issue.title}</span>
       </Link>
       <span className="flex shrink-0 items-center gap-1 pt-px sm:hidden">
         {mobileLeading ?? <StatusIcon {...taskStatusIconProps(issue)} size="md" className={selectedStatusClass} />}
@@ -666,8 +666,8 @@ function renderRecoveryChip(
         selected ? "!border-muted-foreground !text-muted-foreground" : null,
       )}
       title={detail
-        ? `${label} — ${detail}. Open the source task to act.`
-        : `${label} — open the source task to act.`}
+        ? `${label} — ${detail}。请打开源任务进行操作。`
+        : `${label} — 打开源任务以进行操作。`}
     >
       <Icon className="h-2.5 w-2.5" aria-hidden />
       {label}

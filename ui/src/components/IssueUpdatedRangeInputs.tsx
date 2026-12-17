@@ -23,10 +23,10 @@ export function IssueUpdatedRangeInputs({
   return (
     <div className={cn("grid grid-cols-2 gap-2", className)} data-filter-options="updated-range">
       <label className="min-w-0 space-y-1">
-        <span className="text-xs text-muted-foreground">From</span>
+        <span className="text-xs text-muted-foreground">开始</span>
         <Input
           type="date"
-          aria-label="Updated from"
+          aria-label="更新开始日期"
           value={state.updatedFrom ?? ""}
           max={state.updatedTo ?? today}
           onChange={(event) => onChange({ updatedFrom: event.target.value || null })}
@@ -34,10 +34,10 @@ export function IssueUpdatedRangeInputs({
         />
       </label>
       <label className="min-w-0 space-y-1">
-        <span className="text-xs text-muted-foreground">To</span>
+        <span className="text-xs text-muted-foreground">结束</span>
         <Input
           type="date"
-          aria-label="Updated to"
+          aria-label="更新结束日期"
           value={state.updatedTo ?? ""}
           min={state.updatedFrom ?? undefined}
           max={today}

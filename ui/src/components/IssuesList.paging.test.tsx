@@ -66,7 +66,7 @@ it.each([
   const retry = vi.fn();
   listProps = { hasMoreIssues: true, onLoadMoreIssues: loadMore };
   await render(tasks);
-  const buttons = () => [...container.querySelectorAll("button")].filter(button => /Load more tasks|Retry loading tasks/.test(button.textContent ?? ""));
+  const buttons = () => [...container.querySelectorAll("button")].filter(button => /加载更多任务|重试加载任务/.test(button.textContent ?? ""));
   expect(buttons()).toHaveLength(1);
   await act(async () => buttons()[0]!.click());
   expect(loadMore).toHaveBeenCalledTimes(1);
@@ -74,7 +74,7 @@ it.each([
   await render(tasks);
   expect(titles()).toHaveLength(3);
   expect(buttons()).toHaveLength(1);
-  expect(buttons()[0]?.textContent).toBe("Retry loading tasks");
+  expect(buttons()[0]?.textContent).toBe("重试加载任务");
   await act(async () => buttons()[0]!.click());
   expect(retry).toHaveBeenCalledTimes(1);
 });

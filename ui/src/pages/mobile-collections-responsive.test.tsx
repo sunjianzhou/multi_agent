@@ -309,10 +309,10 @@ describe("mobile collections, tables, popovers, and settings polish", () => {
   it("wires mobile PageTabBar section selection in AuditHub", async () => {
     renderWithClient(<AuditHub section="activity" />);
     await vi.waitFor(() => {
-      expect(container.querySelector('select[aria-label="Page section"]')).not.toBeNull();
+      expect(container.querySelector('select[aria-label="页面分区"]')).not.toBeNull();
     });
 
-    const select = container.querySelector<HTMLSelectElement>('select[aria-label="Page section"]')!;
+    const select = container.querySelector<HTMLSelectElement>('select[aria-label="页面分区"]')!;
     expect(select.value).toBe("activity");
 
     act(() => {
@@ -327,10 +327,10 @@ describe("mobile collections, tables, popovers, and settings polish", () => {
   it("wires mobile PageTabBar status filter in Approvals", async () => {
     renderWithClient(<Approvals />);
     await vi.waitFor(() => {
-      expect(container.querySelector('select[aria-label="Page section"]')).not.toBeNull();
+      expect(container.querySelector('select[aria-label="页面分区"]')).not.toBeNull();
     });
 
-    const select = container.querySelector<HTMLSelectElement>('select[aria-label="Page section"]')!;
+    const select = container.querySelector<HTMLSelectElement>('select[aria-label="页面分区"]')!;
     expect(select.value).toBe("pending");
 
     act(() => {

@@ -4,7 +4,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 
 /** Shared collection search field: one surface, focus ring and clear affordance. */
-export function ToolbarSearch({ query, onQueryChange, label, placeholder, clearLabel = "Clear search", inputRef, inputType = "text" }: {
+export function ToolbarSearch({ query, onQueryChange, label, placeholder, clearLabel = "清除搜索", inputRef, inputType = "text" }: {
   query: string;
   onQueryChange: (value: string) => void;
   label: string;
