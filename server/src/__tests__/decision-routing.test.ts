@@ -348,6 +348,53 @@ describeEmbeddedPostgres("decision routing service", () => {
     expect(conclusion?.issueId).toBe(issueId);
   });
 
+  it("decideEscalation truncates over-long derived fields instead of throwing", async () => {
+    const { companyId, reviewerAgentId, implementerAgentId, issueId } = await seedLane();
+    const runId = randomUUID();
+    const decisionId = randomUUID();
+    const long = "x".repeat(600);
+
+    await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId: reviewerAgentId });
+    await db.insert(decisions).values({
+      id: decisionId,
+      companyId,
+      originAgentId: reviewerAgentId,
+      originIssueId: issueId,
+      originRunId: runId,
+      title: `Escalation: ${long}`,
+      body: long,
+      options: [{ id: "use_click", label: "Use click", effects: [] }],
+      expiresAt: new Date(Date.now() + 86_400_000),
+      signedSpec: "{}",
+      targetSnapshots: {},
+      metadata: {
+        decisionRouting: {
+          optionSpecs: { use_click: { specText: "click spec", frozenSpecDocumentKey: "frozen_spec" } },
+          implementerAgentId,
+          reviewerAgentId,
+          issueId,
+        },
+      },
+    });
+
+    const spec = await decideEscalation(
+      db,
+      companyId,
+      { decisionId, optionId: "use_click" },
+      { type: "board", userId: "user-1", source: "local_implicit", isInstanceAdmin: true },
+      { decideDecision: async () => ({}), wakeImplementer: async () => {} },
+    );
+    expect(spec.body).toBe("click spec");
+
+    const [conclusion] = await db
+      .select()
+      .from(distilledConclusions)
+      .where(eq(distilledConclusions.sourceDecisionId, decisionId));
+    expect(conclusion).toBeDefined();
+    expect(conclusion!.topic.length).toBeLessThanOrEqual(500);
+    expect(conclusion!.disagreement!.length).toBeLessThanOrEqual(4000);
+  });
+
   it("decideEscalation rejects a non-open decision without writing a frozen spec", async () => {
     const { companyId, reviewerAgentId, issueId } = await seedLane();
     const runId = randomUUID();

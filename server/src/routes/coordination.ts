@@ -16,6 +16,7 @@ import {
 } from "@paperclipai/shared";
 import { z } from "zod";
 import { forbidden, notFound, unauthorized } from "../errors.js";
+import { logger } from "../middleware/logger.js";
 import { recordReviewApprovalConclusion } from "../services/distillation.js";
 import {
   accessService,
@@ -358,7 +359,12 @@ export function coordinationRoutes(
         actor,
         { heartbeat, checkIssueReady },
       );
-      await recordReviewApprovalConclusion(db, companyId, item);
+      try {
+        await recordReviewApprovalConclusion(db, companyId, item);
+      } catch (err) {
+        // Best-effort: the review decision is already committed.
+        logger.warn({ err, recordRequirementId: item.id }, "failed to distill review approval");
+      }
       await logCoordActivity(
         req,
         companyId,

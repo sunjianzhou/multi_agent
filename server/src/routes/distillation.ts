@@ -6,7 +6,8 @@ import {
 } from "@paperclipai/shared";
 import { forbidden } from "../errors.js";
 import { validate } from "../middleware/validate.js";
-import { assertBoard, assertBoardOrAgent, assertCompanyAccess } from "./authz.js";
+import { logActivity } from "../services/activity-log.js";
+import { assertBoard, assertBoardOrAgent, assertCompanyAccess, getActorInfo } from "./authz.js";
 import {
   confirmAndPublishConclusion,
   listConclusions,
@@ -38,6 +39,18 @@ export function distillationRoutes(db: Db) {
         source: "push_conclusion",
         sourceAgentId,
       });
+      const actor = getActorInfo(req);
+      await logActivity(db, {
+        companyId,
+        actorType: actor.actorType,
+        actorId: actor.actorId,
+        agentId: actor.agentId,
+        runId: actor.runId,
+        agentApiKeyId: actor.agentApiKeyId,
+        action: "distillation.conclusion_created",
+        entityType: "distilled_conclusion",
+        entityId: conclusion.id,
+      });
       res.status(201).json({ conclusion });
     },
   );
@@ -67,6 +80,18 @@ export function distillationRoutes(db: Db) {
         req.body,
         { userId },
       );
+      const actor = getActorInfo(req);
+      await logActivity(db, {
+        companyId,
+        actorType: actor.actorType,
+        actorId: actor.actorId,
+        agentId: actor.agentId,
+        runId: actor.runId,
+        agentApiKeyId: actor.agentApiKeyId,
+        action: "distillation.conclusion_published",
+        entityType: "distilled_conclusion",
+        entityId: conclusion.id,
+      });
       res.json({ conclusion });
     },
   );

@@ -10,10 +10,16 @@ const mocks = vi.hoisted(() => ({
   create: vi.fn(),
 }));
 
+const mockLogActivity = vi.hoisted(() => vi.fn());
+
 vi.mock("../services/distillation.js", () => ({
   listConclusions: (...args: unknown[]) => mocks.list(...args),
   confirmAndPublishConclusion: (...args: unknown[]) => mocks.confirm(...args),
   recordConclusion: (...args: unknown[]) => mocks.create(...args),
+}));
+
+vi.mock("../services/activity-log.js", () => ({
+  logActivity: mockLogActivity,
 }));
 
 const companyId = "11111111-1111-4111-8111-111111111111";
@@ -51,6 +57,7 @@ function makeApp(identity: Express.Request["actor"]) {
 describe("distillation routes", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockLogActivity.mockReset();
     mocks.list.mockResolvedValue([]);
     mocks.confirm.mockResolvedValue({ id: conclusionId, status: "published" });
     mocks.create.mockResolvedValue({ id: conclusionId, status: "draft" });
@@ -74,6 +81,11 @@ describe("distillation routes", () => {
     expect(body).toEqual({ humanDecision: "approved" });
     expect(actor).toEqual({ userId: "alice" });
     expect(res.body.conclusion.id).toBe(conclusionId);
+
+    expect(mockLogActivity).toHaveBeenCalledWith(
+      {},
+      expect.objectContaining({ action: "distillation.conclusion_published", entityType: "distilled_conclusion" }),
+    );
   });
 
   it("POST confirm rejects an agent actor", async () => {
@@ -99,6 +111,11 @@ describe("distillation routes", () => {
       sourceAgentId: "44444444-4444-4444-8444-444444444444",
     });
     expect(res.body.conclusion.id).toBe(conclusionId);
+
+    expect(mockLogActivity).toHaveBeenCalledWith(
+      {},
+      expect.objectContaining({ action: "distillation.conclusion_created", entityType: "distilled_conclusion" }),
+    );
   });
 
   it("GET issue conclusions forwards the issueId filter", async () => {

@@ -264,6 +264,10 @@ export async function confirmAndPublishConclusion(
   return publish(db, companyId, toView(updated!), deps);
 }
 
+function clip(value: string, max: number): string {
+  return value.length <= max ? value : value.slice(0, max);
+}
+
 export function deriveEscalationConclusion(
   decision: { title: string; body: string; options: Array<{ id: string; label: string }> },
   optionId: string,
@@ -271,10 +275,10 @@ export function deriveEscalationConclusion(
 ): RecordConclusionInput {
   const chosen = decision.options.find((option) => option.id === optionId);
   return {
-    topic: decision.title,
-    disagreement: decision.body || null,
-    humanDecision: chosen?.label ?? optionId,
-    finalConclusion: specBody,
+    topic: clip(decision.title, 500),
+    disagreement: decision.body ? clip(decision.body, 4000) : null,
+    humanDecision: clip(chosen?.label ?? optionId, 4000),
+    finalConclusion: clip(specBody, 8000),
   };
 }
 
@@ -282,10 +286,10 @@ export function deriveReviewApprovalConclusion(
   item: { requirement: { title: string }; lastReviewNote: string | null },
 ): RecordConclusionInput {
   return {
-    topic: item.requirement.title,
+    topic: clip(item.requirement.title, 500),
     disagreement: null,
     humanDecision: "approved",
-    finalConclusion: item.lastReviewNote ?? "Approved",
+    finalConclusion: clip(item.lastReviewNote ?? "Approved", 8000),
   };
 }
 

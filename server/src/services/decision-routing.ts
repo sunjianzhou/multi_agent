@@ -19,6 +19,7 @@ import type {
   FrozenSpecView,
 } from "@paperclipai/shared";
 import { forbidden, notFound, unprocessable } from "../errors.js";
+import { logger } from "../middleware/logger.js";
 import type { AuthorizationActor } from "./authorization.js";
 import { deriveEscalationConclusion, recordConclusion, type DistillationDeps } from "./distillation.js";
 
@@ -420,23 +421,29 @@ export async function decideEscalation(
   }
 
   // Distill the human's escalation decision into a structured conclusion and
-  // push it to the main agent.
+  // push it to the main agent. Best-effort: the decision is already committed,
+  // released, and the implementer woken — a distillation failure must not fail
+  // the caller.
   if (issueId) {
-    await recordConclusion(
-      db,
-      companyId,
-      {
-        ...deriveEscalationConclusion(decision, input.optionId, optionSpec.specText),
-        issueId,
-      },
-      {
-        source: "escalation_decision",
-        sourceDecisionId: input.decisionId,
-        autoPublish: true,
-        confirmedByUserId: approvedByUserId,
-      },
-      deps?.distillation,
-    );
+    try {
+      await recordConclusion(
+        db,
+        companyId,
+        {
+          ...deriveEscalationConclusion(decision, input.optionId, optionSpec.specText),
+          issueId,
+        },
+        {
+          source: "escalation_decision",
+          sourceDecisionId: input.decisionId,
+          autoPublish: true,
+          confirmedByUserId: approvedByUserId,
+        },
+        deps?.distillation,
+      );
+    } catch (err) {
+      logger.warn({ err, decisionId: input.decisionId }, "failed to distill escalation decision");
+    }
   }
 
   return {
