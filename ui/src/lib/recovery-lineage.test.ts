@@ -328,7 +328,7 @@ describe("durable-path liveness", () => {
         },
       }),
     )!;
-    expect(formatRecoveryRetryOffset(lineage)).toBe("now");
+    expect(formatRecoveryRetryOffset(lineage)).toBe("现在");
     expect(lineage.retryExpired).toBe(false);
     expect(lineage.hasDurablePath).toBe(true);
   });
@@ -360,8 +360,8 @@ describe("recovery lineage formatting", () => {
 
   it("formats the next due time relative to now", () => {
     const lineage = readRecoveryRetryLineage(sourceLaneAction())!;
-    expect(formatRecoveryRetryOffset(lineage)).toBe("in 3m");
-    expect(formatRecoveryLineageSummary(lineage)).toBe("Attempt 2 of 5 · next try in 3m");
+    expect(formatRecoveryRetryOffset(lineage)).toBe("3 分钟后");
+    expect(formatRecoveryLineageSummary(lineage)).toBe("Attempt 2 of 5 · next try 3 分钟后");
   });
 
   it("reports a missed retry instead of an upcoming one (PAP-17561 regression)", () => {
@@ -379,7 +379,7 @@ describe("recovery lineage formatting", () => {
       }),
     )!;
     const summary = formatRecoveryLineageSummary(lineage);
-    expect(summary).toBe("Attempt 1 of 5 · retry missed 5m ago");
+    expect(summary).toBe("Attempt 1 of 5 · retry missed 5 分钟前");
     expect(summary).not.toContain("next try");
   });
 

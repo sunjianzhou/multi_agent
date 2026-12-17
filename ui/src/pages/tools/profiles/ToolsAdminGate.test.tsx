@@ -120,7 +120,7 @@ describe("ToolsAdminGate", () => {
     expect(container.textContent).toContain("Couldn't check your access");
     expect(container.textContent).not.toContain(DENIAL);
 
-    const retry = Array.from(container.querySelectorAll("button")).find((b) => b.textContent?.includes("Retry"));
+    const retry = Array.from(container.querySelectorAll("button")).find((b) => b.textContent?.includes("重试"));
     expect(retry, "Retry button").toBeTruthy();
     await act(async () => {
       retry!.dispatchEvent(new MouseEvent("click", { bubbles: true }));

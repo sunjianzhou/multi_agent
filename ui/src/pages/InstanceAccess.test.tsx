@@ -115,7 +115,7 @@ describe("InstanceAccess company directory", () => {
     expect(button("Save organization access")).toBeUndefined();
     expect(mocks.setUserCompanyAccess).not.toHaveBeenCalled();
     mocks.directory.mockResolvedValue([companyA, companyB]);
-    await act(async () => button("Retry")!.click());
+    await act(async () => button("重试")!.click());
     await eventually(() => expect(button("Save organization access")).toBeDefined());
   });
 
@@ -156,7 +156,7 @@ describe("InstanceAccess read resilience", () => {
     expect(container.querySelector('[data-query-view="error"]')).not.toBeNull();
     expect(container.textContent).not.toContain("Instance admin access is required");
 
-    await act(async () => button("Retry")!.click());
+    await act(async () => button("重试")!.click());
     await eventually(() => expect(button("Save organization access")).toBeDefined());
     expect(container.querySelector('[data-query-view="error"]')).toBeNull();
   });

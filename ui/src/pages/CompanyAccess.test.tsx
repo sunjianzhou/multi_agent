@@ -750,7 +750,7 @@ describe("CompanyAccess read resilience", () => {
     expect(container.textContent).toContain("Couldn't load organization members");
     expect(container.querySelector('[data-query-view="error"]')).not.toBeNull();
     const retryButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Retry",
+      (button) => button.textContent === "重试",
     );
     expect(retryButton).toBeTruthy();
 

@@ -93,7 +93,7 @@ describe("PhotonPendingSenders", () => {
     expect(container.textContent).toContain("Network unavailable");
     expect(
       [...container.querySelectorAll("button")].some((btn) =>
-        btn.textContent?.includes("Retry"),
+        btn.textContent?.includes("重试"),
       ),
     ).toBe(true);
   });

@@ -56,7 +56,7 @@ describe("PluginSkills", () => {
     api.published.mockRejectedValue(new Error("boom"));
     const view = await render("linear", ["connection-1"]);
     expect(view.host.textContent).toContain("Skills");
-    expect([...view.host.querySelectorAll("button")].some((button) => button.textContent?.includes("Retry"))).toBe(true);
+    expect([...view.host.querySelectorAll("button")].some((button) => button.textContent?.includes("重试"))).toBe(true);
     await view.unmount();
   });
 
@@ -78,7 +78,7 @@ describe("PluginSkills", () => {
     const view = await render("github", []);
     expect(view.host.textContent).toContain("github-pr-workflow");
     expect(view.host.textContent).not.toContain("Add skill");
-    expect([...view.host.querySelectorAll("button")].some((button) => button.textContent?.includes("Retry"))).toBe(true);
+    expect([...view.host.querySelectorAll("button")].some((button) => button.textContent?.includes("重试"))).toBe(true);
     await view.unmount();
   });
 });

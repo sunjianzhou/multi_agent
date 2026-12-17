@@ -362,7 +362,7 @@ describe("MarkdownBody", () => {
     expect(html).toContain('href="/issues/BRA-1"');
     expect(html).toContain("var(--status-task-icon-in_queue)");
     expect(html).not.toContain("var(--status-task-icon-blocked)");
-    expect(html).toContain('aria-label="Blocked · waiting on 4 active sub-tasks"');
+    expect(html).toContain('aria-label="已阻塞 · 等待 4 个进行中的子任务"');
   });
 
   it("holds the quicklook preview until an issue mention is confirmed readable (PAP-16070)", () => {

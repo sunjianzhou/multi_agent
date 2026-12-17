@@ -39,9 +39,9 @@ describe("formatIssueChangeValue", () => {
   // A cleared `reviewPolicy` means "anyone can approve" (PAP-16506), so the
   // receipt must not report the default as an absent value.
   it("reads a cleared review policy as 'anyone', not 'none'", () => {
-    expect(formatIssueChangeValue(null, { field: "reviewPolicy" })).toBe("anyone");
-    expect(formatIssueChangeValue("human_only", { field: "reviewPolicy" })).toBe("human only");
-    expect(formatIssueChangeValue("not_creator", { field: "reviewPolicy" })).toBe("anyone else");
+    expect(formatIssueChangeValue(null, { field: "reviewPolicy" })).toBe("任何人");
+    expect(formatIssueChangeValue("human_only", { field: "reviewPolicy" })).toBe("仅限人工");
+    expect(formatIssueChangeValue("not_creator", { field: "reviewPolicy" })).toBe("其他人");
   });
 
   it("renders booleans and numbers plainly", () => {
