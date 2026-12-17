@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import {
   agents,
   distilledConclusions,
@@ -12,6 +12,7 @@ import {
   type ConfirmConclusionInput,
   type DistilledConclusion,
   type DistilledConclusionSource,
+  type DistilledConclusionStatus,
   type RecordConclusionInput,
 } from "@paperclipai/shared";
 import { notFound } from "../errors.js";
@@ -75,6 +76,23 @@ export async function findMainAgent(
     )
     .limit(1);
   return agent ?? null;
+}
+
+export async function listConclusions(
+  db: Db,
+  companyId: string,
+  opts: { issueId?: string; status?: DistilledConclusionStatus; limit?: number } = {},
+): Promise<DistilledConclusion[]> {
+  const conditions = [eq(distilledConclusions.companyId, companyId)];
+  if (opts.issueId) conditions.push(eq(distilledConclusions.issueId, opts.issueId));
+  if (opts.status) conditions.push(eq(distilledConclusions.status, opts.status));
+  const rows = await db
+    .select()
+    .from(distilledConclusions)
+    .where(and(...conditions))
+    .orderBy(desc(distilledConclusions.createdAt))
+    .limit(opts.limit ?? 100);
+  return rows.map(toView);
 }
 
 async function findExistingSourceConclusion(
