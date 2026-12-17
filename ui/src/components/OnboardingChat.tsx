@@ -34,24 +34,24 @@ function detectHiringPlan(body: string): boolean {
 }
 
 const QUEUED_MESSAGES = [
-  "Heartbeat triggered, waking up...",
-  "Initializing...",
-  "Getting ready...",
+  "已触达心跳，正在唤醒…",
+  "正在初始化…",
+  "正在准备…",
 ];
 
 const RUNNING_MESSAGES = [
-  "Working on a response...",
-  "Reading the conversation...",
-  "Thinking through the plan...",
-  "Drafting a response...",
-  "Still working...",
-  "Almost there...",
+  "正在准备回复…",
+  "正在阅读对话…",
+  "正在思考计划…",
+  "正在起草回复…",
+  "仍在处理…",
+  "快完成了…",
 ];
 
 const WAITING_MESSAGES = [
-  "Waiting to wake up...",
-  "Heartbeat pending...",
-  "Should wake up soon...",
+  "等待唤醒…",
+  "心跳待处理…",
+  "应该很快会醒来…",
 ];
 
 function getCyclingMessage(messages: string[], elapsed: number, agentName: string): string {
@@ -67,15 +67,15 @@ function getRunStatusMessage(status: string, agentName: string, elapsed: number)
     case "running":
       return getCyclingMessage(RUNNING_MESSAGES, elapsed, agentName);
     case "succeeded":
-      return `${agentName} finished`;
+      return `${agentName} 已完成`;
     case "failed":
-      return `${agentName} encountered an error`;
+      return `${agentName} 遇到错误`;
     case "cancelled":
-      return `${agentName}'s run was cancelled`;
+      return `${agentName} 的运行已取消`;
     case "timed_out":
-      return `${agentName}'s run timed out`;
+      return `${agentName} 的运行已超时`;
     default:
-      return `${agentName} is thinking...`;
+      return `${agentName} 正在思考…`;
   }
 }
 
@@ -242,14 +242,14 @@ export function OnboardingChat({
   }, [waitingSince]);
 
   const elapsedStr = elapsed >= 60
-    ? `${Math.floor(elapsed / 60)}m ${elapsed % 60}s`
-    : `${elapsed}s`;
+    ? `${Math.floor(elapsed / 60)} 分 ${elapsed % 60} 秒`
+    : `${elapsed} 秒`;
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8 text-muted-foreground text-sm">
         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-        Loading conversation...
+        正在加载对话…
       </div>
     );
   }
@@ -268,10 +268,10 @@ export function OnboardingChat({
           companyGoal={companyGoal}
           hasComments={Boolean(comments?.length)}
           onDiscuss={() => {
-            setInput("I want to discuss the plan before you get started.");
+            setInput("我想在你开始之前先讨论一下计划。");
             inputRef.current?.focus();
           }}
-          onStart={() => sendMessage("Yes, get started on the hiring plan!")}
+          onStart={() => sendMessage("好的，开始制定招聘计划吧！")}
         />
         {comments?.map((comment) => {
           const isAgent = Boolean(comment.authorAgentId);
@@ -296,12 +296,12 @@ export function OnboardingChat({
                       : "text-foreground/70",
                   )}
                 >
-                  {isAgent ? agentName : "You"}
+                  {isAgent ? agentName : "你"}
                 </span>
                 {isPlan && (
                   <span className="inline-flex items-center gap-0.5 text-(length:--text-nano) text-green-600 dark:text-green-400 font-medium">
                     <CheckCircle2 className="h-3 w-3" />
-                    Hiring plan detected
+                    已检测到招聘计划
                   </span>
                 )}
               </div>
@@ -350,15 +350,15 @@ export function OnboardingChat({
               <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />
               <div>
                 <p className="text-sm font-medium">
-                  {agentName} has prepared a hiring plan
+                  {agentName} 已准备好一份招聘计划
                 </p>
                 <p className="text-(length:--text-micro) text-muted-foreground">
-                  Review it, make edits, then approve.
+                  请审阅并按需修改，然后批准。
                 </p>
               </div>
             </div>
             <Button size="sm" onClick={onReviewPlan}>
-              Review plan
+              审阅计划
               <ArrowRight className="h-3.5 w-3.5 ml-1" />
             </Button>
           </div>
@@ -371,7 +371,7 @@ export function OnboardingChat({
           ref={inputRef}
           type="text"
           className="flex-1 rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground/50"
-          placeholder={detectedPlanCommentId ? `Ask ${agentName} to revise the plan...` : `Message ${agentName}...`}
+          placeholder={detectedPlanCommentId ? `请 ${agentName} 修改计划…` : `给 ${agentName} 发消息…`}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -432,13 +432,13 @@ function WelcomeMessage({
             </span>
           </div>
           <p>
-            Hi! Thanks for bringing me on to lead <strong>{companyName}</strong>.
+            你好！感谢你让我来领导 <strong>{companyName}</strong>。
           </p>
           <p className="mt-1">
-            Our mission is: <em>{companyGoal}</em>
+            我们的使命是：<em>{companyGoal}</em>
           </p>
           <p className="mt-1">
-            I'm ready to put together a plan for who we should bring on. Want me to get started?
+            我已准备好制定一份团队招聘计划。要现在开始吗？
           </p>
         </div>
       )}
@@ -450,13 +450,13 @@ function WelcomeMessage({
             className="rounded-full border border-border px-3 py-1 text-xs hover:bg-accent/50 transition-colors text-muted-foreground hover:text-foreground"
             onClick={onDiscuss}
           >
-            Let's discuss first
+            先讨论一下
           </button>
           <button
             className="rounded-full border border-foreground bg-foreground text-background px-3 py-1 text-xs hover:opacity-90 transition-opacity"
             onClick={onStart}
           >
-            Yes, get started!
+            好的，开始吧！
           </button>
         </div>
       )}
@@ -472,8 +472,8 @@ function WelcomeMessage({
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500" />
           </span>
           {phase === "waking"
-            ? `${agentName} is waking up...`
-            : `${agentName} is composing a message...`}
+            ? `${agentName} 正在唤醒…`
+            : `${agentName} 正在组织消息…`}
         </div>
       )}
     </>

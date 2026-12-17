@@ -35,7 +35,7 @@ export type ModelSource = {
 
 export const otherModelsTile: ModelSource = {
   id: "other",
-  label: "Other Models",
+  label: "其他模型",
   icon: <Cpu className="size-5" />,
 };
 
@@ -44,15 +44,15 @@ export function AccountProviderTiles({ source, mode, onOtherModels }: {
   mode: ModelConnectionMode;
   onOtherModels: () => void;
 }) {
-  return <ModelSourceTiles label="Connect your model provider" sources={[source, otherModelsTile]}
+  return <ModelSourceTiles label="连接你的模型提供商" sources={[source, otherModelsTile]}
     selectedId={source.id} mode={mode} collapsed={false} animateLayout={false}
     onSelect={id => { if (id === otherModelsTile.id) onOtherModels(); }} />;
 }
 
 const CREDENTIAL_TAG_LABEL: Record<ModelConnectionMode, string> = {
-  subscription: "Subscription",
-  api: "API key",
-  advanced: "Custom Gateway",
+  subscription: "订阅",
+  api: "API 密钥",
+  advanced: "自定义网关",
 };
 
 /**

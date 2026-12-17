@@ -20,15 +20,15 @@ export function CloudSignIn({ cloud, returnTo }: { cloud: CloudInstanceHealthSta
 
   return (
     <div className="mx-auto max-w-xl space-y-4 p-6">
-      <h1 className="text-xl font-semibold">Sign in to Paperclip Cloud</h1>
+      <h1 className="text-xl font-semibold">登录 Paperclip Cloud</h1>
       <p role="alert" className="text-sm text-muted-foreground">
         {entryUrl
-          ? "We couldn't restore your session. Continue to Paperclip Cloud to try again."
-          : "Cloud sign-in is unavailable for this workspace. Please contact your administrator."}
+          ? "无法恢复你的会话。请继续前往 Paperclip Cloud 重试。"
+          : "此工作区无法使用 Cloud 登录。请联系管理员。"}
       </p>
       {entryUrl && (
         <Button asChild>
-          <a href={entryUrl} onClick={clearCloudSignInAttempt}>Continue to Paperclip Cloud</a>
+          <a href={entryUrl} onClick={clearCloudSignInAttempt}>继续前往 Paperclip Cloud</a>
         </Button>
       )}
     </div>

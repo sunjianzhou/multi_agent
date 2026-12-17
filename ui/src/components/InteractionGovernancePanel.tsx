@@ -17,16 +17,16 @@ import {
 import { resolverPolicyLabel } from "../lib/interaction-audience";
 
 const INTERACTION_KIND_LABELS: Record<IssueThreadInteractionKind, string> = {
-  suggest_tasks: "Suggested tasks",
-  ask_user_questions: "Ask user questions",
-  request_confirmation: "Confirmations",
-  request_checkbox_confirmation: "Checkbox confirmations",
-  request_item_verdicts: "Item verdicts",
-  connection_intent: "Connection requests",
-  suggest_routine: "Routine offers",
-  propose_responsibility_bar: "Proposed bars",
-  propose_automation: "Proposed automations",
-  propose_dashboard_changes: "Proposed dashboard changes",
+  suggest_tasks: "建议任务",
+  ask_user_questions: "向用户提问",
+  request_confirmation: "确认请求",
+  request_checkbox_confirmation: "复选框确认",
+  request_item_verdicts: "条目判定",
+  connection_intent: "连接请求",
+  suggest_routine: "例行任务提议",
+  propose_responsibility_bar: "职责条目提议",
+  propose_automation: "自动化提议",
+  propose_dashboard_changes: "仪表盘更改提议",
 };
 
 /**
@@ -52,25 +52,25 @@ const NARROWING_POLICIES: readonly IssueThreadInteractionCanonicalResolverPolicy
 ];
 
 const UNSET_LABELS: Record<GovernanceField, string> = {
-  defaultPolicy: "Anyone (default)",
-  cap: "No cap",
+  defaultPolicy: "任何人（默认）",
+  cap: "无上限",
 };
 
 const UNSET_EFFECTS: Record<GovernanceField, string> = {
-  defaultPolicy: "New cards are open — users and agents can respond, including the agent that asked.",
-  cap: "A request keeps whatever audience it asks for.",
+  defaultPolicy: "新卡片开放响应——用户和 Agent 都可以回答，包括发起提问的 Agent。",
+  cap: "请求保持它自身要求的受众范围。",
 };
 
 const DEFAULT_POLICY_EFFECTS: Record<IssueThreadInteractionCanonicalResolverPolicy, string> = {
   anyone: UNSET_EFFECTS.defaultPolicy,
-  not_creator: "New cards exclude the agent that created them, so the answer comes from someone else.",
-  human_only: "New cards wait for a user in the organization. Agents are turned away.",
+  not_creator: "新卡片排除创建它的 Agent，因此回答来自其他人。",
+  human_only: "新卡片等待组织内的用户回答，Agent 无法回答。",
 };
 
 const CAP_EFFECTS: Record<IssueThreadInteractionCanonicalResolverPolicy, string> = {
   anyone: UNSET_EFFECTS.cap,
-  not_creator: "Even a card that asks for Anyone is narrowed to exclude its creator.",
-  human_only: "Every card of this kind waits for a person, whatever it asked for.",
+  not_creator: "即使卡片请求“任何人”，也会收窄为排除其创建者。",
+  human_only: "此类卡片无论请求什么受众，都只等待人来回答。",
 };
 
 function governanceOptions(field: GovernanceField): {
@@ -242,18 +242,15 @@ export function InteractionGovernancePanel({
   return (
     <div className="space-y-4" data-testid="company-settings-interaction-governance-section">
       <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-        Interaction governance
+        交互治理
       </div>
       <div className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Thread interactions are open by default:{" "}
-          <span className="font-medium text-foreground">Anyone</span> in the organization can respond, including the agent that asked. Narrow a kind
-          only when you need to.{" "}
-          <span className="font-medium text-foreground">Default policy</span> is the
-          audience new cards get when the requester does not ask for one;{" "}
-          <span className="font-medium text-foreground">Cap</span> narrows every request of
-          that kind and can never widen one. Tool-approval confirmations always stay{" "}
-          <span className="font-medium text-foreground">Human only</span>.
+          线程交互默认开放：组织内的{" "}
+          <span className="font-medium text-foreground">任何人</span>都可以回答，包括发起提问的 Agent。仅在需要时收窄某类交互。{" "}
+          <span className="font-medium text-foreground">默认策略</span>是请求方未指定受众时新卡片得到的受众；{" "}
+          <span className="font-medium text-foreground">上限</span>会收窄该类型的所有请求，且永远不会放宽。工具审批确认始终为{" "}
+          <span className="font-medium text-foreground">仅限人类</span>。
         </p>
         {/*
          * Responsive: below `sm` the row collapses to a single column so the
@@ -264,13 +261,13 @@ export function InteractionGovernancePanel({
          */}
         <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-x-4 sm:gap-y-2.5">
           <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">
-            Kind
+            类型
           </div>
           <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">
-            Default policy
+            默认策略
           </div>
           <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">
-            Cap
+            上限
           </div>
           {ISSUE_THREAD_INTERACTION_KINDS.filter((kind) => kind !== "suggest_routine" && kind !== "propose_responsibility_bar" && kind !== "propose_automation" && kind !== "propose_dashboard_changes").map((kind) => {
             // Routine offers and proposed bars are always answered by a person; there is no audience to govern.
@@ -282,8 +279,8 @@ export function InteractionGovernancePanel({
                 <GovernanceSelect
                   field="defaultPolicy"
                   testId={`governance-${kind}-default`}
-                  ariaLabel={`Default resolver audience for ${kindLabel}`}
-                  mobileLabel="Default policy"
+                  ariaLabel={`${kindLabel} 的默认响应受众`}
+                  mobileLabel="默认策略"
                   value={toGovernanceSelectValue(entry.defaultPolicy)}
                   disabled={isPending}
                   onChange={(v) => onChange(kind, "defaultPolicy", v)}
@@ -291,8 +288,8 @@ export function InteractionGovernancePanel({
                 <GovernanceSelect
                   field="cap"
                   testId={`governance-${kind}-cap`}
-                  ariaLabel={`Resolver cap for ${kindLabel}`}
-                  mobileLabel="Cap"
+                  ariaLabel={`${kindLabel} 的响应受众上限`}
+                  mobileLabel="上限"
                   value={toGovernanceSelectValue(entry.cap)}
                   disabled={isPending}
                   onChange={(v) => onChange(kind, "cap", v)}

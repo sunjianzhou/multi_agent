@@ -213,7 +213,7 @@ async function reachModelSourceStep() {
 }
 
 function sourceTiles() {
-  return [...document.querySelectorAll<HTMLElement>('[role="radiogroup"][aria-label="Model source"] [role="radio"]')];
+  return [...document.querySelectorAll<HTMLElement>('[role="radiogroup"][aria-label="模型来源"] [role="radio"]')];
 }
 
 describe("OnboardingWizard model sources", () => {

@@ -24,21 +24,21 @@ interface CompanySettingsNavItem {
 }
 
 const builtInPrefixItems: readonly CompanySettingsNavItem[] = [
-  { value: "general", label: "General", href: "/company/settings" },
-  { value: "instance-profile", label: "Profile", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/profile`, hiddenKey: "instance.profile" },
-  { value: "members", label: "Members", href: "/company/settings/members", hiddenKey: "company.members" },
+  { value: "general", label: "通用", href: "/company/settings" },
+  { value: "instance-profile", label: "个人资料", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/profile`, hiddenKey: "instance.profile" },
+  { value: "members", label: "成员", href: "/company/settings/members", hiddenKey: "company.members" },
 ];
 
 const builtInSuffixItems: readonly CompanySettingsNavItem[] = [
-  { value: "secrets", label: "Secrets", href: "/company/settings/secrets", hiddenKey: "company.secrets" },
-  { value: "instance-environments", label: "Environments", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/environments`, hiddenKey: "instance.environments" },
-  { value: "connections", label: "Connections", href: "/company/settings/connections" },
-  { value: "instance-access", label: "Access", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/access`, hiddenKey: "instance.access" },
-  { value: "export", label: "Export", href: "/company/export", hiddenKey: "company.export" },
-  { value: "import", label: "Import", href: "/company/import", hiddenKey: "company.import", hideOnCloud: true },
-  { value: "instance-experimental", label: "Experimental", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/experimental`, hiddenKey: "instance.experimental" },
-  { value: "instance-plugins", label: "System plugins", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/plugins`, hiddenKey: "instance.plugins" },
-  { value: "instance-adapters", label: "Adapters", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/adapters`, hiddenKey: "instance.adapters" },
+  { value: "secrets", label: "密钥", href: "/company/settings/secrets", hiddenKey: "company.secrets" },
+  { value: "instance-environments", label: "环境", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/environments`, hiddenKey: "instance.environments" },
+  { value: "connections", label: "连接", href: "/company/settings/connections" },
+  { value: "instance-access", label: "访问权限", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/access`, hiddenKey: "instance.access" },
+  { value: "export", label: "导出", href: "/company/export", hiddenKey: "company.export" },
+  { value: "import", label: "导入", href: "/company/import", hiddenKey: "company.import", hideOnCloud: true },
+  { value: "instance-experimental", label: "实验性功能", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/experimental`, hiddenKey: "instance.experimental" },
+  { value: "instance-plugins", label: "系统插件", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/plugins`, hiddenKey: "instance.plugins" },
+  { value: "instance-adapters", label: "适配器", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/adapters`, hiddenKey: "instance.adapters" },
 ];
 
 export type CompanySettingsTab =

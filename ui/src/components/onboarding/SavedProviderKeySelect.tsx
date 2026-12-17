@@ -102,26 +102,25 @@ export function SavedProviderKeySelect({
             ))}
             <option value="">
               {kind === "api"
-                ? "Enter a new API key"
-                : "Sign in to another account"}
+                ? "输入新的 API 密钥"
+                : "登录其他账户"}
             </option>
           </select>
         </label>
       )}
       {loading && (
         <p role="status" className="text-sm text-muted-foreground">
-          Checking saved API keys…
+          正在检查已保存的 API 密钥…
         </p>
       )}
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          Some saved keys could not be loaded. You can still enter a new key.
+          部分已保存的密钥无法加载。你仍然可以输入新密钥。
         </p>
       )}
       {value && (
         <p className="text-sm text-muted-foreground">
-          Reuse this saved {kind === "api" ? "key" : "subscription"} for this
-          agent.
+          为此 Agent 复用已保存的{kind === "api" ? "密钥" : "订阅"}。
         </p>
       )}
     </div>

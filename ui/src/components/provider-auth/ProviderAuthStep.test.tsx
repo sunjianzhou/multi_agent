@@ -653,7 +653,7 @@ describe("ProviderAuthStep cancellation, retry CTA, and draft invalidation", () 
       onSessionChange?: (sessionId: string | null) => void;
     };
     flushSync(() => panelProps.onSessionChange?.("session-abc"));
-    flushSync(() => buttonByText("Back")!.click());
+    flushSync(() => buttonByText("返回")!.click());
 
     expect(onBack).toHaveBeenCalledOnce();
     expect(onSessionCancelled).toHaveBeenCalledWith("session-abc");

@@ -237,7 +237,7 @@ export function CompanySettings() {
       // still makes sense (another active company, the Cloud portfolio, or
       // the companies list), with a toast naming what happened.
       const archived = companies.find((company) => company.id === companyId);
-      const archivedName = archived?.name ?? "Organization";
+      const archivedName = archived?.name ?? "公司";
       const departure = resolveCompanyArchiveDeparture({
         archivedCompanyId: companyId,
         companies,
@@ -252,8 +252,8 @@ export function CompanySettings() {
       }
       if (departure.kind === "company") {
         toastActions?.pushToast({
-          title: `${archivedName} is archived`,
-          body: `Switched to ${departure.company.name}.`,
+          title: `${archivedName} 已归档`,
+          body: `已切换到 ${departure.company.name}。`,
           tone: "info",
           dedupeKey: `company-archive-departure:${companyId}`,
         });
@@ -261,8 +261,8 @@ export function CompanySettings() {
         navigate(`/${departure.company.issuePrefix}/dashboard`, { replace: true });
       } else {
         toastActions?.pushToast({
-          title: `${archivedName} is archived`,
-          body: "You can unarchive it from this list.",
+          title: `${archivedName} 已归档`,
+          body: "你可以在此列表中取消归档。",
           tone: "info",
           dedupeKey: `company-archive-departure:${companyId}`,
         });
@@ -279,15 +279,15 @@ export function CompanySettings() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: selectedCompany?.name ?? "Company", href: "/dashboard" },
-      { label: "Settings" }
+      { label: selectedCompany?.name ?? "公司", href: "/dashboard" },
+      { label: "设置" }
     ]);
   }, [setBreadcrumbs, selectedCompany?.name]);
 
   if (!selectedCompany) {
     return (
       <div className="text-sm text-muted-foreground">
-        No organization selected. Select an organization from the switcher above.
+        未选择公司。请在上方切换器中选择公司。
       </div>
     );
   }
@@ -303,16 +303,16 @@ export function CompanySettings() {
     <div className="max-w-6xl space-y-8">
       <div className="flex items-center gap-2">
         <SlidersHorizontal className="h-5 w-5 text-muted-foreground" />
-        <h1 className="text-lg font-semibold">General</h1>
+        <h1 className="text-lg font-semibold">通用</h1>
       </div>
 
       {/* General */}
       <div className="max-w-2xl space-y-4">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          General
+          通用
         </div>
         <div className="space-y-3">
-          <Field label="Organization name" hint="The display name for your organization.">
+          <Field label="公司名称" hint="公司的显示名称。">
             <input
               className="w-full rounded-md border border-border bg-transparent px-2.5 py-1.5 text-sm outline-none"
               type="text"
@@ -321,20 +321,20 @@ export function CompanySettings() {
             />
             {isCloudManaged && (
               <p className="mt-1 text-xs text-muted-foreground">
-                Renaming can change this company's task ID prefix. Existing task IDs are
-                renumbered and old task links stop resolving.
+                重命名可能会更改此公司的任务 ID 前缀。现有任务 ID 会重新编号，
+                旧的任务链接将无法打开。
               </p>
             )}
           </Field>
           <Field
-            label="Description"
-            hint="Optional description shown in the organization profile."
+            label="描述"
+            hint="显示在公司资料中的可选描述。"
           >
             <input
               className="w-full rounded-md border border-border bg-transparent px-2.5 py-1.5 text-sm outline-none"
               type="text"
               value={description}
-              placeholder="Optional organization description"
+              placeholder="可选的公司描述"
               onChange={(e) => setDescription(e.target.value)}
             />
           </Field>
@@ -344,7 +344,7 @@ export function CompanySettings() {
       {/* Appearance */}
       <div className="max-w-2xl space-y-4">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Appearance
+          外观
         </div>
         <div className="space-y-3">
           <div className="flex flex-wrap items-start gap-4">
@@ -358,7 +358,7 @@ export function CompanySettings() {
             <div className="min-w-0 flex-1 space-y-3">
               <Field
                 label="Logo"
-                hint="Upload a PNG, JPEG, WEBP, GIF, or SVG logo image."
+                hint="上传 PNG、JPEG、WEBP、GIF 或 SVG 格式的 Logo 图片。"
               >
                 <div className="space-y-2">
                   <input
@@ -375,7 +375,7 @@ export function CompanySettings() {
                         onClick={handleClearLogo}
                         disabled={clearLogoMutation.isPending}
                       >
-                        {clearLogoMutation.isPending ? "Removing..." : "Remove logo"}
+                        {clearLogoMutation.isPending ? "移除中…" : "移除 Logo"}
                       </Button>
                     </div>
                   )}
@@ -390,7 +390,7 @@ export function CompanySettings() {
                     </span>
                   )}
                   {logoUploadMutation.isPending && (
-                    <span className="text-xs text-muted-foreground">Uploading logo...</span>
+                    <span className="text-xs text-muted-foreground">正在上传 Logo…</span>
                   )}
                 </div>
               </Field>
@@ -407,10 +407,10 @@ export function CompanySettings() {
             onClick={handleSaveGeneral}
             disabled={generalMutation.isPending || !companyName.trim()}
           >
-            {generalMutation.isPending ? "Saving..." : "Save changes"}
+            {generalMutation.isPending ? "保存中…" : "保存更改"}
           </Button>
           {generalMutation.isSuccess && (
-            <span className="text-xs text-muted-foreground">Saved</span>
+            <span className="text-xs text-muted-foreground">已保存</span>
           )}
           {generalMutation.error && (
             <span className="text-xs text-destructive">
@@ -423,12 +423,12 @@ export function CompanySettings() {
       {/* Hiring */}
       <div className="max-w-2xl space-y-4" data-testid="company-settings-team-section">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Hiring
+          招聘
         </div>
         <div>
           <ToggleField
-            label="Require approval for new hires"
-            hint="An authorized user must approve each hire before the agent can run."
+            label="新雇佣的 Agent 需要审批"
+            hint="每个新雇佣的 Agent 都必须由有权限的用户批准后才能运行。"
             checked={!!selectedCompany.requireBoardApprovalForNewAgents}
             onChange={(v) => settingsMutation.mutate(v)}
             toggleTestId="company-settings-team-approval-toggle"
@@ -440,33 +440,33 @@ export function CompanySettings() {
       <div className="max-w-2xl space-y-4" data-testid="company-settings-decisions-section">
         <div className="space-y-1">
           <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Decisions
+            决策
           </div>
           <p className="text-xs text-muted-foreground">
-            Each owner saves as soon as you choose it.
+            选择后，负责人会立即保存。
           </p>
         </div>
         {membersView.kind === "error" ? <QueryErrorState error={membersView.error} onRetry={membersView.retry} /> : null}
         <DecisionOwnerField
-          label="Default decision owner"
-          hint="When a card needs a person but has no explicit owner, it goes to this user's For you list. Leave as Unassigned to keep ownerless cards in the claimable pool."
+          label="默认决策负责人"
+          hint="当卡片需要由人来处理但没有明确负责人时，会进入该用户的“为你”列表。保持“未分配”可将无主卡片留在可认领池中。"
           testId="company-settings-default-decision-owner"
-          unsetLabel="Unassigned (no default owner)"
+          unsetLabel="未分配（无默认负责人）"
           savedUserId={selectedCompany.defaultDecisionOwnerUserId ?? null}
           memberOptions={memberOptions}
           membersLoading={membersQuery.isLoading}
-          fallbackError="Couldn't save the default decision owner."
+          fallbackError="无法保存默认决策负责人。"
           save={saveDefaultDecisionOwner}
         />
         <DecisionOwnerField
-          label="Budget owner"
-          hint="A budget hard stop also goes to this user's For you list, with Raise limit and Keep paused. The Company view still shows it to every operator."
+          label="预算负责人"
+          hint="预算硬性暂停也会带着“提高限额”和“保持暂停”进入该用户的“为你”列表。“公司”视图仍会向所有运营者显示它。"
           testId="company-settings-budget-owner"
-          unsetLabel="No budget owner (Company view only)"
+          unsetLabel="无预算负责人（仅在“公司”视图显示）"
           savedUserId={selectedCompany.budgetOwnerUserId ?? null}
           memberOptions={memberOptions}
           membersLoading={membersQuery.isLoading}
-          fallbackError="Couldn't save the budget owner."
+          fallbackError="无法保存预算负责人。"
           save={saveBudgetOwner}
         />
       </div>
@@ -522,16 +522,15 @@ export function CompanySettings() {
       {/* Danger Zone */}
       <div className="space-y-4">
         <div className="text-xs font-medium text-destructive uppercase tracking-wide">
-          Danger Zone
+          危险操作
         </div>
         <div className="space-y-3 bg-destructive/5 px-4 py-4">
           <p className="text-sm text-muted-foreground">
-            Archive this organization to hide it from the sidebar. This persists in
-            the database.
+            归档此公司后会将其从侧栏隐藏。此操作会持久保存到数据库。
           </p>
           {lifecycleAccess.isKnown && !canArchive && (
             <p className="text-sm text-muted-foreground">
-              Only an organization owner or admin can archive this organization.
+              只有公司所有者或管理员可以归档此公司。
             </p>
           )}
           <div className="flex items-center gap-2">
@@ -546,17 +545,17 @@ export function CompanySettings() {
               onClick={() => {
                 if (!selectedCompanyId) return;
                 const confirmed = window.confirm(
-                  `Archive organization "${selectedCompany.name}"? It will be hidden from the sidebar.`
+                  `归档公司“${selectedCompany.name}”？它将从侧栏隐藏。`
                 );
                 if (!confirmed) return;
                 archiveMutation.mutate({ companyId: selectedCompanyId });
               }}
             >
               {archiveMutation.isPending
-                ? "Archiving..."
+                ? "归档中…"
                 : selectedCompany.status === "archived"
-                ? "Already archived"
-                : "Archive organization"}
+                ? "已归档"
+                : "归档公司"}
             </Button>
             {archiveMutation.error && (
               <span className="text-xs text-destructive">
@@ -637,7 +636,7 @@ function DecisionOwnerField({
         </p>
       ) : (
         <p role="status" className="min-h-4 text-xs text-muted-foreground">
-          {mutation.isPending ? "Saving…" : mutation.isSuccess ? "Saved" : null}
+          {mutation.isPending ? "保存中…" : mutation.isSuccess ? "已保存" : null}
         </p>
       )}
     </div>

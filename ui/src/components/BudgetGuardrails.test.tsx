@@ -164,16 +164,16 @@ describe("Budget guardrails UI components", () => {
     );
 
     const stopBtn = Array.from(el.querySelectorAll("button")).find((b) =>
-      b.textContent?.includes("Emergency STOP"),
+      b.textContent?.includes("紧急停止"),
     );
     expect(stopBtn).toBeTruthy();
     act(() => {
       stopBtn!.click();
     });
-    expect(el.textContent).toContain("Confirm immediate Emergency STOP");
+    expect(el.textContent).toContain("确认立即紧急停止");
 
     const confirmBtn = Array.from(el.querySelectorAll("button")).find((b) =>
-      b.textContent?.includes("Stop everything now"),
+      b.textContent?.includes("立即停止所有工作"),
     );
     act(() => {
       confirmBtn!.click();
@@ -190,20 +190,20 @@ describe("Budget guardrails UI components", () => {
         onChangePolicy={onChangePolicy}
       />,
     );
-    expect(el.textContent).toContain("Subscription-only · No paid fallback");
-    expect(el.textContent).toContain("Blocked by policy");
+    expect(el.textContent).toContain("仅订阅 · 不使用付费回退");
+    expect(el.textContent).toContain("被策略阻止");
 
     const allowPaidCard = Array.from(el.querySelectorAll("button")).find((b) =>
-      b.textContent?.includes("Allow API keys & hosted credits"),
+      b.textContent?.includes("允许 API 密钥与托管额度"),
     );
     act(() => {
       allowPaidCard!.click();
     });
     expect(onChangePolicy).not.toHaveBeenCalled();
-    expect(el.textContent).toContain("enables metered spend on this company");
+    expect(el.textContent).toContain("对此公司启用按量计费");
 
     const confirmBtn = Array.from(el.querySelectorAll("button")).find((b) =>
-      b.textContent?.includes("Allow paid billing"),
+      b.textContent?.includes("允许付费计费"),
     );
     act(() => {
       confirmBtn!.click();

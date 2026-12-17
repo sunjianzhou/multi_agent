@@ -150,7 +150,7 @@ describe("AuthPage", () => {
   it("fails closed when deployment metadata cannot be loaded", async () => {
     healthMock.mockRejectedValue(new Error("offline"));
     const { root } = await mount();
-    await vi.waitFor(() => expect(container.textContent).toContain("Couldn't check sign-in"));
+    await vi.waitFor(() => expect(container.textContent).toContain("无法检查登录状态"));
     expect(container.querySelector("form")).toBeNull();
     await act(() => root.unmount());
   });
@@ -159,7 +159,7 @@ describe("AuthPage", () => {
     healthMock.mockResolvedValue({ cloud: { managed: true, managedBy: "paperclip-cloud", cloudBaseUrl: "https://my.paperclip.app", stackSlug: "team" } });
     beginCloudSignInMock.mockReturnValue(false);
     const { root } = await mount();
-    await vi.waitFor(() => expect(container.textContent).toContain("Continue to Paperclip Cloud"));
+    await vi.waitFor(() => expect(container.textContent).toContain("继续前往 Paperclip Cloud"));
     expect(container.querySelector("form")).toBeNull();
     await act(() => root.unmount());
   });
@@ -167,7 +167,7 @@ describe("AuthPage", () => {
   it("keeps incomplete Cloud configuration out of the instance form", async () => {
     healthMock.mockResolvedValue({ cloud: { managed: true, managedBy: "paperclip-cloud", cloudBaseUrl: null, stackSlug: null } });
     const { root } = await mount();
-    await vi.waitFor(() => expect(container.textContent).toContain("Cloud sign-in is unavailable"));
+    await vi.waitFor(() => expect(container.textContent).toContain("此工作区无法使用 Cloud 登录"));
     expect(container.querySelector("form")).toBeNull();
     expect(beginCloudSignInMock).not.toHaveBeenCalled();
     await act(() => root.unmount());
@@ -210,7 +210,7 @@ describe("AuthPage", () => {
     const { root } = await mount();
 
     const createOne = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Create one",
+      (button) => button.textContent === "创建一个",
     );
     expect(createOne).not.toBeNull();
 

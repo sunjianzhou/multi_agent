@@ -77,7 +77,7 @@ describe("CompanySettingsNav", () => {
     expect(select).not.toBeNull();
     const optionTexts = Array.from(select.options).map((opt) => opt.textContent);
     expect(optionTexts).toContain("Billing");
-    expect(optionTexts).toContain("Export");
+    expect(optionTexts).toContain("导出");
 
     const billingOption = Array.from(select.options).find((opt) => opt.textContent === "Billing");
     expect(billingOption).toBeDefined();

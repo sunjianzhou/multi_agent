@@ -362,7 +362,7 @@ export function ProviderAuthStep({
   const defaultSubscriptionIntent: AiConnectionLoginIntent = {
     provider: aiProvider,
     method: "subscription",
-    name: `My ${CONNECT_SOURCE_NAMES[adapterType] ?? provider} subscription`,
+    name: `我的 ${CONNECT_SOURCE_NAMES[adapterType] ?? provider} 订阅`,
     ownership: "personal",
     agentIds: [],
     allAgents: true,
@@ -697,7 +697,7 @@ export function ProviderAuthStep({
                 const created = await aiConnectionsApi.create(companyId, {
                   provider: aiProvider,
                   method: "api_key",
-                  name: `My ${provider} API`,
+                  name: `我的 ${provider} API`,
                   ownership: "personal",
                   apiKey: normalizedKey,
                   agentIds: [],

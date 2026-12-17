@@ -120,14 +120,14 @@ export function CompanyEmergencyStopCard({
             <div>
               <div className="text-sm font-semibold">
                 {isVerified
-                  ? "Company stopped — verified zero active runs, leases, and sandboxes"
+                  ? "公司已停止——已确认零活跃运行、租约和沙箱"
                   : isDraining
-                    ? "Emergency STOP in progress — cancelling runs and terminating sandboxes..."
-                    : `Company stopped — ${status.unconfirmedLeases.length} provider sandbox termination ${status.unconfirmedLeases.length === 1 ? "receipt" : "receipts"} still unconfirmed`}
+                    ? "紧急停止进行中——正在取消运行并终止沙箱…"
+                    : `公司已停止——${status.unconfirmedLeases.length} 个提供商沙箱终止回执仍未确认`}
               </div>
               <div className="mt-0.5 text-xs text-muted-foreground">
-                Persisted across restarts{stoppedAtFormatted ? ` since ${stoppedAtFormatted}` : ""}
-                {status.stopReason ? ` · Reason: ${status.stopReason}` : ""}
+                跨重启持久生效{stoppedAtFormatted ? `，自 ${stoppedAtFormatted} 起` : ""}
+                {status.stopReason ? ` · 原因：${status.stopReason}` : ""}
               </div>
             </div>
           </div>
@@ -140,7 +140,7 @@ export function CompanyEmergencyStopCard({
               disabled={isStopping || isResuming}
             >
               <Play className="mr-1.5 h-3.5 w-3.5" />
-              {isResuming ? "Resuming..." : "Resume company"}
+              {isResuming ? "恢复中…" : "恢复公司"}
             </Button>
           )}
         </div>
@@ -152,7 +152,7 @@ export function CompanyEmergencyStopCard({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-muted-foreground">
-                  Execution kill switch
+                  执行急停开关
                 </span>
                 <Badge
                   variant="outline"
@@ -165,28 +165,28 @@ export function CompanyEmergencyStopCard({
                   )}
                 >
                   {!status.admissionBlocked
-                    ? "Active"
+                    ? "运行中"
                     : isOtherNonActive
                       ? status.companyStatus === "archived"
-                        ? "Archived"
-                        : `Paused (${status.pauseReason ?? "manual"})`
+                        ? "已归档"
+                        : `已暂停（${status.pauseReason ?? "手动"}）`
                       : isDraining
-                        ? "Stopping..."
+                        ? "停止中…"
                         : isVerified
-                          ? "Verified stopped"
-                          : `Stopped (${status.unconfirmedLeases.length} unconfirmed)`}
+                          ? "已确认停止"
+                          : `已停止（${status.unconfirmedLeases.length} 个未确认）`}
                 </Badge>
               </div>
               <CardTitle className="mt-1 text-base">{companyName}</CardTitle>
               <CardDescription className="mt-1">
-                Blocks all new starts and retries, cancels queued and running work, terminates active Daytona sandboxes, and keeps the UI online so you can verify stop proof.
+                阻止所有新的启动和重试，取消排队中与运行中的工作，终止活跃的 Daytona 沙箱，并保持 UI 在线以便你核验停止证明。
               </CardDescription>
             </div>
 
             {!isStopped && !isOtherNonActive && !confirming && onEmergencyStop && (
               <Button variant="destructive" size="sm" onClick={() => setConfirming(true)} disabled={isStopping}>
                 <OctagonX className="mr-1.5 h-4 w-4" />
-                Emergency STOP
+                紧急停止
               </Button>
             )}
           </div>
@@ -197,17 +197,17 @@ export function CompanyEmergencyStopCard({
             <div className="space-y-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-destructive">
                 <AlertOctagon className="h-4 w-4" />
-                Confirm immediate Emergency STOP
+                确认立即紧急停止
               </div>
               <p className="text-xs text-muted-foreground">
-                This will immediately block all manual, scheduled, webhook, and retry starts, cancel{" "}
-                <strong>{activeWorkTotal} active</strong> and <strong>{queuedTotal} queued</strong> runs, and terminate{" "}
-                <strong>{status.liveProviderSandboxes} active sandboxes</strong>. The company stays stopped across restarts until you click Resume.
+                这会立即阻止所有手动、计划、Webhook 和重试启动，取消{" "}
+                <strong>{activeWorkTotal} 个活跃</strong>和 <strong>{queuedTotal} 个排队中</strong>的运行，并终止{" "}
+                <strong>{status.liveProviderSandboxes} 个活跃沙箱</strong>。在你点击恢复之前，公司会跨重启保持停止状态。
               </p>
               <Input
                 value={reasonDraft}
                 onChange={(e) => setReasonDraft(e.target.value)}
-                placeholder="Optional audit reason (e.g., pilot stop verification)"
+                placeholder="可选的审计原因（例如：试点停止核验）"
               />
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -219,10 +219,10 @@ export function CompanyEmergencyStopCard({
                     onEmergencyStop(reasonDraft.trim() || null);
                   }}
                 >
-                  {isStopping ? "Stopping..." : "Stop everything now"}
+                  {isStopping ? "停止中…" : "立即停止所有工作"}
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => setConfirming(false)} disabled={isStopping}>
-                  Cancel
+                  取消
                 </Button>
               </div>
             </div>
@@ -237,51 +237,51 @@ export function CompanyEmergencyStopCard({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <div className="text-xs font-medium text-muted-foreground">
-                Live stop-verification proof
+                实时停止核验证明
               </div>
               {onRefresh && (
                 <Button size="sm" variant="outline" className="h-7 text-xs" onClick={onRefresh} disabled={isRefreshing}>
                   <RefreshCw className={cn("mr-1.5 h-3 w-3", isRefreshing && "animate-spin")} />
-                  {hasUnconfirmedLeases ? "Re-check leases" : "Refresh proof"}
+                  {hasUnconfirmedLeases ? "重新检查租约" : "刷新证明"}
                 </Button>
               )}
             </div>
 
             <div className="divide-y divide-border/60 rounded-xl border border-border/70">
               <VerificationRow
-                label="Admission gate (manual, scheduled, webhook, retries)"
-                value={status.admissionBlocked ? "Blocked · persisted in Postgres" : "Accepting work"}
+                label="准入闸门（手动、计划、Webhook、重试）"
+                value={status.admissionBlocked ? "已阻止 · 已持久保存到 Postgres" : "正在接受工作"}
                 ok={status.admissionBlocked}
                 neutral={!status.admissionBlocked}
               />
               <VerificationRow
-                label="Queued & scheduled-retry runs"
-                value={queuedTotal === 0 ? "0 queued" : `${status.queuedRuns} queued · ${status.scheduledRetryRuns} retry`}
+                label="排队中及计划重试的运行"
+                value={queuedTotal === 0 ? "0 个排队" : `${status.queuedRuns} 个排队 · ${status.scheduledRetryRuns} 个重试`}
                 ok={queuedTotal === 0}
                 neutral={!isStopped}
               />
               <VerificationRow
-                label="Active heartbeat runs & browser sessions"
-                value={activeWorkTotal === 0 ? "0 active" : `${status.activeRuns} runs · ${status.activeBrowserSessions} browser`}
+                label="活跃心跳运行与会话"
+                value={activeWorkTotal === 0 ? "0 个活跃" : `${status.activeRuns} 个运行 · ${status.activeBrowserSessions} 个浏览器`}
                 ok={activeWorkTotal === 0}
                 loading={isDraining && activeWorkTotal > 0}
                 neutral={!isStopped}
               />
               <VerificationRow
-                label="Native runner controller leases"
-                value={status.activeControllerLeases === 0 ? "0 active · all finalized" : `${status.activeControllerLeases} held`}
+                label="原生 Runner 控制器租约"
+                value={status.activeControllerLeases === 0 ? "0 个活跃 · 全部已终结" : `已持有 ${status.activeControllerLeases} 个`}
                 ok={status.activeControllerLeases === 0}
                 loading={isDraining && status.activeControllerLeases > 0}
                 neutral={!isStopped}
               />
               <VerificationRow
-                label="Provider sandboxes (Daytona environment_leases)"
+                label="提供商沙箱（Daytona environment_leases）"
                 value={
                   status.unconfirmedLeases.length === 0
-                    ? `0 live · ${status.terminationReceipts} termination ${status.terminationReceipts === 1 ? "receipt" : "receipts"}`
+                    ? `0 个存活 · ${status.terminationReceipts} 个终止回执`
                     : hasUnconfirmedLeases
-                      ? `${status.unconfirmedLeases.length} unconfirmed · ${status.terminationReceipts} ${status.terminationReceipts === 1 ? "receipt" : "receipts"}`
-                      : `${status.liveProviderSandboxes} live`
+                      ? `${status.unconfirmedLeases.length} 个未确认 · ${status.terminationReceipts} 个回执`
+                      : `${status.liveProviderSandboxes} 个存活`
                 }
                 ok={status.unconfirmedLeases.length === 0}
                 warning={hasUnconfirmedLeases}

@@ -185,7 +185,7 @@ describe("OnboardingWizard Step 3 early setup draft gating", () => {
     await flushQueries();
 
     expect(mockAgentsCreate).not.toHaveBeenCalled();
-    expect(document.body.textContent).toContain("Start chatting");
+    expect(document.body.textContent).toContain("开始对话");
   });
 
   it("creates the Step 3 setup draft once baseline resolves", async () => {

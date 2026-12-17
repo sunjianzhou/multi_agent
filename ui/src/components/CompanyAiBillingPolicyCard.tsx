@@ -21,7 +21,7 @@ export function CompanyAiBillingPolicyCard({
   onChangePolicy,
   isSaving = false,
   error = null,
-  subscriptionSummary = "Connected ChatGPT / Claude / Gemini subscriptions",
+  subscriptionSummary = "已连接的 ChatGPT / Claude / Gemini 订阅",
 }: CompanyAiBillingPolicyCardProps) {
   const [confirmRelax, setConfirmRelax] = useState(false);
   const isLocked = policy === "subscription_only";
@@ -33,7 +33,7 @@ export function CompanyAiBillingPolicyCard({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-muted-foreground">
-                AI billing policy
+                AI 计费策略
               </span>
               <Badge
                 variant="outline"
@@ -43,12 +43,12 @@ export function CompanyAiBillingPolicyCard({
                     : "border-(--status-task-todo)/40 bg-(--status-task-todo)/10 text-(--status-task-todo)",
                 )}
               >
-                {isLocked ? "Subscription-only · No paid fallback" : "Paid API keys & credits allowed"}
+                {isLocked ? "仅订阅 · 不使用付费回退" : "允许付费 API 密钥与额度"}
               </Badge>
             </div>
             <CardTitle className="mt-1 text-base">{companyName}</CardTitle>
             <CardDescription className="mt-1">
-              Controls which AI authentication and billing methods agents are allowed to bind or execute against. Enforced fail-closed at binding time and run admission.
+              控制 Agent 可以绑定或使用哪些 AI 认证与计费方式。在绑定和运行准入时按默认拒绝强制执行。
             </CardDescription>
           </div>
         </div>
@@ -73,12 +73,12 @@ export function CompanyAiBillingPolicyCard({
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
                 <Lock className="h-4 w-4 text-(--status-task-done)" />
-                Subscription only
+                仅订阅
               </span>
-              {isLocked && <Badge variant="secondary">Active</Badge>}
+              {isLocked && <Badge variant="secondary">已启用</Badge>}
             </div>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              Agents may only run on connected ChatGPT / Claude subscriptions. Paid API keys, paid Google credits, and Cloud hosted / OpenRouter credits are blocked. If the subscription hits a limit, runs fail closed with zero overages.
+              Agent 只能使用已连接的 ChatGPT / Claude 订阅运行。付费 API 密钥、付费 Google 额度以及 Cloud 托管 / OpenRouter 额度均会被阻止。订阅达到限额时运行会按默认拒绝失败，不产生任何超额费用。
             </p>
           </button>
 
@@ -102,12 +102,12 @@ export function CompanyAiBillingPolicyCard({
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
                 <KeyRound className="h-4 w-4 text-muted-foreground" />
-                Allow API keys &amp; hosted credits
+                允许 API 密钥与托管额度
               </span>
-              {!isLocked && <Badge variant="secondary">Active</Badge>}
+              {!isLocked && <Badge variant="secondary">已启用</Badge>}
             </div>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              Permits BYOK API keys, Cloud hosted credits, and subscriptions. Usage-based spend is governed by dollar budget policies.
+              允许 BYOK API 密钥、Cloud 托管额度和订阅。按量支出由美元预算策略控制。
             </p>
           </button>
         </div>
@@ -115,7 +115,7 @@ export function CompanyAiBillingPolicyCard({
         {confirmRelax && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-(--status-task-todo)/40 bg-(--status-task-todo)/10 px-4 py-3 text-xs">
             <span>
-              Allowing paid API keys and hosted credits enables metered spend on this company. Continue?
+              允许付费 API 密钥和托管额度会对此公司启用按量计费。要继续吗？
             </span>
             <div className="flex gap-2">
               <Button
@@ -127,10 +127,10 @@ export function CompanyAiBillingPolicyCard({
                   onChangePolicy?.("allow_paid");
                 }}
               >
-                Allow paid billing
+                允许付费计费
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setConfirmRelax(false)}>
-                Keep locked
+                保持锁定
               </Button>
             </div>
           </div>
@@ -143,19 +143,19 @@ export function CompanyAiBillingPolicyCard({
               {subscriptionSummary}
             </span>
             <Badge variant="outline" className="border-(--status-task-done)/40 bg-(--status-task-done)/10 text-(--status-task-done)">
-              Allowed
+              已允许
             </Badge>
           </div>
           <div className="flex items-center justify-between px-4 py-2.5">
-            <span className="text-muted-foreground">Metered API keys (OpenAI, Anthropic, Gemini, xAI, DeepSeek)</span>
+            <span className="text-muted-foreground">按量计费 API 密钥（OpenAI、Anthropic、Gemini、xAI、DeepSeek）</span>
             <Badge variant="outline" className={cn(isLocked && "border-destructive/40 bg-destructive/10 text-destructive")}>
-              {isLocked ? "Blocked by policy" : "Allowed"}
+              {isLocked ? "被策略阻止" : "已允许"}
             </Badge>
           </div>
           <div className="flex items-center justify-between px-4 py-2.5">
-            <span className="text-muted-foreground">Cloud hosted / OpenRouter trial &amp; paid Google credits</span>
+            <span className="text-muted-foreground">Cloud 托管 / OpenRouter 试用与付费 Google 额度</span>
             <Badge variant="outline" className={cn(isLocked && "border-destructive/40 bg-destructive/10 text-destructive")}>
-              {isLocked ? "Blocked by policy" : "Allowed"}
+              {isLocked ? "被策略阻止" : "已允许"}
             </Badge>
           </div>
         </div>
