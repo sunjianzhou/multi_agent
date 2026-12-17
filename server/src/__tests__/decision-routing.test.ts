@@ -207,17 +207,7 @@ describeEmbeddedPostgres("decision routing service", () => {
     expect(expiresAtMs).toBeLessThanOrEqual(Date.now() + 30 * 86_400_000);
     expect(args.options).toHaveLength(2);
     for (const opt of args.options) {
-      expect(opt.effects).toHaveLength(2);
-      expect(opt.effects[0]).toMatchObject({
-        type: "update_issue_status",
-        targetIssueId: issueId,
-        status: "todo",
-      });
-      expect(opt.effects[1]).toMatchObject({
-        type: "assign_issue",
-        targetIssueId: issueId,
-        assigneeAgentId: implementerAgentId,
-      });
+      expect(opt.effects).toEqual([]);
     }
     expect(args.metadata.decisionRouting.optionSpecs).toEqual({
       keep_drag: { specText: "drag spec", frozenSpecDocumentKey: "frozen_spec" },

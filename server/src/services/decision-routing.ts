@@ -198,20 +198,11 @@ export async function escalateToHuman(
       id: opt.id,
       label: opt.label,
       description: opt.description ?? null,
-      effects: [
-        {
-          type: "update_issue_status",
-          targetIssueId: input.issueId,
-          staleness: "strict",
-          status: "todo",
-        },
-        {
-          type: "assign_issue",
-          targetIssueId: input.issueId,
-          staleness: "strict",
-          assigneeAgentId: input.implementerAgentId,
-        },
-      ],
+      // No side-effect definitions. Escalating and deciding are pure spec
+      // choices: `escalateToHuman` blocks the issue and `decideEscalation`
+      // releases + reassigns + wakes the implementer explicitly, authorized by
+      // the human's decision rather than the reviewer agent's `issue:mutate`.
+      effects: [],
     };
   });
 
