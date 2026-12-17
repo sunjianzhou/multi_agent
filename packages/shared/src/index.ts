@@ -147,6 +147,18 @@ export {
   decideEscalationInputSchema,
 } from "./validators/decision-routing.js";
 
+export type {
+  DistilledConclusion,
+  DistilledConclusionSource,
+  DistilledConclusionStatus,
+  RecordConclusionInput,
+  ConfirmConclusionInput,
+} from "./types/distillation.js";
+export {
+  recordConclusionInputSchema,
+  confirmConclusionInputSchema,
+} from "./validators/distillation.js";
+
 export {
   getAgentOrgChainHealth,
   getAgentWorkEligibility,

@@ -3858,6 +3858,13 @@
       "when": 1797434650461,
       "tag": "0552_amazing_fat_cobra",
       "breakpoints": true
+    },
+    {
+      "idx": 553,
+      "version": "7",
+      "when": 1797473619401,
+      "tag": "0553_bright_mimic",
+      "breakpoints": true
     }
   ]
 }

@@ -144,6 +144,11 @@ export {
   type FrozenSpecApprovalRow,
   type NewFrozenSpecApprovalRow,
 } from "./decision-routing.js";
+export {
+  distilledConclusions,
+  type DistilledConclusionRow,
+  type NewDistilledConclusionRow,
+} from "./distilled-conclusions.js";
 export { feedbackExports } from "./feedback_exports.js";
 export { issueReadStates } from "./issue_read_states.js";
 export { userRecentTasks } from "./user_recent_tasks.js";
