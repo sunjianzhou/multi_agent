@@ -433,10 +433,10 @@ describe("mobile collections, tables, popovers, and settings polish", () => {
 
     renderWithClient(<Agents />);
     await vi.waitFor(() => {
-      expect(container.querySelector('button[aria-label="Chat with Codie"]')).not.toBeNull();
+      expect(container.querySelector('button[aria-label="与 Codie 对话"]')).not.toBeNull();
     });
 
-    const chatButton = container.querySelector<HTMLButtonElement>('button[aria-label="Chat with Codie"]');
+    const chatButton = container.querySelector<HTMLButtonElement>('button[aria-label="与 Codie 对话"]');
     expect(chatButton).not.toBeNull();
     expect(chatButton!.className).toContain("pointer-coarse:opacity-100");
   });
@@ -471,7 +471,7 @@ describe("mobile collections, tables, popovers, and settings polish", () => {
       expect(container.querySelector('input[type="file"][accept="image/*"]')).not.toBeNull();
     });
 
-    const stepsList = document.body.querySelector('ol[aria-label="Grok Bot setup"]');
+    const stepsList = document.body.querySelector('ol[aria-label="Grok Bot 设置"]');
     expect(stepsList?.className).toContain("grid-cols-2");
     expect(stepsList?.className).toContain("sm:grid-cols-4");
 

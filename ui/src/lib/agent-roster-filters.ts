@@ -48,6 +48,16 @@ export function searchAgentRosterFilterOptions(
 }
 
 /** Use the same metadata for filter choices and roster cells. Index account and user names once. */
+const statusLabels: Record<string, string> = {
+  active: "空闲",
+  idle: "空闲",
+  running: "运行中",
+  paused: "已暂停",
+  error: "错误",
+  terminated: "已终止",
+  pending_approval: "待审批",
+};
+
 export function buildAgentRosterIndex(
   agents: readonly Agent[],
   accounts?: AiConnectionList,
@@ -74,16 +84,16 @@ export function buildAgentRosterIndex(
     const model = agentDefaultModel(agent);
     const binding = agentConnection(agent);
     let connection: AgentRosterOption;
-    if (pending) connection = { value: "unconfigured", label: "Not configured" };
-    else if (["http", "process"].includes(agent.adapterType)) connection = { value: "external", label: "Managed externally" };
-    else if (!binding) connection = { value: "local", label: "Local credentials" };
-    else if (binding.mode === "responsible_user") connection = { value: "responsible_user", label: "Responsible user's default" };
-    else if (binding.mode === "router") connection = { value: `pool:${binding.connectionId}`, label: poolNames.get(binding.connectionId) ?? "Connection pool" };
-    else connection = { value: `connection:${binding.connectionId}`, label: connectionNames.get(JSON.stringify([binding.connectionId, binding.grantId])) ?? "Assigned connection" };
+    if (pending) connection = { value: "unconfigured", label: "未配置" };
+    else if (["http", "process"].includes(agent.adapterType)) connection = { value: "external", label: "外部管理" };
+    else if (!binding) connection = { value: "local", label: "本地凭证" };
+    else if (binding.mode === "responsible_user") connection = { value: "responsible_user", label: "负责人默认值" };
+    else if (binding.mode === "router") connection = { value: `pool:${binding.connectionId}`, label: poolNames.get(binding.connectionId) ?? "连接池" };
+    else connection = { value: `connection:${binding.connectionId}`, label: connectionNames.get(JSON.stringify([binding.connectionId, binding.grantId])) ?? "已分配连接" };
 
     let createdBy: AgentRosterOption;
     if (!agent.createdByUserId) {
-      createdBy = { value: "unknown", label: "Unknown", avatarUrl: null };
+      createdBy = { value: "unknown", label: "未知", avatarUrl: null };
     } else {
       const creatorProfile = resolveAgentCreatorProfile(agent.createdByUserId, userProfiles, directoryLoaded);
       if (creatorProfile?.isFormerMember) {
@@ -107,9 +117,9 @@ export function buildAgentRosterIndex(
 
     const values: Record<AgentRosterFilterField, AgentRosterOption> = {
       harness: { value: harness, label: getAdapterLabel(harness) },
-      model: pending ? { value: "unconfigured", label: "Not available yet" }
-        : model ? { value: `model:${model}`, label: model } : { value: "default", label: "Harness default" },
-      status: { value: agent.status, label: agent.status.charAt(0).toUpperCase() + agent.status.slice(1) },
+      model: pending ? { value: "unconfigured", label: "暂不可用" }
+        : model ? { value: `model:${model}`, label: model } : { value: "default", label: "Harness 默认" },
+      status: { value: agent.status, label: statusLabels[agent.status] ?? agent.status },
       connection,
       createdBy,
     };

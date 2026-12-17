@@ -18,7 +18,7 @@ export function ProviderApiKeyField({
   value,
   describedBy,
   description,
-  placeholder = "Enter API key here",
+  placeholder = "在此输入 API 密钥",
   rejected = false,
   disabled = false,
   autoFocus = true,
@@ -58,7 +58,7 @@ export function ProviderApiKeyField({
   return (
     <div className="flex flex-col gap-2">
       <OnboardingCardField
-        label="API key"
+        label="API 密钥"
         describedBy={describedBy}
         description={description}
         placeholder={placeholder}
@@ -73,9 +73,9 @@ export function ProviderApiKeyField({
       {mismatchedProvider && (
         <p role="status" className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 text-xs text-muted-foreground">
           <span>
-            That looks like {article} {mismatchedProvider.detectedLabel} API key.
+            这看起来是 {mismatchedProvider.detectedLabel} API 密钥。
             {availableAdapterTypes && !availableAdapterTypes.has(mismatchedProvider.targetAdapterType)
-              ? ` ${mismatchedProvider.detectedLabel} is not available on this instance.`
+              ? ` 此实例不支持 ${mismatchedProvider.detectedLabel}。`
               : null}
           </span>
           {canSwitch && (
@@ -85,7 +85,7 @@ export function ProviderApiKeyField({
               className="font-medium text-foreground underline underline-offset-2"
               onClick={() => onSwitchProvider!(mismatchedProvider.targetAdapterType)}
             >
-              Switch to {mismatchedProvider.detectedLabel}
+              切换到 {mismatchedProvider.detectedLabel}
             </button>
           )}
         </p>
@@ -99,7 +99,7 @@ export function ProviderApiKeyField({
             rel="noreferrer noopener"
             className="font-medium text-foreground underline underline-offset-2"
           >
-            Open {apiKeysHelp.label}
+            打开 {apiKeysHelp.label}
           </a>
         </p>
       )}

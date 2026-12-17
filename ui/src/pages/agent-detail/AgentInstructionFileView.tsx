@@ -158,7 +158,7 @@ export function AgentInstructionFileView({
       <div className="space-y-4 px-(--agent-identity-panel-gap) py-5" data-testid="instructions-image-preview">
         {imageError ? (
           <p className="text-sm text-muted-foreground">
-            Unable to preview this image in the browser. Download it to inspect its contents.
+            无法在浏览器中预览此图片。请下载后查看其内容。
           </p>
         ) : (
           <div className="flex min-h-60 items-center justify-center rounded-md border border-border bg-background/60 p-4">
@@ -178,7 +178,7 @@ export function AgentInstructionFileView({
             download
           >
             <Download className="size-3.5" aria-hidden />
-            Download {filePath}
+            下载 {filePath}
           </a>
         </div>
       </div>
@@ -199,7 +199,7 @@ export function AgentInstructionFileView({
             download
           >
             <Download className="size-3.5" aria-hidden />
-            Download {filePath}
+            下载 {filePath}
           </a>
         </div>
       </div>
@@ -218,7 +218,7 @@ export function AgentInstructionFileView({
             download
           >
             <Download className="size-3.5" aria-hidden />
-            Download {filePath}
+            下载 {filePath}
           </a>
         </div>
       </div>
@@ -241,7 +241,7 @@ export function AgentInstructionFileView({
             download
           >
             <Download className="size-3.5" aria-hidden />
-            Download {filePath}
+            下载 {filePath}
           </a>
         </div>
       </div>
@@ -252,10 +252,10 @@ export function AgentInstructionFileView({
     return (
       <div className="space-y-3 px-(--agent-identity-panel-gap) py-5">
         <p className="text-sm text-muted-foreground">
-          This file is preserved with the agent directory. Download it to view its contents.
+          此文件随 Agent 目录一起保留。请下载后查看其内容。
         </p>
         <a className="text-sm text-primary underline" href={downloadUrl} download>
-          Download {filePath}
+          下载 {filePath}
         </a>
       </div>
     );
@@ -278,8 +278,8 @@ export function AgentInstructionFileView({
               key={filePath}
               value={value}
               onChange={onMarkdownChange}
-              ariaLabel="Instruction file editor"
-              placeholder="Write instructions in Markdown… Type / to insert a skill"
+              ariaLabel="指令文件编辑器"
+              placeholder="用 Markdown 编写指令… 输入 / 插入技能"
               bordered={false}
               formattingToolbar
               imageUploadHandler={onUploadImage}
@@ -296,7 +296,7 @@ export function AgentInstructionFileView({
       <div
         role="button"
         tabIndex={0}
-        aria-label={`Edit ${filePath} contents`}
+        aria-label={`编辑 ${filePath} 的内容`}
         data-testid="instructions-markdown-preview"
         className="cursor-text outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onMouseEnter={preloadMarkdownEditor}
@@ -320,7 +320,7 @@ export function AgentInstructionFileView({
           </div>
         ) : (
           <p className="min-h-(--sz-420px) p-(--agent-identity-panel-gap) text-sm text-muted-foreground">
-            This instruction file is empty.
+            此指令文件为空。
           </p>
         )}
       </div>
@@ -330,14 +330,14 @@ export function AgentInstructionFileView({
   if (mode !== "raw") {
     return (
       <textarea
-        aria-label="Instruction file editor"
+        aria-label="指令文件编辑器"
         data-testid="instructions-text-editor"
         autoFocus={autoFocus}
         value={value}
         spellCheck={false}
         onChange={(event) => onTextChange(event.target.value)}
         className="block min-h-(--sz-420px) w-full field-sizing-content resize-none bg-transparent p-(--agent-identity-panel-gap) font-mono text-xs leading-5 whitespace-pre-wrap text-foreground outline-none"
-        placeholder="File contents"
+        placeholder="文件内容"
       />
     );
   }
@@ -346,7 +346,7 @@ export function AgentInstructionFileView({
     <div
       role="button"
       tabIndex={0}
-      aria-label={`Edit ${filePath} contents`}
+      aria-label={`编辑 ${filePath} 的内容`}
       className="cursor-text outline-none focus-visible:ring-2 focus-visible:ring-ring"
       onClick={() => onEnterEdit()}
       onKeyDown={(event) => {
@@ -368,7 +368,7 @@ export function AgentInstructionFileView({
         </pre>
       ) : (
         <p className="min-h-(--sz-420px) p-(--agent-identity-panel-gap) text-sm text-muted-foreground">
-          This instruction file is empty.
+          此指令文件为空。
         </p>
       )}
     </div>

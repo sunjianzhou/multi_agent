@@ -32,11 +32,11 @@ export function PrimaryAgentIndicator({ agentId, companyId }: { agentId: string;
   if (!primary || primary.loading || primary.primaryAgentId !== agentId) return null;
   return <Tooltip>
     <TooltipTrigger asChild>
-      <span role="img" aria-label="My primary agent" className="inline-flex shrink-0 text-primary">
+      <span role="img" aria-label="我的主 Agent" className="inline-flex shrink-0 text-primary">
         <Crown aria-hidden="true" className="size-3.5" />
       </span>
     </TooltipTrigger>
-    <TooltipContent>My primary agent</TooltipContent>
+    <TooltipContent>我的主 Agent</TooltipContent>
   </Tooltip>;
 }
 
@@ -87,18 +87,18 @@ export function PrimaryAgentCrownButton({ agent }: {
   const control = primary.error ? (
     <Tooltip {...tooltip}>
       <TooltipTrigger asChild>
-        <Button type="button" variant="ghost" size="icon-sm" aria-label="Retry loading primary agent" onClick={primary.onRetry}
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="重试加载主 Agent" onClick={primary.onRetry}
           onPointerMove={wakeTooltip} onBlur={wakeTooltip}
           className={cn(crownClass, "text-destructive")}>
           <Crown aria-hidden="true" className="size-5" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>Couldn't load your primary agent. Select to retry.</TooltipContent>
+      <TooltipContent>无法加载你的主 Agent。点击重试。</TooltipContent>
     </Tooltip>
   ) : selected && !loading ? (
     <Tooltip {...tooltip}>
       <TooltipTrigger asChild>
-        <span ref={filledRef} role="img" aria-label="My primary agent" tabIndex={-1} data-pop={pop?.timing}
+        <span ref={filledRef} role="img" aria-label="我的主 Agent" tabIndex={-1} data-pop={pop?.timing}
           onPointerMove={wakeTooltip} onBlur={wakeTooltip}
           onAnimationEnd={(event) => { if (event.animationName === "primary-crown-pop") setPop(null); }}
           className={cn(crownClass, "inline-flex size-9 shrink-0 items-center justify-center rounded-md text-primary outline-none focus-visible:ring-ring/50 focus-visible:ring-(length:--rad-3)")}>
@@ -109,18 +109,18 @@ export function PrimaryAgentCrownButton({ agent }: {
           ))}
         </span>
       </TooltipTrigger>
-      <TooltipContent>My primary agent</TooltipContent>
+      <TooltipContent>我的主 Agent</TooltipContent>
     </Tooltip>
   ) : (
     <Tooltip {...tooltip}>
       <TooltipTrigger asChild>
-        <Button ref={buttonRef} type="button" variant="ghost" size="icon-sm" aria-label="Set as my primary" disabled={busy} onClick={request}
+        <Button ref={buttonRef} type="button" variant="ghost" size="icon-sm" aria-label="设为我的主 Agent" disabled={busy} onClick={request}
           onPointerMove={wakeTooltip} onBlur={wakeTooltip}
           className={cn(crownClass, "text-muted-foreground/50 hover:text-foreground")}>
           <Crown aria-hidden="true" className="size-5" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{loading ? "Loading your primary agent…" : "Set as my primary"}</TooltipContent>
+      <TooltipContent>{loading ? "正在加载你的主 Agent…" : "设为我的主 Agent"}</TooltipContent>
     </Tooltip>
   );
 
@@ -135,30 +135,30 @@ export function PrimaryAgentCrownButton({ agent }: {
       }}>
         <div className="flex items-start justify-center gap-5 pt-2">
           <div className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
-            <AgentAvatar agent={replacing} size={64} label={`${replacing.name} avatar`} />
+            <AgentAvatar agent={replacing} size={64} label={`${replacing.name} 头像`} />
             <span className="max-w-full break-words text-sm font-medium">{replacing.name}</span>
           </div>
           <ArrowRight aria-hidden="true" className="mt-5 size-6 shrink-0 text-muted-foreground" />
           <div className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
-            <AgentAvatar agent={agent} size={64} label={`${agent.name} avatar`}
+            <AgentAvatar agent={agent} size={64} label={`${agent.name} 头像`}
               className="rounded-xl ring-1 ring-primary ring-offset-2 ring-offset-background" />
             <span className="flex max-w-full items-center justify-center gap-1.5 text-sm font-medium">
               <span className="min-w-0 break-words">{agent.name}</span>
-              <span role="img" aria-label="New primary agent" className="inline-flex shrink-0 text-primary">
+              <span role="img" aria-label="新的主 Agent" className="inline-flex shrink-0 text-primary">
                 <Crown aria-hidden="true" className="size-3.5" />
               </span>
             </span>
           </div>
         </div>
         <AlertDialogHeader>
-          <AlertDialogTitle>Change your primary agent?</AlertDialogTitle>
+          <AlertDialogTitle>更改你的主 Agent？</AlertDialogTitle>
           <AlertDialogDescription className="break-words">
-            This will make {agent.name} your primary agent, do you want to do this?
+            这会将 {agent.name} 设为你的主 Agent，是否继续？
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex-row justify-between sm:justify-between">
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction disabled={busy} onClick={() => choose("after-dialog")}>Set as my primary</AlertDialogAction>
+          <AlertDialogCancel>取消</AlertDialogCancel>
+          <AlertDialogAction disabled={busy} onClick={() => choose("after-dialog")}>设为我的主 Agent</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog> : null}

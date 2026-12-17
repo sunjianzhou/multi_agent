@@ -7,7 +7,7 @@ import { bulkAgentDisabledReason, mapBulkAgents, sameBinding } from "./bulk-agen
 it("withholds Cloud bulk model edits for unsupported saved native profiles", () => {
   const agent = { adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "antigravity" }, runtimeConfig: {}, status: "idle" } as unknown as Agent;
   expect(bulkAgentDisabledReason(agent)).toBeUndefined();
-  expect(bulkAgentDisabledReason(agent, true, createCloudHarnessPolicy(sampleHarnesses))).toContain("not available on Paperclip Cloud");
+  expect(bulkAgentDisabledReason(agent, true, createCloudHarnessPolicy(sampleHarnesses))).toContain("此 Harness 在 Paperclip Cloud 上不可用");
   expect(bulkAgentDisabledReason({ ...agent, adapterConfig: { provider: "acpx", acpxAgent: "copilot" } }, true, createCloudHarnessPolicy(sampleHarnesses))).toBeUndefined();
 });
 
@@ -15,8 +15,8 @@ describe("bulk agent writes", () => {
   it("allows Antigravity connection/model edits while preserving router-only editing", () => {
     const agent = { adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "antigravity" }, runtimeConfig: {}, status: "active" } as unknown as Agent;
     expect(bulkAgentDisabledReason(agent)).toBeUndefined();
-    expect(bulkAgentDisabledReason({ ...agent, status: "terminated" })).toContain("not available");
-    expect(bulkAgentDisabledReason({ ...agent, runtimeConfig: { aiConnection: { mode: "router", connectionId: "11111111-1111-4111-8111-111111111111" } } })).toContain("pool members");
+    expect(bulkAgentDisabledReason({ ...agent, status: "terminated" })).toContain("无法批量编辑");
+    expect(bulkAgentDisabledReason({ ...agent, runtimeConfig: { aiConnection: { mode: "router", connectionId: "11111111-1111-4111-8111-111111111111" } } })).toContain("连接池成员");
   });
   it("bounds concurrent requests and retains each success and failure in input order", async () => {
     let active = 0;

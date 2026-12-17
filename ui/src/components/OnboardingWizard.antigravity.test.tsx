@@ -239,10 +239,10 @@ describe("OnboardingWizard Antigravity integration", () => {
     mountWizard();
 
     (await waitFor(() => button("Antigravity"), "the Antigravity tile")).click();
-    (await waitFor(() => button("Use API key instead"), "the API key link")).click();
+    (await waitFor(() => button("改用 API 密钥"), "the API key link")).click();
 
     const field = await waitFor(
-      () => document.querySelector<HTMLInputElement>('input[aria-label="API key"]'),
+      () => document.querySelector<HTMLInputElement>('input[aria-label="API 密钥"]'),
       "the API key input",
     );
     const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
@@ -251,7 +251,7 @@ describe("OnboardingWizard Antigravity integration", () => {
 
     const connectBtn = await waitFor(
       () => {
-        const candidate = button("Connect");
+        const candidate = button("连接");
         return candidate && !candidate.disabled ? candidate : null;
       },
       "enabled Connect button",
@@ -285,10 +285,10 @@ describe("OnboardingWizard Antigravity integration", () => {
     mountWizard();
 
     (await waitFor(() => button("Antigravity"), "the Antigravity tile")).click();
-    (await waitFor(() => button("Use API key instead"), "the API key link")).click();
+    (await waitFor(() => button("改用 API 密钥"), "the API key link")).click();
 
     const field = await waitFor(
-      () => document.querySelector<HTMLInputElement>('input[aria-label="API key"]'),
+      () => document.querySelector<HTMLInputElement>('input[aria-label="API 密钥"]'),
       "the API key input",
     );
     const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
@@ -297,7 +297,7 @@ describe("OnboardingWizard Antigravity integration", () => {
 
     const connectBtn = await waitFor(
       () => {
-        const candidate = button("Connect");
+        const candidate = button("连接");
         return candidate && !candidate.disabled ? candidate : null;
       },
       "enabled Connect button",
@@ -310,7 +310,7 @@ describe("OnboardingWizard Antigravity integration", () => {
     );
     const retryBtn = await waitFor(
       () => {
-        const candidate = button("Connect");
+        const candidate = button("连接");
         return candidate && !candidate.disabled ? candidate : null;
       },
       "re-enabled Connect button after failed hire",

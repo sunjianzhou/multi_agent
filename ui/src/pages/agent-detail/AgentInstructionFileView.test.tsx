@@ -228,7 +228,7 @@ describe("AgentInstructionFileView", () => {
       const editor = container.querySelector('[data-testid="mock-rich-markdown-editor"]');
       expect(editor).not.toBeNull();
       expect(editor?.getAttribute("data-formatting-toolbar")).toBe("true");
-      expect(editor?.getAttribute("data-placeholder")).toContain("Type / to insert a skill");
+      expect(editor?.getAttribute("data-placeholder")).toContain("输入 / 插入技能");
       const contentClassName = editor?.getAttribute("data-content-class-name") ?? "";
       expect(contentClassName).not.toMatch(/\bp[xytrbl]?-/);
     } finally {
@@ -292,7 +292,7 @@ describe("AgentInstructionFileView", () => {
     try {
       expect(binaryView.container.querySelector('[data-testid="instructions-image-preview"]')).toBeNull();
       const link = binaryView.container.querySelector("a[download]");
-      expect(link?.textContent).toContain("Download cache.bin");
+      expect(link?.textContent).toContain("下载 cache.bin");
     } finally {
       binaryView.cleanup();
     }

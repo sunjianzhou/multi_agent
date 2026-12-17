@@ -30,18 +30,18 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 
 const emptyAgents: Agent[] = [];
 const labels: Record<AgentRosterFilterField, string> = {
-  model: "Model",
-  status: "Status",
+  model: "模型",
+  status: "状态",
   harness: "Harness",
-  connection: "Connection",
-  createdBy: "Created by",
+  connection: "连接",
+  createdBy: "创建者",
 };
 const searchLabels: Record<AgentRosterFilterField, string> = {
-  model: "models",
-  status: "statuses",
-  harness: "harnesses",
-  connection: "connections",
-  createdBy: "creators",
+  model: "模型",
+  status: "状态",
+  harness: "Harness",
+  connection: "连接",
+  createdBy: "创建者",
 };
 const emptyQueries: Record<AgentRosterFilterField, string> = {
   model: "",
@@ -143,7 +143,7 @@ export function AgentRosterFilters({
       <div
         data-canonical-toolbar="agent-filters"
         role="toolbar"
-        aria-label="Agent filters"
+        aria-label="Agent 筛选"
         className={cn("flex flex-wrap items-center gap-3", !compact && "justify-between")}
       >
         <Popover onOpenChange={(open) => { if (!open) setQueries(emptyQueries); }}>
@@ -152,8 +152,8 @@ export function AgentRosterFilters({
               type="button"
               variant={compact ? "outline" : "ghost"}
               size="icon"
-              aria-label="Filter agents"
-              title={activeCount ? `Filters: ${activeCount}` : "Filter agents"}
+              aria-label="筛选 Agent"
+              title={activeCount ? `筛选：${activeCount}` : "筛选 Agent"}
               data-active={activeCount > 0}
               className={cn(
                 "relative shrink-0",
@@ -173,13 +173,13 @@ export function AgentRosterFilters({
             </Button>
           </PopoverTrigger>
           <PopoverContent
-            aria-label="Agent filter choices"
+            aria-label="Agent 筛选项"
             align="start"
             collisionPadding={8}
             className="task-filters-popover"
           >
             <FlyoutHeader className="task-filters-header">
-              <span>Filters{activeCount > 0 ? ` (${activeCount})` : ""}</span>
+              <span>筛选{activeCount > 0 ? `（${activeCount}）` : ""}</span>
               {activeCount > 0 ? (
                 <Button
                   type="button"
@@ -189,7 +189,7 @@ export function AgentRosterFilters({
                     setQueries(emptyQueries);
                   }}
                 >
-                  Clear filters
+                  清除筛选
                 </Button>
               ) : null}
             </FlyoutHeader>
@@ -202,7 +202,7 @@ export function AgentRosterFilters({
                   .filter((value) => !knownValues.has(value))
                   .map((value) => ({
                     value,
-                    label: `Previously selected ${labels[field].toLowerCase()}`,
+                    label: `之前选择的${labels[field]}`,
                   }));
                 const allFieldOptions = [...missingSelected, ...options[field]];
                 const visibleOptions = searchAgentRosterFilterOptions(allFieldOptions, queries[field]);
@@ -232,8 +232,8 @@ export function AgentRosterFilters({
                     {!visibleOptions.length ? (
                       <p className="task-filter-empty">
                         {queries[field].trim()
-                          ? `No ${searchLabels[field]} match.`
-                          : `No ${searchLabels[field]} available.`}
+                          ? `没有匹配的${searchLabels[field]}。`
+                          : `暂无可用${searchLabels[field]}。`}
                       </p>
                     ) : null}
                   </FilterGroup>
@@ -242,17 +242,17 @@ export function AgentRosterFilters({
             </div>
           </PopoverContent>
         </Popover>
-        {!compact && <span className="text-xs text-muted-foreground">{count} {count === 1 ? "agent" : "agents"}</span>}
+        {!compact && <span className="text-xs text-muted-foreground">{count} 个 Agent</span>}
         {!!connectionError && (
           <p role="alert" className="basis-full text-xs text-destructive">
-            Connection names couldn’t be loaded.{" "}
-            <Button variant="link" size="sm" onClick={retryConnections}>Retry</Button>
+            无法加载连接名称。{" "}
+            <Button variant="link" size="sm" onClick={retryConnections}>重试</Button>
           </p>
         )}
         {!!creatorError && retryCreators && (
           <p role="alert" className="basis-full text-xs text-destructive">
-            Creator names couldn’t be loaded.{" "}
-            <Button variant="link" size="sm" onClick={retryCreators}>Retry</Button>
+            无法加载创建者名称。{" "}
+            <Button variant="link" size="sm" onClick={retryCreators}>重试</Button>
           </p>
         )}
       </div>

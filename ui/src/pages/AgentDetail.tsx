@@ -219,7 +219,7 @@ function formatOrgChainHealthPath(agent: AgentDetailRecord) {
     .join(" -> ") ?? agent.name;
 }
 
-export const DISCARD_AGENT_CONFIG_CHANGES_MESSAGE = "Discard unsaved agent configuration changes?";
+export const DISCARD_AGENT_CONFIG_CHANGES_MESSAGE = "放弃未保存的 Agent 配置更改？";
 
 export function confirmAgentConfigNavigation(
   dirty: boolean,
@@ -312,17 +312,17 @@ const OVERVIEW_ACTIVITY_LIMIT = 200;
 function agentViewDescription(view: AgentDetailView, name: string): string | null {
   switch (view) {
     case "runtime":
-      return `How ${name} runs: harness, model and environment.`;
+      return `${name} 的运行方式：Harness、模型和环境。`;
     case "secrets":
-      return "Secrets this agent can reach. Values are never shown here.";
+      return "此 Agent 可访问的密钥。此处不会显示密钥值。";
     case "permissions":
-      return `What ${name} may do without asking, and where.`;
+      return `${name} 无需询问即可执行的操作及其范围。`;
     case "activity":
-      return `Everything ${name} did and everything done to ${name}.`;
+      return `${name} 的所有操作以及对其执行的所有操作。`;
     case "runs":
-      return `Every execution of ${name}, newest first.`;
+      return `${name} 的每次执行，最新在前。`;
     case "costs":
-      return `What ${name} spent, by model.`;
+      return `${name} 按模型统计的支出。`;
     default:
       return null;
   }
@@ -461,7 +461,7 @@ export function AgentDetail() {
       builtInAgentsApi.reset(resolvedCompanyId!, builtInState!.definition.key, [kind]),
     onSuccess: invalidateBuiltIn,
     onError: (error) => {
-      setActionError(error instanceof Error ? error.message : "Failed to update bundle resource");
+      setActionError(error instanceof Error ? error.message : "更新内置资源包失败");
     },
   });
   const runBuiltInRoutine = useMutation({
@@ -469,7 +469,7 @@ export function AgentDetail() {
       builtInAgentsApi.runRoutine(resolvedCompanyId!, builtInState!.definition.key, routineKey),
     onSuccess: invalidateBuiltIn,
     onError: (error) => {
-      setActionError(error instanceof Error ? error.message : "Failed to run built-in routine");
+      setActionError(error instanceof Error ? error.message : "运行内置例行任务失败");
     },
   });
   const enableBuiltInSchedule = useMutation({
@@ -477,7 +477,7 @@ export function AgentDetail() {
       builtInAgentsApi.enableRoutineSchedule(resolvedCompanyId!, builtInState!.definition.key, routineKey),
     onSuccess: invalidateBuiltIn,
     onError: (error) => {
-      setActionError(error instanceof Error ? error.message : "Failed to enable routine schedule");
+      setActionError(error instanceof Error ? error.message : "启用例行任务计划失败");
     },
   });
   const disableBuiltInSchedule = useMutation({
@@ -485,7 +485,7 @@ export function AgentDetail() {
       builtInAgentsApi.disableRoutineSchedule(resolvedCompanyId!, builtInState!.definition.key, routineKey),
     onSuccess: invalidateBuiltIn,
     onError: (error) => {
-      setActionError(error instanceof Error ? error.message : "Failed to disable routine schedule");
+      setActionError(error instanceof Error ? error.message : "停用例行任务计划失败");
     },
   });
   const builtInRoutineActionPending =
@@ -554,14 +554,14 @@ export function AgentDetail() {
   const saveHeaderField = async (patch: { name?: string; title?: string | null }) => {
     if (!agent) return;
     if (configDirty || configSaving) {
-      setActionError(`Save or discard your unsaved changes before you change the ${patch.name === undefined ? "title" : "name"}.`);
+      setActionError(`请先保存或放弃未保存的更改，再修改${patch.name === undefined ? "职位" : "名称"}。`);
       return;
     }
     setActionError(null);
     try {
       await headerUpdate.mutateAsync({ target: agent, patch });
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Could not save that change");
+      setActionError(err instanceof Error ? err.message : "无法保存该更改");
     }
   };
   const directReports = (allAgents ?? []).filter((a) => a.reportsTo === agent?.id && a.status !== "terminated");
@@ -599,7 +599,7 @@ export function AgentDetail() {
   // AgentActionButtons component. Approval and lifecycle retry stay in the detail header.
   const agentAction = useMutation({
     mutationFn: async (action: "approve" | "retryLifecycle") => {
-      if (!agentLookupRef) return Promise.reject(new Error("No agent reference"));
+      if (!agentLookupRef) return Promise.reject(new Error("缺少 Agent 引用"));
       if (action === "approve") {
         return agentsApi.approve(agentLookupRef, resolvedCompanyId ?? undefined);
       }
@@ -623,13 +623,13 @@ export function AgentDetail() {
       }
     },
     onError: (err) => {
-      setActionError(err instanceof Error ? err.message : "Action failed");
+      setActionError(err instanceof Error ? err.message : "操作失败");
     },
   });
 
   const finishSetup = useMutation({
     mutationFn: async () => {
-      if (!agent || !resolvedCompanyId) throw new Error("Select an organization to finish setup.");
+      if (!agent || !resolvedCompanyId) throw new Error("请选择组织以完成设置。");
       if (configDirty && saveConfigActionRef.current) {
         const saved = await Promise.resolve(saveConfigActionRef.current());
         if (saved === false) return null;
@@ -659,14 +659,14 @@ export function AgentDetail() {
         queryClient.invalidateQueries({ queryKey: queryKeys.approvals.list(resolvedCompanyId) });
       }
       pushToast({
-        title: response.agent.status === "pending_approval" ? "Agent submitted for approval" : "Agent ready",
+        title: response.agent.status === "pending_approval" ? "Agent 已提交审批" : "Agent 已就绪",
         tone: "success",
       });
     },
     onError: (err) => {
       const message = describeError(err).body;
       setActionError(message);
-      pushToast({ title: "Could not finish setup", body: message, tone: "error" });
+      pushToast({ title: "无法完成设置", body: message, tone: "error" });
     },
   });
 
@@ -693,13 +693,13 @@ export function AgentDetail() {
       }
     },
     onError: (err) => {
-      setActionError(err instanceof Error ? err.message : "Failed to update permissions");
+      setActionError(err instanceof Error ? err.message : "更新权限失败");
     },
   });
 
   useEffect(() => {
     const crumbs: { label: string; href?: string }[] = [
-      { label: "Agents", href: "/agents" },
+      { label: "Agent", href: "/agents" },
     ];
     const agentName = agent?.name ?? routeAgentRef ?? "Agent";
     if (activeView === "overview" && !urlRunId) {
@@ -707,8 +707,8 @@ export function AgentDetail() {
     } else {
       crumbs.push({ label: agentName, href: agentDetailHref(canonicalAgentRef) });
       if (urlRunId) {
-        crumbs.push({ label: "Runs", href: agentDetailHref(canonicalAgentRef, "runs") });
-        crumbs.push({ label: `Run ${urlRunId.slice(0, 8)}` });
+        crumbs.push({ label: "运行", href: agentDetailHref(canonicalAgentRef, "runs") });
+        crumbs.push({ label: `运行 ${urlRunId.slice(0, 8)}` });
       } else {
         crumbs.push({ label: agentDetailViewLabel(activeView === "run-detail" ? "overview" : activeView) });
       }
@@ -849,7 +849,7 @@ export function AgentDetail() {
       {showLeftAgentNotice ? (
         <div className="flex flex-wrap items-center gap-3 border border-yellow-300/35 bg-yellow-300/10 px-3 py-2 text-sm text-yellow-900 dark:text-yellow-100">
           <p className="min-w-0 flex-1">
-            You left this agent. It no longer appears in your sidebar.
+            你已离开此 Agent，它不再显示在你的侧边栏中。
           </p>
           <MembershipAction
             compact
@@ -873,7 +873,7 @@ export function AgentDetail() {
           <button
             type="button"
             className="h-6 w-6 shrink-0 text-yellow-900/70 hover:text-yellow-900 dark:text-yellow-100/70 dark:hover:text-yellow-100"
-            aria-label="Dismiss agent membership notice"
+            aria-label="关闭 Agent 成员关系通知"
             onClick={() => setDismissedLeftAgentIds((current) => new Set(current).add(agent.id))}
           >
             ×
@@ -884,7 +884,7 @@ export function AgentDetail() {
         <div className="flex items-start gap-3 border border-amber-300/35 bg-amber-300/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-100">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="min-w-0 space-y-1">
-            <p className="font-medium">Escalation path is paused</p>
+            <p className="font-medium">升级路径已暂停</p>
             <p className="text-amber-900/90 dark:text-amber-100/90">{pausedEscalationWarning}</p>
           </div>
         </div>
@@ -893,9 +893,9 @@ export function AgentDetail() {
         <div className="flex items-start gap-3 border border-amber-300/35 bg-amber-300/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-100">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="min-w-0 space-y-1">
-            <p className="font-medium">Invalid reporting chain</p>
+            <p className="font-medium">汇报链无效</p>
             <p className="text-amber-900/90 dark:text-amber-100/90">
-              {agent.name} cannot accept tasks or start runs until its reporting chain is repaired.
+              在修复汇报链之前，{agent.name} 无法接受任务或启动运行。
             </p>
             <p className="break-words font-mono text-xs text-amber-900/80 dark:text-amber-100/80">
               {formatOrgChainHealthPath(agent)}
@@ -922,7 +922,7 @@ export function AgentDetail() {
               as="h1"
               value={agent.name}
               fitContent
-              placeholder="Agent name"
+              placeholder="Agent 名称"
               className="min-w-0 truncate text-2xl font-semibold leading-8 text-foreground"
               onSave={(name) => saveHeaderField({ name })}
             />
@@ -932,7 +932,7 @@ export function AgentDetail() {
           <div className="mt-1 flex min-w-0 items-center gap-2 text-sm leading-5 text-muted-foreground">
             <Link
               to={agentDetailHref(canonicalAgentRef, "runtime")}
-              aria-label={`Open ${getAdapterDisplay(agentDisplayAdapterType(agent)).label} harness settings`}
+              aria-label={`打开 ${getAdapterDisplay(agentDisplayAdapterType(agent)).label} 的 Harness 设置`}
               className="flex shrink-0 items-center gap-1 rounded-sm no-underline transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               {agent.adapterType === "claude_local" || agent.adapterType === "codex_local"
@@ -963,21 +963,21 @@ export function AgentDetail() {
             disabled={previewPending}
             onClick={() => setPreviewPhase(previewPhase === "paused" ? "resuming" : "pausing")}
           >
-            {previewPhase === "paused" || previewPhase === "resuming" ? "Preview resume" : "Preview pause"}
+            {previewPhase === "paused" || previewPhase === "resuming" ? "预览恢复" : "预览暂停"}
           </Button>
         ) : <AgentActionButtons
           agent={currentAgent}
           companyId={resolvedCompanyId}
-          assignLabel="New task"
+          assignLabel="新建任务"
           size="default"
           assignIcon={Paperclip}
           showChat
           showStatus={false}
           workActionsInMenu
-          menuItems={[{ label: "Agent history", icon: HistoryIcon, onSelect: () => setHistoryOpen(true) }]}
+          menuItems={[{ label: "Agent 历史", icon: HistoryIcon, onSelect: () => setHistoryOpen(true) }]}
           actionsDisabled={agentAction.isPending || (activeView === "advanced" && configSaving)}
           workActionsDisabled={hasInvalidOrgChain}
-          workActionsDisabledReason="Repair this agent's reporting chain before assigning tasks or starting runs"
+          workActionsDisabledReason="请先修复此 Agent 的汇报链，再分配任务或启动运行"
           hasPendingNavigationChanges={configDirty}
           onBeforeNavigate={prepareAgentNavigation}
           onActionError={setActionError}
@@ -986,12 +986,12 @@ export function AgentDetail() {
           pauseConfirm={
             builtInState
               ? {
-                  title: `Pause the ${builtInState.definition.displayName}?`,
+                  title: `暂停 ${builtInState.definition.displayName}？`,
                   description: (
                     <>
-                      {builtInFeatureLabel} depends on this agent. While paused,{" "}
-                      {builtInFeatureLabel.toLowerCase()} generation is skipped and the{" "}
-                      {builtInFeatureLabel} page shows a warning.
+                      {builtInFeatureLabel} 依赖此 Agent。暂停期间将跳过{" "}
+                      {builtInFeatureLabel} 的生成，且{" "}
+                      {builtInFeatureLabel} 页面会显示警告。
                     </>
                   ),
                 }
@@ -1016,13 +1016,13 @@ export function AgentDetail() {
       <AlertDialog open={pendingLeave !== null} onOpenChange={(open) => (open ? undefined : setPendingLeave(null))}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
+            <AlertDialogTitle>放弃未保存的更改？</AlertDialogTitle>
             <AlertDialogDescription>
-              You have unsaved changes to {agent.name}&rsquo;s {activeView === "runtime" ? "harness settings" : activeView === "secrets" ? "secrets and variables" : activeView === "advanced" ? "configuration" : "instructions"}. If you continue, they&rsquo;ll be lost.
+              你有未保存的 {agent.name} 的{activeView === "runtime" ? "Harness 设置" : activeView === "secrets" ? "密钥和变量" : activeView === "advanced" ? "配置" : "指令"}更改。如果继续，这些更改将丢失。
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="sm:justify-between">
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogCancel>继续编辑</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-white hover:bg-destructive/90"
               onClick={() => {
@@ -1038,7 +1038,7 @@ export function AgentDetail() {
                 }
               }}
             >
-              Discard changes
+              放弃更改
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1047,7 +1047,7 @@ export function AgentDetail() {
       {builtInState && (
         <InlineBanner
           tone="info"
-          title="Built-in agent"
+          title="内置 Agent"
           actions={
             <Button
               variant="outline"
@@ -1055,13 +1055,13 @@ export function AgentDetail() {
               onClick={() => resetBuiltIn.mutate()}
               disabled={resetBuiltIn.isPending}
             >
-              {resetBuiltIn.isPending ? "Resetting…" : "Reset to defaults"}
+              {resetBuiltIn.isPending ? "重置中…" : "恢复默认设置"}
             </Button>
           }
         >
-          Ships with Paperclip and powers <strong>{builtInFeatureLabel}</strong>. Configure it like
-          any agent — model, instructions, budget. It can be paused but not deleted; pausing it
-          pauses {builtInFeatureLabel}.
+          随 Paperclip 自带，并为 <strong>{builtInFeatureLabel}</strong> 提供支持。可以像普通
+          Agent 一样配置它——模型、指令、预算。它可以暂停但不可删除；暂停它会同时
+          暂停 {builtInFeatureLabel}。
         </InlineBanner>
       )}
 
@@ -1096,7 +1096,7 @@ export function AgentDetail() {
       {isNeedsSetup && (
         <InlineBanner
           tone="info"
-          title="Finish agent setup"
+          title="完成 Agent 设置"
           actions={
             activeView === "runtime" ? (
               <Button
@@ -1104,23 +1104,23 @@ export function AgentDetail() {
                 onClick={() => finishSetup.mutate()}
                 disabled={finishSetup.isPending || configSaving}
               >
-                {finishSetup.isPending ? "Finishing…" : "Finish setup"}
+                {finishSetup.isPending ? "完成中…" : "完成设置"}
               </Button>
             ) : (
               <Button variant="outline" size="sm" asChild>
                 <Link to={`/agents/${canonicalAgentRef}/runtime`}>
-                  Configure harness
+                  配置 Harness
                 </Link>
               </Button>
             )
           }
         >
-          This agent is paused until setup is finished. Review its harness settings below, then finish setup to activate it.
+          此 Agent 在完成设置前处于暂停状态。请检查下方的 Harness 设置，然后完成设置以激活它。
         </InlineBanner>
       )}
       {isPendingApproval && (
         <div className="flex flex-wrap items-center gap-3 rounded-md border border-amber-300/60 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-400/40 dark:bg-amber-950/30 dark:text-amber-200">
-          <span>This agent is awaiting approval. It can run once approved.</span>
+          <span>此 Agent 正在等待审批。审批通过后即可运行。</span>
           <Button
             variant="outline"
             size="sm"
@@ -1128,7 +1128,7 @@ export function AgentDetail() {
             disabled={agentAction.isPending}
           >
             <CheckCircle2 className="h-3.5 w-3.5 sm:mr-1" />
-            <span>Approve agent</span>
+            <span>批准 Agent</span>
           </Button>
         </div>
       )}
@@ -1412,7 +1412,7 @@ function LatestRunCard({
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500" />
               </span>
             )}
-            <span>{isLive ? "Live Run" : "Latest Run"}</span>
+            <span>{isLive ? "实时运行" : "最近运行"}</span>
             <span className="font-mono text-xs font-normal text-muted-foreground">
               &middot; {run.id.slice(0, 8)}
             </span>
@@ -1487,9 +1487,9 @@ export function AgentOverview({
   const agentRef = agentRouteRef(agent);
   const { openNewIssue } = useDialogActions();
   const taskSuggestions = [
-    "Research a topic and summarize the key findings",
-    "Create a step-by-step plan for a project",
-    "Review a document and suggest improvements",
+    "调研一个主题并总结关键发现",
+    "为一个项目制定分步计划",
+    "审阅一份文档并提出改进建议",
   ];
   const hasHumanCreator = Boolean(humanAgentCreatorUserId(agent.createdByUserId));
   const userDirectory = useQuery({
@@ -1518,72 +1518,72 @@ export function AgentOverview({
         <AgentMetricTile
           icon={ActivityIcon}
           value={activity.isLoading ? "–" : formatWindowCount(activityThisWeek)}
-          label="Activity"
-          description="Events this week"
+          label="活动"
+          description="本周事件"
           to={agentDetailHref(agentRef, "activity")}
         />
         <AgentMetricTile
           icon={PlayCircle}
           value={formatWindowCount(runsThisWeek)}
-          label="Runs"
-          description={`${formatWindowCount(recentFailures)} failed in the last 2 days`}
+          label="运行"
+          description={`最近 2 天有 ${formatWindowCount(recentFailures)} 次失败`}
           to={agentDetailHref(agentRef, "runs")}
         />
         <AgentMetricTile
           icon={ReceiptText}
           value={formatCents(spent)}
-          label="Costs"
-          description="Month to date"
+          label="成本"
+          description="本月至今"
           to={agentDetailHref(agentRef, "costs")}
         />
         <AgentMetricTile
           icon={Gauge}
           value={budgetPercent === null ? "–" : `${budgetPercent}%`}
-          label="Budget used"
-          description={budgetPercent === null ? "No monthly budget set" : `of ${formatCents(budget)} this month`}
+          label="已用预算"
+          description={budgetPercent === null ? "未设置月度预算" : `本月共 ${formatCents(budget)}`}
           to={agentDetailHref(agentRef, "budgets")}
         />
-        <AgentPanel title="Profile" className="min-h-(--agent-detail-tile-min-h) sm:col-span-2" aria-label="Profile"
+        <AgentPanel title="资料" className="min-h-(--agent-detail-tile-min-h) sm:col-span-2" aria-label="资料"
           meta={<span className={creatorFailed ? "text-destructive" : undefined}>
-            {creatorFailed ? "Could not load creator" : creatorLabel ? `Created by ${creatorLabel} · ${formatDate(agent.createdAt)}` : `Created ${formatDate(agent.createdAt)}`}
+            {creatorFailed ? "无法加载创建者" : creatorLabel ? `创建者：${creatorLabel} · ${formatDate(agent.createdAt)}` : `创建于 ${formatDate(agent.createdAt)}`}
           </span>}>
           <div className="flex flex-col pb-3">
             <AgentReportingManager key={agent.id} agent={agent} />
             {directReports.length > 0 && <div className="flex flex-col gap-1.5 px-(--agent-detail-module-inset) py-1.5 text-sm">
-              <span className="text-muted-foreground">Direct reports:</span>
+              <span className="text-muted-foreground">直接下属：</span>
               <AgentDirectReports reports={directReports} />
             </div>}
 
           </div>
         </AgentPanel>
         <AgentPanel
-          title="Skills"
-          meta={<span>{skillNames.length} enabled</span>}
+          title="技能"
+          meta={<span>{skillNames.length} 个已启用</span>}
           className="min-h-(--agent-detail-tile-min-h) sm:col-span-2"
-          aria-label="Skills"
+          aria-label="技能"
         >
           <div className="flex flex-wrap gap-1.5 px-(--agent-detail-module-inset) pt-1 pb-(--agent-detail-module-inset)">
             {skillNames.map((name) => <AgentChip key={name} className="h-7 px-2">{name}</AgentChip>)}
             <Link to={agentDetailHref(agentRef, "skills")} className="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-border px-2 py-1 text-sm text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-foreground">
-              Explore skills <ArrowUpRight className="size-3.5" aria-hidden />
+              探索技能 <ArrowUpRight className="size-3.5" aria-hidden />
             </Link>
           </div>
         </AgentPanel>
       </div>
 
-      <section className="flex flex-col gap-3" aria-label="Recent tasks">
+      <section className="flex flex-col gap-3" aria-label="最近任务">
         <AgentSectionHeading
-          title="Recent tasks"
+          title="最近任务"
           action={
             <Link to={`/issues?participantAgentId=${agent.id}`} className="text-xs text-muted-foreground no-underline transition-colors hover:text-foreground">
-              See all tasks
+              查看所有任务
             </Link>
           }
         />
         {assignedIssues.length === 0 ? (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">Start with a suggested task</p>
-            <ul className="overflow-hidden rounded-lg border border-border bg-(--agent-detail-tile) divide-y divide-dashed divide-border" aria-label="Suggested tasks">
+            <p className="text-sm text-muted-foreground">从建议任务开始</p>
+            <ul className="overflow-hidden rounded-lg border border-border bg-(--agent-detail-tile) divide-y divide-dashed divide-border" aria-label="建议任务">
               {taskSuggestions.map((title) => (
                 <li key={title}>
                   <button
@@ -1640,11 +1640,11 @@ export function AgentRevisionsTab({
   return (
     <div className="max-w-3xl space-y-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-medium">Configuration Revisions</h3>
-        <span className="text-xs text-muted-foreground">{configRevisions?.length ?? 0} total</span>
+        <h3 className="text-sm font-medium">配置版本</h3>
+        <span className="text-xs text-muted-foreground">共 {configRevisions?.length ?? 0} 个</span>
       </div>
       {(configRevisions ?? []).length === 0 ? (
-        <p className="text-sm text-muted-foreground">No configuration revisions yet.</p>
+        <p className="text-sm text-muted-foreground">尚无配置版本。</p>
       ) : (
         <div className="space-y-2">
           {(configRevisions ?? []).map((revision) => (
@@ -1663,11 +1663,11 @@ export function AgentRevisionsTab({
                   onClick={() => rollbackConfig.mutate(revision.id)}
                   disabled={rollbackConfig.isPending}
                 >
-                  Restore
+                  恢复
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Changed: {revision.changedKeys.length > 0 ? revision.changedKeys.join(", ") : "no tracked changes"}
+                已更改：{revision.changedKeys.length > 0 ? revision.changedKeys.join(", ") : "无跟踪的更改"}
               </p>
             </div>
           ))}
@@ -1753,7 +1753,7 @@ export function ConfigurationTab({
         || !syncAgentRouteAfterRename(queryClient, navigate, target, updated, urlTab ?? content)) {
         queryClient.invalidateQueries({ queryKey: queryKeys.agents.detail(target.urlKey) });
       }
-      pushToast({ title: "Agent saved", tone: updated.configurationWarnings?.length ? "warn" : "success",
+      pushToast({ title: "Agent 已保存", tone: updated.configurationWarnings?.length ? "warn" : "success",
         body: updated.configurationWarnings?.map(warning => warning.message).join("\n") });
     },
     onError: (err) => {
@@ -1763,8 +1763,8 @@ export function ConfigurationTab({
           ? err.message
           : err instanceof Error
             ? err.message
-            : "Could not save agent";
-      pushToast({ title: "Save failed", body: message, tone: "error" });
+            : "无法保存 Agent";
+      pushToast({ title: "保存失败", body: message, tone: "error" });
     },
   });
 
@@ -1794,14 +1794,14 @@ export function ConfigurationTab({
   const taskAssignLocked = agent.role === "ceo" || canCreateAgents;
   const taskAssignHint =
     taskAssignSource === "ceo_role"
-      ? "Enabled automatically for CEO agents."
+      ? "CEO Agent 自动启用。"
       : taskAssignSource === "agent_creator"
-        ? "Enabled automatically while this agent can create new agents."
+        ? "此 Agent 能创建新 Agent 时自动启用。"
         : taskAssignSource === "explicit_grant"
-          ? "Enabled via explicit organization permission grant."
+          ? "通过明确的组织权限授予启用。"
           : taskAssignSource === "simple_default"
-            ? "Enabled by simple organization-wide task assignment defaults."
-            : "Disabled unless explicitly granted.";
+            ? "由组织级简单任务分配默认设置启用。"
+            : "除非明确授予，否则禁用。";
 
   return (
     <div className={cn("agent-settings-form", content === "permissions" ? "flex flex-col gap-(--agent-detail-module-gap)" : "space-y-6")}>
@@ -1853,13 +1853,13 @@ export function ConfigurationTab({
         }
       /> : null}
 
-      {content === "permissions" ? <AgentPanel title="Capabilities" aria-label="Capabilities">
+      {content === "permissions" ? <AgentPanel title="能力" aria-label="能力">
         <div className="flex flex-col pb-3">
           <div className="flex min-h-11 items-center justify-between gap-4 px-(--agent-detail-module-inset) py-2 text-sm">
             <div className="space-y-1">
-              <div>Can create new agents</div>
+              <div>可创建新 Agent</div>
               <p className="text-xs text-muted-foreground">
-                Lets this agent create or hire agents. This also grants task assignment authority.
+                允许此 Agent 创建或雇佣 Agent，同时授予任务分配权限。
               </p>
             </div>
             <ToggleSwitch
@@ -1876,9 +1876,9 @@ export function ConfigurationTab({
           </div>
           <div className="flex min-h-11 items-center justify-between gap-4 px-(--agent-detail-module-inset) py-2 text-sm">
             <div className="space-y-1">
-              <div>Can create/import skills</div>
+              <div>可创建/导入技能</div>
               <p className="text-xs text-muted-foreground">
-                Lets this agent install, import, create, and scan organization skills without creating agents.
+                允许此 Agent 在不创建 Agent 的情况下安装、导入、创建和扫描组织技能。
               </p>
             </div>
             <ToggleSwitch
@@ -1895,7 +1895,7 @@ export function ConfigurationTab({
           </div>
           <div className="flex min-h-11 items-center justify-between gap-4 px-(--agent-detail-module-inset) py-2 text-sm">
             <div className="space-y-1">
-              <div>Can assign tasks</div>
+              <div>可分配任务</div>
               <p className="text-xs text-muted-foreground">
                 {taskAssignHint}
               </p>
@@ -2138,7 +2138,7 @@ export function PromptsTab({
   const preservedCandidates = candidates.data?.filter((candidate) => candidate.contract !== "agent_files") ?? [];
   const loadCandidate = useMutation({
     mutationFn: async (candidate: AgentInstructionCandidate) => {
-      if (candidate.content === null) throw new Error("These instruction edits have not been retrieved yet.");
+      if (candidate.content === null) throw new Error("尚未获取这些指令编辑内容。");
       const file = await agentsApi.instructionsFile(agent.id, candidate.entryFile, companyId).catch((error) => {
         if (error instanceof ApiError && error.status === 404 && candidate.baseRevisionId === null) return null;
         throw error;
@@ -2256,7 +2256,7 @@ export function PromptsTab({
 
   const uploadMarkdownImage = useMutation({
     mutationFn: async ({ file, namespace }: { file: File; namespace: string }) => {
-      if (!selectedCompanyId) throw new Error("Select an organization to upload images");
+      if (!selectedCompanyId) throw new Error("请选择组织以上传图片");
       return assetsApi.uploadImage(selectedCompanyId, file, namespace);
     },
   });
@@ -2414,7 +2414,7 @@ export function PromptsTab({
       if (fileSaveLock.current) return;
       const save = async () => {
         if (fileNameInvalid) {
-          setFileNameError(nameConflict ? "A file with this name already exists." : "Use letters, numbers, hyphens or underscores.");
+          setFileNameError(nameConflict ? "已存在同名文件。" : "请使用字母、数字、连字符或下划线。");
           setEditingFileName(true);
           return;
         }
@@ -2437,7 +2437,7 @@ export function PromptsTab({
           try {
             const latest = await agentsApi.instructionsBundle(agent.id, companyId);
             const sourceHash = draftBaseHashRef.current ?? selectedFileDetail?.contentHash;
-            if (selectedFileExists && !sourceHash) throw new Error("Reload this file before renaming; your draft is retained.");
+            if (selectedFileExists && !sourceHash) throw new Error("重命名前请重新加载此文件；你的草稿已保留。");
             const copied = selectedFileExists || selectedOrEntryFile === currentEntryFile
               ? await agentsApi.renameInstructionsFile(agent.id, {
                   path: selectedOrEntryFile, renameTo: renamedFilePath, content: displayValue, baseHash: selectedFileExists ? sourceHash! : null,
@@ -2457,7 +2457,7 @@ export function PromptsTab({
             queryClient.invalidateQueries({ queryKey: queryKeys.agents.instructionsBundle(agent.id) });
             queryClient.invalidateQueries({ queryKey: queryKeys.agents.detail(agent.id) });
           } catch (error) {
-            setFileNameError(error instanceof Error ? error.message : "Could not save the file. Your unsaved edits are retained.");
+            setFileNameError(error instanceof Error ? error.message : "无法保存文件。你未保存的编辑已保留。");
             return;
           }
         } else if (fileDirty) {
@@ -2603,7 +2603,7 @@ export function PromptsTab({
     return (
       <div className="max-w-3xl">
         <p className="text-sm text-muted-foreground">
-          Instructions bundles are only available for local adapters.
+          指令包仅适用于本地适配器。
         </p>
       </div>
     );
@@ -2616,14 +2616,14 @@ export function PromptsTab({
   // Without the bundle the selected file cannot be matched to its saved
   // version, so an editor here would start blank and could save over it.
   if (!bundle && bundleError) {
-    const loadError = describeError(bundleError, { action: "load instruction files" });
+    const loadError = describeError(bundleError, { action: "加载指令文件" });
     return (
       <div className="space-y-3">
         <p role="alert" className="text-sm text-destructive">
-          {loadError.title}. {loadError.body} Editing is unavailable until they load.
+          {loadError.title}。{loadError.body} 加载完成前无法编辑。
         </p>
         <Button type="button" variant="outline" size="sm" disabled={bundleFetching} onClick={() => void refetchBundle()}>
-          Retry
+          重试
         </Button>
       </div>
     );
@@ -2641,7 +2641,7 @@ export function PromptsTab({
         </div>
       )}
       {showSaveNotice && <p className="text-xs text-muted-foreground">
-        Saved instructions affect the next run. Active runs keep the instructions they started with, and instruction changes may start a fresh adapter session.
+        已保存的指令将在下次运行时生效。正在运行的会话保留启动时的指令，指令更改可能会开启新的适配器会话。
       </p>}
 
       <InstructionsBundleSettings
@@ -2670,14 +2670,14 @@ export function PromptsTab({
           isMobile && !showFilePanel && "hidden",
         )}>
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-semibold text-foreground">Files</h4>
+            <h4 className="text-sm font-semibold text-foreground">文件</h4>
             <div className="flex items-center gap-1">
               {(
                 <Button
                   type="button"
                   size="icon-xs"
                   variant="ghost"
-                  aria-label="Add agent file"
+                  aria-label="添加 Agent 文件"
                   disabled={isSaving}
                   onClick={() => {
                     if (isDirty && !window.confirm(DISCARD_AGENT_CONFIG_CHANGES_MESSAGE)) return;
@@ -2794,7 +2794,7 @@ export function PromptsTab({
                 <div className="agent-identity-file-heading flex min-w-0 items-center gap-2">
                   {editingFileName ? (
                     <div className="agent-identity-preview-title flex min-w-0 items-baseline font-mono text-(length:--agent-identity-preview-title-size)">
-                      <input ref={fileNameInputRef} aria-label="Markdown file name" autoFocus
+                      <input ref={fileNameInputRef} aria-label="Markdown 文件名" autoFocus
                         value={fileNameDraft === null && pendingFiles.includes(selectedOrEntryFile) ? "" : namingPrefix}
                         placeholder={selectedOrEntryFile.replace(/\.md$/i, "")}
                         aria-invalid={fileNameInvalid || undefined}
@@ -2811,28 +2811,28 @@ export function PromptsTab({
                     </div>
                   ) : (
                     <button type="button" disabled={isSaving || Boolean(candidateRunId) || selectedFileSummary?.deprecated || selectedFileDetail?.binary || !selectedOrEntryFile.endsWith(".md")}
-                      aria-label={`Rename ${displayedFilePath}`} onClick={() => setEditingFileName(true)}
+                      aria-label={`重命名 ${displayedFilePath}`} onClick={() => setEditingFileName(true)}
                       className={cn("agent-identity-preview-title min-w-0 truncate rounded font-mono text-(length:--agent-identity-preview-title-size) text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", pendingFiles.includes(selectedOrEntryFile) ? "italic text-muted-foreground/60" : "text-foreground")}>
                       {displayedFilePath}
                     </button>
                   )}
-                  <AgentChip>{currentMode === "external" ? "Managed externally" : "Managed by you"}</AgentChip>
+                  <AgentChip>{currentMode === "external" ? "由外部管理" : "由你管理"}</AgentChip>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {selectedFileExists
                     ? selectedFileSummary?.deprecated
-                      ? "Deprecated virtual file"
+                      ? "已弃用的虚拟文件"
                       : instructionFileDateLabel(selectedFileDetail ?? selectedFileSummary)
                     : deletedFileConflict
-                      ? "Removed from this bundle"
-                      : "New file in this bundle"}
+                      ? "已从此资源包中移除"
+                      : "此资源包中的新文件"}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <span role="status" aria-hidden={!copyVisible} className={cn("agent-file-copy-notice flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground", !copyVisible && "opacity-0", copyNotice === "error" && "text-destructive")}>
                 {copyNotice === "copied" && <CheckCircle2 className="size-3.5" aria-hidden />}
-                {copyNotice === "copied" ? "File copied" : copyNotice === "error" ? "Copy failed" : null}
+                {copyNotice === "copied" ? "文件已复制" : copyNotice === "error" ? "复制失败" : null}
               </span>
               <Button
                 type="button"
@@ -2840,8 +2840,8 @@ export function PromptsTab({
                 size="icon-xs"
                 className={cn("size-8", instructionMode === "edit" && "bg-(--agent-detail-tile-chip) text-foreground")}
                 aria-pressed={instructionMode === "edit"}
-                aria-label={instructionMode === "edit" ? `Stop editing ${selectedOrEntryFile}` : `Edit ${selectedOrEntryFile}`}
-                title={instructionMode === "edit" ? "Stop editing" : "Edit"}
+                aria-label={instructionMode === "edit" ? `停止编辑 ${selectedOrEntryFile}` : `编辑 ${selectedOrEntryFile}`}
+                title={instructionMode === "edit" ? "停止编辑" : "编辑"}
                 disabled={!canEditSelectedFile}
                 onMouseEnter={() => { if (selectedFileKind === "markdown") preloadMarkdownEditor(); }}
                 onFocus={() => { if (selectedFileKind === "markdown") preloadMarkdownEditor(); }}
@@ -2856,8 +2856,8 @@ export function PromptsTab({
                   size="icon-xs"
                   className={cn("size-8", instructionMode === "source" && "bg-(--agent-detail-tile-chip) text-foreground")}
                   aria-pressed={instructionMode === "source"}
-                  aria-label={`Edit source for ${selectedOrEntryFile}`}
-                  title="Edit Markdown source"
+                  aria-label={`编辑 ${selectedOrEntryFile} 的源码`}
+                  title="编辑 Markdown 源码"
                   onClick={() => changeInstructionMode(instructionMode === "source" ? "raw" : "source")}
                 >
                   <CodeXml className="size-4" />
@@ -2865,7 +2865,7 @@ export function PromptsTab({
               )}
               {!fileLoading && canEditSelectedFile && (
                 <Button type="button" variant="ghost" size="icon-xs" className="size-8"
-                  aria-label="Copy instructions file as markdown" title="Copy as markdown"
+                  aria-label="将指令文件复制为 Markdown" title="复制为 Markdown"
                   onClick={async () => {
                     clearTimeout(copyTimer.current);
                     setCopyVisible(true);
@@ -2879,11 +2879,11 @@ export function PromptsTab({
               {selectedOrEntryFile === currentEntryFile && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <span tabIndex={0} aria-label="This file is required" className="inline-flex">
-                      <Button type="button" variant="ghost" size="icon-xs" className="size-8" aria-label={`Delete ${selectedOrEntryFile}`} disabled><Trash2 className="size-4" /></Button>
+                    <span tabIndex={0} aria-label="此文件为必需文件" className="inline-flex">
+                      <Button type="button" variant="ghost" size="icon-xs" className="size-8" aria-label={`删除 ${selectedOrEntryFile}`} disabled><Trash2 className="size-4" /></Button>
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>This file is required</TooltipContent>
+                  <TooltipContent>此文件为必需文件</TooltipContent>
                 </Tooltip>
               )}
               {selectedFileExists && !selectedFileSummary?.deprecated && selectedOrEntryFile !== currentEntryFile && (
@@ -2892,10 +2892,10 @@ export function PromptsTab({
                   size="icon-xs"
                   variant="ghost"
                   className="size-8"
-                  aria-label={`Delete ${selectedOrEntryFile}`}
-                  title="Delete file"
+                  aria-label={`删除 ${selectedOrEntryFile}`}
+                  title="删除文件"
                   onClick={() => {
-                    if (confirm(`Delete ${selectedOrEntryFile}?`)) {
+                    if (confirm(`删除 ${selectedOrEntryFile}？`)) {
                       deleteFile.mutate(selectedOrEntryFile, {
                         onSuccess: () => {
                           setSelectedFile(currentEntryFile);
@@ -2916,8 +2916,8 @@ export function PromptsTab({
           <div className="space-y-3 px-(--agent-identity-panel-gap) pt-4 empty:hidden">
           {currentMode === "managed" && preservedCandidates.length > 0 && (
             <div className="space-y-3">
-              <p className="text-sm font-medium">Preserved instruction edits</p>
-              <p className="text-sm text-muted-foreground">Older instruction-only sessions have edits to review.</p>
+              <p className="text-sm font-medium">已保留的指令编辑</p>
+              <p className="text-sm text-muted-foreground">较早的仅指令会话中有可审阅的编辑。</p>
               {preservedCandidates.map((candidate) => (
                 <div key={candidate.runId} className="flex flex-wrap items-center gap-3">
                   <span className="font-mono text-xs text-muted-foreground">{candidate.runId.slice(0, 8)}</span>
@@ -2931,15 +2931,15 @@ export function PromptsTab({
                       } else {
                         loadCandidate.mutate(candidate);
                       }
-                    }}>Review preserved edits</Button>
+                    }}>审阅已保留的编辑</Button>
                   {candidate.errorMessage && <p className="text-sm text-muted-foreground">{candidate.errorMessage}</p>}
-                  {candidate.entryFile !== currentEntryFile && <p className="text-sm text-muted-foreground">The instruction entry changed. These edits remain preserved for the original file.</p>}
+                  {candidate.entryFile !== currentEntryFile && <p className="text-sm text-muted-foreground">指令入口已更改。这些编辑仍为原始文件保留。</p>}
                   {candidate.entryFile !== currentEntryFile && candidate.content !== null && readOnlyCandidateRunId === candidate.runId && (
-                    <div role="region" aria-label={`Preserved edits for ${candidate.entryFile}`} className="w-full space-y-3">
-                      <p className="text-sm text-muted-foreground">Read only: {candidate.entryFile}. To keep any of these edits in {currentEntryFile}, copy them and edit the current entry explicitly.</p>
-                      <CopyText text={candidate.content} ariaLabel={`Copy preserved edits for ${candidate.entryFile}`}
+                    <div role="region" aria-label={`${candidate.entryFile} 的已保留编辑`} className="w-full space-y-3">
+                      <p className="text-sm text-muted-foreground">只读：{candidate.entryFile}。如需在 {currentEntryFile} 中保留其中任何编辑，请复制它们并明确编辑当前入口。</p>
+                      <CopyText text={candidate.content} ariaLabel={`复制 ${candidate.entryFile} 的已保留编辑`}
                         className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">
-                        <Copy className="h-3.5 w-3.5" />Copy preserved edits
+                        <Copy className="h-3.5 w-3.5" />复制已保留的编辑
                       </CopyText>
                       <pre className={cn("overflow-x-auto whitespace-pre-wrap break-words rounded-md border border-border bg-muted p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>{candidate.content}</pre>
                     </div>
@@ -2949,21 +2949,21 @@ export function PromptsTab({
             </div>
           )}
           {candidateRunId && <div role="status" className="space-y-3">
-            <p className="text-sm text-muted-foreground">Reviewing preserved edits. Save to apply your resolved draft and close this preserved edit.</p>
-            <details><summary className="cursor-pointer text-sm text-muted-foreground">Compare current instructions</summary>
+            <p className="text-sm text-muted-foreground">正在审阅已保留的编辑。保存后将应用你解决后的草稿并关闭此已保留编辑。</p>
+            <details><summary className="cursor-pointer text-sm text-muted-foreground">对比当前指令</summary>
               <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>{currentContent}</pre>
             </details>
-            {draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null) && <p className="text-sm text-destructive">The current instructions changed after this draft was loaded. Refresh the current revision, compare the instructions, and save your resolved draft again.</p>}
-            {(resolveCandidate.error || draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null)) && <Button type="button" variant="outline" size="sm" disabled={isSaving} onClick={() => refreshCandidateBase.mutate()}>Refresh current revision</Button>}
+            {draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null) && <p className="text-sm text-destructive">此草稿加载后当前指令已发生变化。请刷新当前版本，对比指令，然后再次保存你解决后的草稿。</p>}
+            {(resolveCandidate.error || draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null)) && <Button type="button" variant="outline" size="sm" disabled={isSaving} onClick={() => refreshCandidateBase.mutate()}>刷新当前版本</Button>}
           </div>}
-          {(candidates.error || loadCandidate.error || resolveCandidate.error || refreshCandidateBase.error) && <p role="alert" className="text-sm text-destructive">{(candidates.error ?? loadCandidate.error ?? resolveCandidate.error ?? refreshCandidateBase.error)?.message} Your preserved edits remain available.</p>}
-          {(fileNameError || (editingFileName && fileNameInvalid)) && <p role="alert" className="text-sm text-destructive">{fileNameError ?? (nameConflict ? "A file with this name already exists." : "Use letters, numbers, hyphens or underscores.")}</p>}
+          {(candidates.error || loadCandidate.error || resolveCandidate.error || refreshCandidateBase.error) && <p role="alert" className="text-sm text-destructive">{(candidates.error ?? loadCandidate.error ?? resolveCandidate.error ?? refreshCandidateBase.error)?.message} 你已保留的编辑仍然可用。</p>}
+          {(fileNameError || (editingFileName && fileNameInvalid)) && <p role="alert" className="text-sm text-destructive">{fileNameError ?? (nameConflict ? "已存在同名文件。" : "请使用字母、数字、连字符或下划线。")}</p>}
           {deletedFileConflict && (
             <div role="alert" className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-3">
               <p className="text-sm text-destructive">
                 {saveFile.error
-                  ? `${describeError(saveFile.error, { action: "save this file" }).body} ${selectedOrEntryFile} was deleted outside this editor. Your unsaved edits are retained.`
-                  : `${selectedOrEntryFile} was deleted outside this editor. Your unsaved edits are retained.`}
+                  ? `${describeError(saveFile.error, { action: "保存此文件" }).body} ${selectedOrEntryFile} 已在此编辑器之外被删除。你未保存的编辑已保留。`
+                  : `${selectedOrEntryFile} 已在此编辑器之外被删除。你未保存的编辑已保留。`}
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 <Button
@@ -2973,7 +2973,7 @@ export function PromptsTab({
                   disabled={isSaving}
                   onClick={handleRecreateDeletedFile}
                 >
-                  Recreate file
+                  重新创建文件
                 </Button>
                 <Button
                   type="button"
@@ -2982,13 +2982,13 @@ export function PromptsTab({
                   disabled={isSaving}
                   onClick={handleDiscardDeletedFileDraft}
                 >
-                  Discard draft
+                  放弃草稿
                 </Button>
               </div>
             </div>
           )}
-          {!deletedFileConflict && (saveFile.error || (selectedFileExists ? fileError : null) || updateBundle.error) && <p role="alert" className="text-sm text-destructive">{(saveFile.error ?? (selectedFileExists ? fileError : null) ?? updateBundle.error)?.message} Your unsaved edits are retained.</p>}
-          {selectedFileDetail?.receipt?.materialization === "pending" && <p role="status" className="text-sm text-muted-foreground">Revision saved. The instruction file still needs to be rebuilt from the saved revision.</p>}
+          {!deletedFileConflict && (saveFile.error || (selectedFileExists ? fileError : null) || updateBundle.error) && <p role="alert" className="text-sm text-destructive">{(saveFile.error ?? (selectedFileExists ? fileError : null) ?? updateBundle.error)?.message} 你未保存的编辑已保留。</p>}
+          {selectedFileDetail?.receipt?.materialization === "pending" && <p role="status" className="text-sm text-muted-foreground">版本已保存。指令文件仍需根据已保存的版本重新构建。</p>}
           {selectedFileDetail?.revision && currentMode === "managed" && bundle?.persistence !== "agent_files" && <InstructionHistory
             key={selectedOrEntryFile} agentId={agent.id} companyId={companyId} path={selectedOrEntryFile}
             currentRevisionId={selectedFileDetail.revision.id} disabled={isDirty || isSaving}
@@ -3167,7 +3167,7 @@ function RunListItem({
       )}
       {(metrics.usageUnavailable || (metrics.totalTokens ?? 0) > 0 || (metrics.cost ?? 0) > 0) && (
         <div className="flex items-center gap-2 pl-5.5 text-(length:--text-micro) text-muted-foreground tabular-nums">
-          {metrics.usageUnavailable && <span>Usage and cost unavailable</span>}
+          {metrics.usageUnavailable && <span>用量和成本不可用</span>}
           {metrics.totalTokens !== null && metrics.totalTokens > 0 && <span>{formatTokens(metrics.totalTokens)} tok</span>}
           {metrics.cost !== null && metrics.cost > 0 && <span>${metrics.cost.toFixed(3)}</span>}
         </div>
@@ -3224,13 +3224,13 @@ export function RunsTab({
   const selectedRun = selection.run;
   const selectedRecoveredByRunId = selectedRun ? (recoveryIndex.recoveredByRunId.get(selectedRun.id) ?? null) : null;
   if (selectedRunId && !selectedRun) {
-    if (selection.loading) return <p className="text-sm text-muted-foreground">Loading run…</p>;
+    if (selection.loading) return <p className="text-sm text-muted-foreground">正在加载运行…</p>;
     return <div role="alert">
-      <p className="text-sm text-destructive">{selection.error instanceof Error ? selection.error.message : "This run is unavailable for this agent."}</p>
-      {selection.error && <Button variant="outline" onClick={() => { void selection.retry(); }}>Try again</Button>}
+      <p className="text-sm text-destructive">{selection.error instanceof Error ? selection.error.message : "此运行对此 Agent 不可用。"}</p>
+      {selection.error && <Button variant="outline" onClick={() => { void selection.retry(); }}>重试</Button>}
     </div>;
   }
-  if (runs.length === 0 && !selectedRun) return <p className="text-sm text-muted-foreground">No runs yet.</p>;
+  if (runs.length === 0 && !selectedRun) return <p className="text-sm text-muted-foreground">尚无运行记录。</p>;
 
   const renderRunRows = (highlightSelection: boolean) =>
     topLevelRuns.map((run) => {
@@ -3270,7 +3270,7 @@ export function RunsTab({
             className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors no-underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to runs
+            返回运行列表
           </Link>
           <RunDetail key={selectedRun.id} run={selectedRun} agentRouteId={agentRouteId} adapterType={adapterType} adapterConfig={adapterConfig} recoveredByRunId={selectedRecoveredByRunId} />
         </div>
@@ -3317,8 +3317,8 @@ export function AgentFileRunNotice({ resultJson }: { resultJson: HeartbeatRun["r
   // I/O failure must stay visible even when storage was full at run start.
   const showSyncFailure = syncFailure && (!storageWarning || save?.errorCode !== "AGENT_FILES_LIMIT_EXCEEDED");
   return <>
-    {storageWarning && <InlineBanner tone="warning" title="Agent storage warning" compact>{storageWarning}</InlineBanner>}
-    {showSyncFailure && <InlineBanner tone="warning" title="Agent file sync failed for this run" compact>{error}</InlineBanner>}
+    {storageWarning && <InlineBanner tone="warning" title="Agent 存储警告" compact>{storageWarning}</InlineBanner>}
+    {showSyncFailure && <InlineBanner tone="warning" title="此运行的 Agent 文件同步失败" compact>{error}</InlineBanner>}
   </>;
 }
 
@@ -3326,10 +3326,10 @@ export function RunAccountingMetrics({ run }: { run: HeartbeatRun }) {
   const metrics = runMetrics(run);
   if (!metrics.usageUnavailable && ![metrics.input, metrics.output, metrics.cached, metrics.cost].some(value => (value ?? 0) > 0)) return null;
   const values = [
-    ["Input", metrics.input === null ? "Unavailable" : formatTokens(metrics.input)],
-    ["Output", metrics.output === null ? "Unavailable" : formatTokens(metrics.output)],
-    ["Cached", metrics.cached === null ? "Unavailable" : formatTokens(metrics.cached)],
-    ["Cost", metrics.cost === null ? "Unavailable" : metrics.cost > 0 ? `$${metrics.cost.toFixed(4)}` : "-"],
+    ["输入", metrics.input === null ? "不可用" : formatTokens(metrics.input)],
+    ["输出", metrics.output === null ? "不可用" : formatTokens(metrics.output)],
+    ["缓存", metrics.cached === null ? "不可用" : formatTokens(metrics.cached)],
+    ["成本", metrics.cost === null ? "不可用" : metrics.cost > 0 ? `$${metrics.cost.toFixed(4)}` : "-"],
   ];
   return (
     <div className="border-t sm:border-t-0 sm:border-l border-border p-4 grid grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-3 content-center tabular-nums">
@@ -3437,7 +3437,7 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
         payload: resumePayload,
       }, run.companyId);
       if (!("id" in result)) {
-        throw new Error(result.message ?? "Resume request was skipped.");
+        throw new Error(result.message ?? "恢复请求已跳过。");
       }
       return result;
     },
@@ -3484,7 +3484,7 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
         debug: { providerTrace: "raw" },
       }, run.companyId);
       if (!("id" in result)) {
-        throw new Error(result.message ?? "Trace re-run was skipped.");
+        throw new Error(result.message ?? "追踪重跑已跳过。");
       }
       return result;
     },
@@ -3562,7 +3562,7 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
           break-glass handlers as the task detail page. */}
       <RunWorkspaceRecoverySurface run={run} />
       <AiConnectionPoolRunDetails context={run.contextSnapshot} />
-      {grokWork && <p className="text-sm text-muted-foreground">Runs in Grok Bot. Usage not reported. Stopping this session revokes Paperclip authority; remote execution may continue. Open the Grok Bot desktop app to inspect it. This view contains Paperclip-reported activity.</p>}
+      {grokWork && <p className="text-sm text-muted-foreground">在 Grok Bot 中运行。不报告用量。停止此会话会撤销 Paperclip 权限；远程执行可能仍在继续。请打开 Grok Bot 桌面应用查看。此视图仅包含 Paperclip 报告的活动。</p>}
       {/* Run summary card */}
       <div className="border border-border rounded-lg overflow-hidden">
         <div className="flex flex-col sm:flex-row">
@@ -3595,7 +3595,7 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
                   disabled={resumeRun.isPending}
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                  {resumeRun.isPending ? "Resuming…" : "Resume"}
+                  {resumeRun.isPending ? "恢复中…" : "恢复"}
                 </Button>
               )}
               {canRetryRun && !canResumeLostRun && (
@@ -3607,7 +3607,7 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
                   disabled={retryRun.isPending}
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                  {retryRun.isPending ? "Retrying…" : "Retry"}
+                  {retryRun.isPending ? "重试中…" : "重试"}
                 </Button>
               )}
               <Button
@@ -3617,7 +3617,7 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
                 onClick={() => setInspectorOpen(true)}
               >
                 <Eye className="h-3.5 w-3.5 mr-1" />
-                Inspect run
+                检查运行
               </Button>
               <HoneycombRunLink
                 runId={run.id}
@@ -3632,7 +3632,7 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
                   disabled={rerunWithTrace.isPending}
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                  {rerunWithTrace.isPending ? "Starting…" : "Re-run with provider trace"}
+                  {rerunWithTrace.isPending ? "正在启动…" : "带提供方追踪重跑"}
                 </Button>
               ) : null}
             </div>
@@ -3662,7 +3662,7 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
                 data-testid="run-detail-on-behalf-of"
                 className="text-xs text-muted-foreground"
               >
-                On behalf of{" "}
+                代表{" "}
                 <span className={cn("text-foreground", ANALYTICS_MASK_CLASS)}>
                   {responsibleUserName ?? responsibleUserLabel(null)}
                 </span>
@@ -3670,13 +3670,13 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
             )}
             {Boolean(run.identityHistory?.length) && (
               <details className="text-xs text-muted-foreground" data-testid="run-identity-history">
-                <summary className="cursor-pointer">GitHub identity history</summary>
+                <summary className="cursor-pointer">GitHub 身份历史</summary>
                 <ol className={cn("mt-2 space-y-2", ANALYTICS_MASK_CLASS)}>
                   {run.identityHistory!.map((identity) => {
                     const person = userDirectory?.users.find((entry) => entry.principalId === identity.responsibleUserId);
                     return (
                       <li key={identity.id}>
-                        <span className="text-foreground">{person?.user?.name ?? person?.user?.email ?? identity.responsibleUserId ?? "No responsible person"}</span>
+                        <span className="text-foreground">{person?.user?.name ?? person?.user?.email ?? identity.responsibleUserId ?? "无负责人"}</span>
                         {" · "}{identity.cause}{" · "}{identity.status}
                         {identity.github ? (
                           <span className="block">
@@ -3684,7 +3684,7 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
                             {identity.github.source ? `${identity.github.source} · ` : ""}
                             {identity.github.status}{identity.github.reason ? `: ${identity.github.reason}` : ""}
                           </span>
-                        ) : <span className="block">No GitHub operation recorded</span>}
+                        ) : <span className="block">未记录 GitHub 操作</span>}
                       </li>
                     );
                   })}
@@ -3693,17 +3693,17 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
             )}
             {cancelRun.error && (
               <div className="text-xs text-destructive" role="alert">
-                {cancelRun.error instanceof Error ? cancelRun.error.message : "Failed to stop run"}
+                {cancelRun.error instanceof Error ? cancelRun.error.message : "停止运行失败"}
               </div>
             )}
             {resumeRun.isError && ( // query-error-ok: mutation result, not a query
               <div className="text-xs text-destructive">
-                {resumeRun.error instanceof Error ? resumeRun.error.message : "Failed to resume run"}
+                {resumeRun.error instanceof Error ? resumeRun.error.message : "恢复运行失败"}
               </div>
             )}
             {retryRun.isError && ( // query-error-ok: mutation result, not a query
               <div className="text-xs text-destructive">
-                {retryRun.error instanceof Error ? retryRun.error.message : "Failed to retry run"}
+                {retryRun.error instanceof Error ? retryRun.error.message : "重试运行失败"}
               </div>
             )}
             {startTime && (
@@ -3719,7 +3719,7 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
                 </div>
                 {displayDurationSec !== null && (
                   <div className="text-xs text-muted-foreground">
-                    Duration: {displayDurationSec >= 60 ? `${Math.floor(displayDurationSec / 60)}m ${displayDurationSec % 60}s` : `${displayDurationSec}s`}
+                    耗时：{displayDurationSec >= 60 ? `${Math.floor(displayDurationSec / 60)} 分 ${displayDurationSec % 60} 秒` : `${displayDurationSec} 秒`}
                   </div>
                 )}
               </div>
@@ -3742,18 +3742,18 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
                   onClick={() => runClaudeLogin.mutate()}
                   disabled={runClaudeLogin.isPending}
                 >
-                  {runClaudeLogin.isPending ? "Running claude login..." : "Login to Claude Code"}
+                  {runClaudeLogin.isPending ? "正在运行 claude login…" : "登录 Claude Code"}
                 </Button>
                 {runClaudeLogin.isError && ( // query-error-ok: mutation result, not a query
                   <p className="text-xs text-destructive">
                     {runClaudeLogin.error instanceof Error
                       ? runClaudeLogin.error.message
-                      : "Failed to run Claude login"}
+                      : "运行 Claude 登录失败"}
                   </p>
                 )}
                 {claudeLoginResult?.loginUrl && (
                   <p className="text-xs">
-                    Login URL:
+                    登录 URL：
                     <a
                       href={claudeLoginResult.loginUrl}
                       className="text-blue-600 underline underline-offset-2 ml-1 break-all dark:text-blue-400"
@@ -3788,8 +3788,8 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
             )}
             {hasNonZeroExit && (
               <div className="text-xs text-red-600 dark:text-red-400">
-                Exit code {run.exitCode}
-                {run.signal && <span className="text-muted-foreground ml-1">(signal: {run.signal})</span>}
+                退出码 {run.exitCode}
+                {run.signal && <span className="text-muted-foreground ml-1">（信号：{run.signal}）</span>}
               </div>
             )}
             <RunRetryDetails run={run} agentRouteId={agentRouteId} />
@@ -3806,20 +3806,20 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
               onClick={() => setSessionOpen((v) => !v)}
             >
               <ChevronRight className={cn("h-3 w-3 transition-transform", sessionOpen && "rotate-90")} />
-              Session
-              {sessionChanged && <span className="text-yellow-400 ml-1">(changed)</span>}
+              会话
+              {sessionChanged && <span className="text-yellow-400 ml-1">(已更改)</span>}
             </button>
             {sessionOpen && (
               <div className="px-4 pb-3 space-y-1 text-xs">
                 {run.sessionIdBefore && (
                   <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground w-12">{sessionChanged ? "Before" : "ID"}</span>
+                    <span className="text-muted-foreground w-12">{sessionChanged ? "变更前" : "ID"}</span>
                     <CopyText text={run.sessionIdBefore} className="font-mono" />
                   </div>
                 )}
                 {sessionChanged && run.sessionIdAfter && (
                   <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground w-12">After</span>
+                    <span className="text-muted-foreground w-12">变更后</span>
                     <CopyText text={run.sessionIdAfter} className="font-mono" />
                   </div>
                 )}
@@ -3832,21 +3832,21 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
                       onClick={() => {
                         const issueCount = touchedIssueIds.length;
                         const confirmed = window.confirm(
-                          `Clear session for ${issueCount} issue${issueCount === 1 ? "" : "s"} touched by this run?`,
+                          `清除此次运行涉及的 ${issueCount} 个任务的会话？`,
                         );
                         if (!confirmed) return;
                         clearSessionsForTouchedIssues.mutate();
                       }}
                     >
                       {clearSessionsForTouchedIssues.isPending
-                        ? "clearing session..."
-                        : "clear session for these tasks"}
+                        ? "正在清除会话…"
+                        : "清除这些任务的会话"}
                     </button>
                     {clearSessionsForTouchedIssues.isError && ( // query-error-ok: mutation result, not a query
                       <p className="text-(length:--text-micro) text-destructive mt-1">
                         {clearSessionsForTouchedIssues.error instanceof Error
                           ? clearSessionsForTouchedIssues.error.message
-                          : "Failed to clear sessions"}
+                          : "清除会话失败"}
                       </p>
                     )}
                   </div>
@@ -3860,7 +3860,7 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig, 
       {/* Issues touched by this run */}
       {touchedIssues && touchedIssues.length > 0 && (
         <div className="space-y-2">
-          <span className="text-xs font-medium text-muted-foreground">Tasks Touched ({touchedIssues.length})</span>
+          <span className="text-xs font-medium text-muted-foreground">涉及的任务（{touchedIssues.length}）</span>
           <div className="border border-border rounded-lg divide-y divide-border">
             {touchedIssues.map((issue) => (
               <Link
@@ -3936,7 +3936,7 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
   });
 
   const createKey = useMutation({
-    mutationFn: () => agentsApi.createKey(agentId, newKeyName.trim() || "Default", companyId),
+    mutationFn: () => agentsApi.createKey(agentId, newKeyName.trim() || "默认", companyId),
     onSuccess: (data) => {
       setNewToken(data.token);
       setTokenVisible(true);
@@ -3960,7 +3960,7 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
         setTimeout(() => setCopied(false), 2000);
       })
       .catch(() => {
-        pushToast({ title: "Copy failed", body: "Clipboard access is unavailable.", tone: "error" });
+        pushToast({ title: "复制失败", body: "无法访问剪贴板。", tone: "error" });
       });
   }
 
@@ -3973,7 +3973,7 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
       {newToken && (
         <div className="border border-yellow-300 dark:border-yellow-600/40 bg-yellow-50 dark:bg-yellow-500/5 rounded-lg p-4 space-y-2">
           <p className="text-sm font-medium text-yellow-700 dark:text-yellow-400">
-            API key created — copy it now, it will not be shown again.
+            API 密钥已创建——请立即复制，之后不会再显示。
           </p>
           <div className="flex items-center gap-2">
             <code className={cn("flex-1 bg-neutral-100 dark:bg-neutral-950 rounded px-3 py-1.5 text-xs font-mono text-green-700 dark:text-green-300 truncate", ANALYTICS_NO_CAPTURE_CLASS)}>
@@ -3983,7 +3983,7 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
               variant="ghost"
               size="icon-sm"
               onClick={() => setTokenVisible((v) => !v)}
-              title={tokenVisible ? "Hide" : "Show"}
+              title={tokenVisible ? "隐藏" : "显示"}
             >
               {tokenVisible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             </Button>
@@ -3991,11 +3991,11 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
               variant="ghost"
               size="icon-sm"
               onClick={copyToken}
-              title="Copy"
+              title="复制"
             >
               <Copy className="h-3.5 w-3.5" />
             </Button>
-            {copied && <span className="text-xs text-green-400">Copied!</span>}
+            {copied && <span className="text-xs text-green-400">已复制！</span>}
           </div>
           <Button
             variant="ghost"
@@ -4003,7 +4003,7 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
             className="text-muted-foreground text-xs"
             onClick={() => setNewToken(null)}
           >
-            Dismiss
+            关闭
           </Button>
         </div>
       )}
@@ -4012,14 +4012,14 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
       <div className="border border-border rounded-lg p-4 space-y-3">
         <h3 className="text-xs font-medium text-muted-foreground flex items-center gap-2">
           <Key className="h-3.5 w-3.5" />
-          Create API Key
+          创建 API 密钥
         </h3>
         <p className="text-xs text-muted-foreground">
-          API keys allow this agent to authenticate calls to the Paperclip server.
+          API 密钥允许此 Agent 向 Paperclip 服务器认证调用。
         </p>
         <div className="flex items-center gap-2">
           <Input
-            placeholder="Key name (e.g. production)"
+            placeholder="密钥名称（例如 production）"
             value={newKeyName}
             onChange={(e) => setNewKeyName(e.target.value)}
             className="h-8 text-sm"
@@ -4033,22 +4033,22 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
             disabled={createKey.isPending}
           >
             <Plus className="h-3.5 w-3.5 mr-1" />
-            Create
+            创建
           </Button>
         </div>
       </div>
 
       {/* Active keys */}
-      {isLoading && <p className="text-sm text-muted-foreground">Loading keys...</p>}
+      {isLoading && <p className="text-sm text-muted-foreground">正在加载密钥…</p>}
 
       {!isLoading && activeKeys.length === 0 && !newToken && (
-        <p className="text-sm text-muted-foreground">No active API keys.</p>
+        <p className="text-sm text-muted-foreground">没有活跃的 API 密钥。</p>
       )}
 
       {activeKeys.length > 0 && (
         <div>
           <h3 className="text-xs font-medium text-muted-foreground mb-2">
-            Active Keys
+            活跃密钥
           </h3>
           <div className="border border-border rounded-lg divide-y divide-border">
             {activeKeys.map((key: AgentKey) => (
@@ -4056,7 +4056,7 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
                 <div>
                   <span className="text-sm font-medium">{key.name}</span>
                   <span className="text-xs text-muted-foreground ml-3">
-                    Created {formatDate(key.createdAt)}
+                    创建于 {formatDate(key.createdAt)}
                   </span>
                 </div>
                 <Button
@@ -4066,7 +4066,7 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
                   onClick={() => revokeKey.mutate(key.id)}
                   disabled={revokeKey.isPending}
                 >
-                  Revoke
+                  撤销
                 </Button>
               </div>
             ))}
@@ -4078,7 +4078,7 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
       {revokedKeys.length > 0 && (
         <div>
           <h3 className="text-xs font-medium text-muted-foreground mb-2">
-            Revoked Keys
+            已撤销密钥
           </h3>
           <div className="border border-border rounded-lg divide-y divide-border opacity-50">
             {revokedKeys.map((key: AgentKey) => (
@@ -4086,7 +4086,7 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
                 <div>
                   <span className="text-sm line-through">{key.name}</span>
                   <span className="text-xs text-muted-foreground ml-3">
-                    Revoked {key.revokedAt ? formatDate(key.revokedAt) : ""}
+                    撤销于 {key.revokedAt ? formatDate(key.revokedAt) : ""}
                   </span>
                 </div>
               </div>

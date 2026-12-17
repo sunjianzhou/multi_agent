@@ -224,8 +224,8 @@ describe("GatewaysTab", () => {
       </>,
     );
 
-    expect(container.textContent).toContain("in 2d");
-    expect(container.textContent).toContain("2d ago");
+    expect(container.textContent).toContain("2d 后");
+    expect(container.textContent).toContain("2d前");
   });
 
   it("renders token expiry, revocation date, and empty snippets copy", async () => {
@@ -257,9 +257,9 @@ describe("GatewaysTab", () => {
       </QueryClientProvider>,
     );
 
-    expect(container.textContent).toContain("expires in 2d");
-    expect(container.textContent).not.toContain("expires 2d ago");
-    expect(container.textContent).toContain("revoked 3h ago");
+    expect(container.textContent).toContain("expires 2d 后");
+    expect(container.textContent).not.toContain("expires 2d前");
+    expect(container.textContent).toContain("revoked 3h前");
     expect(container.textContent).toContain("No snippets available.");
   });
 

@@ -23,7 +23,7 @@ export interface GrokBotSetupContentProps {
   onCredentials: (url: string, key: string) => void;
   onBack: () => void; onExit: () => void; onNext: () => void; onRetry: () => void;
 }
-const steps = ["Identify Bot", "Connect access", "Enable assignments", "Verify"];
+const steps = ["识别 Bot", "连接访问", "启用分配", "验证"];
 export function GrokBotSetupContent(p: GrokBotSetupContentProps) {
   const pairingCodeId = useId();
   const binding = p.connection?.binding;
@@ -42,55 +42,55 @@ export function GrokBotSetupContent(p: GrokBotSetupContentProps) {
     <div className="min-h-0 space-y-6 overflow-y-auto px-6 pb-6 pt-8 sm:px-8">
       <div className="space-y-3 pr-5">
         <AdapterMark type="grok_bot" className="size-10" />
-        <DialogTitle className="text-xl font-semibold tracking-tight">{ready ? "Your Grok Bot is connected" : "Connect your Grok Bot"}</DialogTitle>
-        <DialogDescription className="text-sm leading-relaxed">{ready ? `${p.details.botName} can receive assignments and work with ${p.companyName}.` : `Bring an existing Bot into ${p.companyName}. It continues to run in Grok Bot.`}</DialogDescription>
+        <DialogTitle className="text-xl font-semibold tracking-tight">{ready ? "你的 Grok Bot 已连接" : "连接你的 Grok Bot"}</DialogTitle>
+        <DialogDescription className="text-sm leading-relaxed">{ready ? `${p.details.botName} 可以接收分配并与 ${p.companyName} 协作。` : `将现有 Bot 接入 ${p.companyName}。它仍继续在 Grok Bot 中运行。`}</DialogDescription>
       </div>
-      <ol aria-label="Grok Bot setup" className="grid grid-cols-2 gap-2 text-xs text-muted-foreground sm:grid-cols-4">
+      <ol aria-label="Grok Bot 设置" className="grid grid-cols-2 gap-2 text-xs text-muted-foreground sm:grid-cols-4">
         {steps.map((label, index) => <li key={label} aria-current={p.step === index ? "step" : undefined} className={p.step === index ? "font-medium text-foreground" : ""}>{index + 1}. {label}</li>)}
       </ol>
-      {p.error && <div role="alert" className="space-y-2 text-sm text-destructive"><p>{p.error}</p><Button variant="outline" disabled={p.busy} onClick={p.onRetry}>Try again</Button></div>}
-      {p.loading ? <p role="status" className="text-sm text-muted-foreground">Restoring saved setup…</p> : p.approvalHref ? <p className="text-sm text-muted-foreground">An organization admin needs to approve this agent. Setup is saved and will resume after approval.</p> : <>
+      {p.error && <div role="alert" className="space-y-2 text-sm text-destructive"><p>{p.error}</p><Button variant="outline" disabled={p.busy} onClick={p.onRetry}>重试</Button></div>}
+      {p.loading ? <p role="status" className="text-sm text-muted-foreground">正在恢复已保存的设置…</p> : p.approvalHref ? <p className="text-sm text-muted-foreground">需要组织管理员批准此 Agent。设置已保存，审批后将自动继续。</p> : <>
         {p.step === 0 && <div className="space-y-4">
-          <label className="block space-y-2 text-sm"><span>Paperclip name</span><Input value={p.details.name} disabled={p.created} onChange={e => p.onDetails({ ...p.details, name: e.target.value })} autoComplete="off" maxLength={100} /></label>
-          <label className="block space-y-2 text-sm"><span>Bot name in Grok</span><Input value={p.details.botName} disabled={p.created} onChange={e => p.onDetails({ ...p.details, botName: e.target.value })} autoComplete="off" maxLength={100} /></label>
-          <p className="text-xs text-muted-foreground">Use the name shown in the Grok Bot desktop app. Bot web links may no longer work.</p>
-          <label className="block space-y-2 text-sm"><span>Role</span><NativeSelect disabled={p.created} value={p.details.role ?? "general"} onChange={e => p.onDetails({ ...p.details, role: e.target.value as CreateGrokInvitation["role"] })}>{AGENT_ROLES.map(role => <option key={role} value={role}>{role.replaceAll("_", " ")}</option>)}</NativeSelect></label>
-          <label className="block space-y-2 text-sm"><span>Manager</span><NativeSelect disabled={p.created} value={p.details.reportsTo ?? ""} onChange={e => p.onDetails({ ...p.details, reportsTo: e.target.value || null })}><option value="">No manager</option>{p.managers.map(manager => <option key={manager.id} value={manager.id}>{manager.name}</option>)}</NativeSelect></label>
+          <label className="block space-y-2 text-sm"><span>Paperclip 名称</span><Input value={p.details.name} disabled={p.created} onChange={e => p.onDetails({ ...p.details, name: e.target.value })} autoComplete="off" maxLength={100} /></label>
+          <label className="block space-y-2 text-sm"><span>Grok 中的 Bot 名称</span><Input value={p.details.botName} disabled={p.created} onChange={e => p.onDetails({ ...p.details, botName: e.target.value })} autoComplete="off" maxLength={100} /></label>
+          <p className="text-xs text-muted-foreground">请使用 Grok Bot 桌面应用中显示的名称。Bot 网页链接可能已失效。</p>
+          <label className="block space-y-2 text-sm"><span>角色</span><NativeSelect disabled={p.created} value={p.details.role ?? "general"} onChange={e => p.onDetails({ ...p.details, role: e.target.value as CreateGrokInvitation["role"] })}>{AGENT_ROLES.map(role => <option key={role} value={role}>{role.replaceAll("_", " ")}</option>)}</NativeSelect></label>
+          <label className="block space-y-2 text-sm"><span>负责人</span><NativeSelect disabled={p.created} value={p.details.reportsTo ?? ""} onChange={e => p.onDetails({ ...p.details, reportsTo: e.target.value || null })}><option value="">无负责人</option>{p.managers.map(manager => <option key={manager.id} value={manager.id}>{manager.name}</option>)}</NativeSelect></label>
         </div>}
         {p.step === 1 && <div className="space-y-4 text-sm">
-          <p>Copy the connection instructions into your Bot’s chat. Add the custom MCP plugin and complete its browser authorization.</p>
-          {p.connection?.resourceUrl && <AgentSetupPrompt prompt={buildGrokAccessPrompt(p.connection.resourceUrl, p.details.botName)} label="Copy connection instructions" title="Connect Paperclip access" description="Send these instructions to your Bot. The pairing code stays in your browser." />}
+          <p>将连接说明复制到 Bot 的对话中。添加自定义 MCP 插件并完成浏览器授权。</p>
+          {p.connection?.resourceUrl && <AgentSetupPrompt prompt={buildGrokAccessPrompt(p.connection.resourceUrl, p.details.botName)} label="复制连接说明" title="连接 Paperclip 访问" description="将这些说明发送给你的 Bot。配对码只保留在你的浏览器中。" />}
           {!binding?.connected && p.pairing && <div className="space-y-2">
-            <label htmlFor={pairingCodeId}>One-use pairing code</label>
+            <label htmlFor={pairingCodeId}>一次性配对码</label>
             <div className="flex items-center gap-2">
               <Input id={pairingCodeId} value={p.pairing.pairingCode} readOnly type="password" autoComplete="off" />
-              <CopyText text={p.pairing.pairingCode} ariaLabel="Copy pairing code" className={buttonVariants({ variant: "outline", size: "sm" })}>Copy code</CopyText>
+              <CopyText text={p.pairing.pairingCode} ariaLabel="复制配对码" className={buttonVariants({ variant: "outline", size: "sm" })}>复制配对码</CopyText>
             </div>
-            <p className="text-xs text-muted-foreground">Copy this code into Paperclip’s authorization page. Do not paste it into Bot chat. Expires {new Date(p.pairing.expiresAt).toLocaleTimeString()}.</p>
+            <p className="text-xs text-muted-foreground">请将此代码复制到 Paperclip 的授权页面。不要将其粘贴到 Bot 对话中。过期时间：{new Date(p.pairing.expiresAt).toLocaleTimeString()}。</p>
           </div>}
-          <p role="status" aria-live="polite" className="text-muted-foreground">{binding?.connected ? "Agent access connected." : "Watching for authorization. This connection works as the named agent."}</p>
-          <p className="text-xs text-muted-foreground">Grok plugins are account-wide. Linking one Bot does not isolate its credentials from other Bots on your account.</p>
+          <p role="status" aria-live="polite" className="text-muted-foreground">{binding?.connected ? "Agent 访问已连接。" : "正在等待授权。此连接以指定 Agent 的身份工作。"}</p>
+          <p className="text-xs text-muted-foreground">Grok 插件是账户级别的。关联一个 Bot 不会将其凭据与账户中的其他 Bot 隔离。</p>
         </div>}
         {p.step === 2 && <div className="space-y-4 text-sm">
-          <p>Ask your Bot to create a webhook-only routine, then open its Webhook panel in the desktop app.</p>
-          {binding && <AgentSetupPrompt prompt={buildGrokRoutinePrompt(binding.id, p.details.botName)} label="Copy routine instructions" title="Enable assignments" description="Send this to the connected Bot. The routine wakes it when Paperclip work changes." />}
-          <p className="text-xs text-muted-foreground">If clicking the routine does nothing, use the “Webhook URL” navigation link the Bot supplies.</p>
-          {routine?.configured && !p.editingCredentials && !p.webhookUrl && !p.webhookKey ? <div className="space-y-2"><p role="status" className="text-muted-foreground">Routine credentials are stored. Continue to verify both directions.</p>{p.onEditCredentials && <Button variant="outline" onClick={p.onEditCredentials} disabled={p.busy}>Replace routine credentials</Button>}</div> : <>
+          <p>请让 Bot 创建一个仅 webhook 的例行任务，然后在桌面应用中打开其 Webhook 面板。</p>
+          {binding && <AgentSetupPrompt prompt={buildGrokRoutinePrompt(binding.id, p.details.botName)} label="复制例行任务说明" title="启用分配" description="将此项发送给已连接的 Bot。当 Paperclip 工作发生变化时，该例行任务会唤醒它。" />}
+          <p className="text-xs text-muted-foreground">如果点击例行任务没有反应，请使用 Bot 提供的“Webhook URL”导航链接。</p>
+          {routine?.configured && !p.editingCredentials && !p.webhookUrl && !p.webhookKey ? <div className="space-y-2"><p role="status" className="text-muted-foreground">例行任务凭据已保存。请继续验证双向通信。</p>{p.onEditCredentials && <Button variant="outline" onClick={p.onEditCredentials} disabled={p.busy}>替换例行任务凭据</Button>}</div> : <>
             <label className="block space-y-2"><span>Webhook URL</span><Input value={p.webhookUrl} onChange={e => p.onCredentials(e.target.value, p.webhookKey)} type="password" autoComplete="off" spellCheck={false} /></label>
-            <label className="block space-y-2"><span>Webhook key</span><Input value={p.webhookKey} onChange={e => p.onCredentials(p.webhookUrl, e.target.value)} type="password" autoComplete="off" spellCheck={false} /></label>
+            <label className="block space-y-2"><span>Webhook 密钥</span><Input value={p.webhookKey} onChange={e => p.onCredentials(p.webhookUrl, e.target.value)} type="password" autoComplete="off" spellCheck={false} /></label>
           </>}
-          <p className="text-xs text-muted-foreground">Copy these fields directly from Grok into Paperclip. Credentials are stored securely and are never included in instructions.</p>
+          <p className="text-xs text-muted-foreground">请直接从 Grok 将这些字段复制到 Paperclip。凭据会被安全存储，绝不会包含在说明中。</p>
         </div>}
-        {p.step === 3 && <section aria-label="Grok connection checks" className="space-y-4 text-sm">
-          {[{ label: "Assignment delivered", done: delivered }, { label: "Reply received", done: replied }].map(check => <p key={check.label} className="flex items-center gap-3">{check.done ? <Check className="size-4" /> : pending ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> : <Circle className="size-4 text-muted-foreground" />}{check.label}<span className="text-muted-foreground">{check.done ? "Complete" : "Waiting"}</span></p>)}
-          <p role="status" aria-live="polite" className="text-muted-foreground">{routine?.recoveryNeeded ? "Recovery needed. Inspect Grok’s activity in this agent’s configuration before another delivery." : ready ? "Both directions verified. Your Bot is ready for tasks." : replied ? "Both directions verified. Paperclip is finishing agent setup." : exchange?.status === "rejected" ? "The routine rejected delivery. Check its URL and key, then try again." : delivered ? "The routine accepted delivery. Waiting for an authenticated reply to Paperclip." : "Send a harmless challenge. This creates no task."}</p>
-          <p className="text-xs text-muted-foreground">Grok runs externally. Usage and spending are not reported. Paperclip contact does not prove the Bot is continuously available.</p>
+        {p.step === 3 && <section aria-label="Grok 连接检查" className="space-y-4 text-sm">
+          {[{ label: "分配已送达", done: delivered }, { label: "已收到回复", done: replied }].map(check => <p key={check.label} className="flex items-center gap-3">{check.done ? <Check className="size-4" /> : pending ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> : <Circle className="size-4 text-muted-foreground" />}{check.label}<span className="text-muted-foreground">{check.done ? "完成" : "等待中"}</span></p>)}
+          <p role="status" aria-live="polite" className="text-muted-foreground">{routine?.recoveryNeeded ? "需要恢复。在下一次投递前，请检查此 Agent 配置中的 Grok 活动。" : ready ? "双向通信已验证。你的 Bot 已准备好接收任务。" : replied ? "双向通信已验证。Paperclip 正在完成 Agent 设置。" : exchange?.status === "rejected" ? "例行任务拒绝了投递。请检查其 URL 和密钥后重试。" : delivered ? "例行任务已接受投递。正在等待对 Paperclip 的已认证回复。" : "发送一个无害的挑战。这不会创建任何任务。"}</p>
+          <p className="text-xs text-muted-foreground">Grok 在外部运行。用量和支出不会报告。与 Paperclip 的连接不能证明 Bot 持续可用。</p>
         </section>}
       </>}
     </div>
     <div className="flex items-center justify-between gap-3 border-t px-6 py-4 sm:px-8">
-      <div className="flex items-center gap-2"><Button variant="ghost" onClick={p.onBack} disabled={p.busy}>Back</Button><Button variant="ghost" onClick={p.onExit} disabled={p.busy}>Save &amp; exit</Button></div>
-      {p.approvalHref ? <Button asChild><Link to={p.approvalHref} onClick={p.onExit}>Review approval</Link></Button> : <Button onClick={p.onNext} disabled={nextDisabled}>{p.busy ? "Saving…" : ready ? "Done" : p.step === 3 ? pending ? "Waiting for reply…" : replied ? "Finishing setup…" : "Verify connection" : "Continue"}</Button>}
+      <div className="flex items-center gap-2"><Button variant="ghost" onClick={p.onBack} disabled={p.busy}>返回</Button><Button variant="ghost" onClick={p.onExit} disabled={p.busy}>保存并退出</Button></div>
+      {p.approvalHref ? <Button asChild><Link to={p.approvalHref} onClick={p.onExit}>查看审批</Link></Button> : <Button onClick={p.onNext} disabled={nextDisabled}>{p.busy ? "正在保存…" : ready ? "完成" : p.step === 3 ? pending ? "正在等待回复…" : replied ? "正在完成设置…" : "验证连接" : "继续"}</Button>}
     </div>
   </>;
 }

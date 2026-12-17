@@ -28,8 +28,8 @@ describe("normalizeSubmittedBrowserCode", () => {
 
   it("validates normalized browser codes and returns actionable errors for invalid input", () => {
     expect(validateSubmittedBrowserCode("abc123#def456")).toBeNull();
-    expect(validateSubmittedBrowserCode("  \n  ")).toContain("Paste the authorization code");
-    expect(validateSubmittedBrowserCode("hello world with spaces")).toContain("doesn’t look like an authorization code");
+    expect(validateSubmittedBrowserCode("  \n  ")).toContain("请从登录窗口粘贴授权码");
+    expect(validateSubmittedBrowserCode("hello world with spaces")).toContain("这看起来不像授权码");
   });
 });
 

@@ -12,10 +12,10 @@ export function readableSource(source: string) {
 }
 
 const invocationSourceLabels: Record<HeartbeatInvocationSource, string> = {
-  timer: "Timer",
-  assignment: "Assignment",
-  on_demand: "On-demand",
-  automation: "Automation",
+  timer: "定时器",
+  assignment: "任务分配",
+  on_demand: "按需",
+  automation: "自动化",
 };
 
 export function runInvocationSource(run: Pick<HeartbeatRun, "invocationSource" | "triggeredByRoutine">): HeartbeatInvocationSource {

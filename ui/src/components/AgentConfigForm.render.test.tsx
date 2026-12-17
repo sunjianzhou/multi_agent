@@ -259,14 +259,14 @@ describe("AgentConfigForm session replay masking", () => {
       </QueryClientProvider>,
     ));
     await vi.waitFor(() => expect(container.textContent).toContain("WXYZ-1234"));
-    expect(container.textContent).not.toContain("This sign-in expired.");
+    expect(container.textContent).not.toContain("此登录已过期。请重试登录以获取新验证码。");
     client.setQueryData(["adapter-login-status", "company-1", "codex_local", "session-1"], {
       sessionId: "session-1", environmentId: "sandbox-1", status: "failed", prompt: null,
       expiresAt: new Date(Date.now() - 1).toISOString(),
       failure: { reason: "login_command_failed", message: null },
     });
-    await vi.waitFor(() => expect(container.textContent).toContain("This sign-in expired."));
-    expect(container.textContent).toContain("Retry sign in");
+    await vi.waitFor(() => expect(container.textContent).toContain("此登录已过期。请重试登录以获取新验证码。"));
+    expect(container.textContent).toContain("重试登录");
   });
 
   it.each([
@@ -331,8 +331,8 @@ describe("AgentConfigForm session replay masking", () => {
     });
     await flushReact();
 
-    await clickByText(container, "Test");
-    await clickByText(container, "Sign in");
+    await clickByText(container, "测试");
+    await clickByText(container, "登录");
     await flushReact();
 
     expect(isBlockedFromReplay("WXYZ-1234", document.body)).toBe(true);
@@ -437,7 +437,7 @@ describe("AgentConfigForm session replay masking", () => {
 
     // Both Daytona sandbox/plugin and Unikraft Paperclip Computer environments are selectable.
     const envTrigger = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
-      (button) => button.textContent?.includes("Default: Local"),
+      (button) => button.textContent?.includes("默认：本地"),
     );
     expect(envTrigger).toBeDefined();
     await act(async () => {
@@ -448,7 +448,7 @@ describe("AgentConfigForm session replay masking", () => {
     expect(document.body.textContent).toContain("Paperclip Sandbox (Daytona)");
     expect(document.body.textContent).toContain("Paperclip Computer");
 
-    await clickByText(container, "Save");
+    await clickByText(container, "保存");
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
       adapterType: "paperclip_runner",
@@ -498,11 +498,11 @@ describe("AgentConfigForm session replay masking", () => {
       </TooltipProvider></ToastProvider></QueryClientProvider>,
     ));
     await flushReact();
-    await act(() => container.querySelector<HTMLButtonElement>('button[aria-label="Model"]')!.click());
+    await act(() => container.querySelector<HTMLButtonElement>('button[aria-label="模型"]')!.click());
     await flushReact();
-    const menu = document.querySelector<HTMLElement>('[role="listbox"][aria-label="Model"]')!;
+    const menu = document.querySelector<HTMLElement>('[role="listbox"][aria-label="模型"]')!;
     expect(menu.textContent).toContain("Fixture model");
-    const refresh = Array.from(menu.querySelectorAll("button")).find(button => button.textContent === "Refresh models");
+    const refresh = Array.from(menu.querySelectorAll("button")).find(button => button.textContent === "刷新模型");
     expect(Boolean(refresh)).toBe(refreshVisible);
     if (refresh) {
       mockAgentsApi.adapterModels.mockClear().mockResolvedValue([{ id: "new-model", label: "Discovered model" }]);
@@ -639,12 +639,12 @@ describe("AgentConfigForm session replay masking", () => {
     ));
     await flushReact();
 
-    const modelPicker = container.querySelector<HTMLButtonElement>('button[aria-label="Model"]')!;
+    const modelPicker = container.querySelector<HTMLButtonElement>('button[aria-label="模型"]')!;
     await act(() => modelPicker.click());
-    await clickByText(document.body, "Refresh models");
-    await vi.waitFor(() => expect(document.body.textContent).toContain("Refreshing..."));
+    await clickByText(document.body, "刷新模型");
+    await vi.waitFor(() => expect(document.body.textContent).toContain("刷新中…"));
 
-    const environmentPicker = container.querySelector<HTMLButtonElement>('button[aria-label="Environment override"]')!;
+    const environmentPicker = container.querySelector<HTMLButtonElement>('button[aria-label="环境覆盖"]')!;
     async function selectEnvironment(id: string) {
       await act(() => environmentPicker.click());
       await flushReact();
@@ -657,13 +657,13 @@ describe("AgentConfigForm session replay masking", () => {
 
     if (returnToLocal) {
       await selectEnvironment("");
-      await vi.waitFor(() => expect(document.body.textContent).toContain("Refreshing..."));
+      await vi.waitFor(() => expect(document.body.textContent).toContain("刷新中…"));
       await act(() => rejectLocalRefresh(new Error("Local catalog refresh failed")));
       await vi.waitFor(() => expect(container.textContent).toContain("Local catalog refresh failed"));
       return;
     }
 
-    const refresh = Array.from(document.body.querySelectorAll("button")).find(button => button.textContent?.trim() === "Refresh models");
+    const refresh = Array.from(document.body.querySelectorAll("button")).find(button => button.textContent?.trim() === "刷新模型");
     expect(refresh?.disabled).toBe(false);
     await act(() => refresh!.click());
     await vi.waitFor(() => expect(document.body.textContent).toContain("Refreshed sandbox model"));

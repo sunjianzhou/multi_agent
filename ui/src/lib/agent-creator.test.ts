@@ -35,7 +35,7 @@ describe("agent creator label", () => {
   });
 
   it("labels a creator who is no longer an active member", () => {
-    expect(resolveAgentCreatorLabel("user-carol", [alice, bob])).toBe("Former member");
+    expect(resolveAgentCreatorLabel("user-carol", [alice, bob])).toBe("前成员");
   });
 });
 
@@ -57,7 +57,7 @@ describe("resolveAgentCreatorProfile", () => {
 
   it("falls back to Local user for local-board when absent from directory", () => {
     expect(resolveAgentCreatorProfile("local-board", profiles, true)).toEqual({
-      label: "Local user",
+      label: "本地用户",
       avatarUrl: null,
     });
   });
@@ -65,7 +65,7 @@ describe("resolveAgentCreatorProfile", () => {
   it("returns Former member only after the directory finishes loading", () => {
     expect(resolveAgentCreatorProfile("user-carol", profiles, false)).toBeNull();
     expect(resolveAgentCreatorProfile("user-carol", profiles, true)).toEqual({
-      label: "Former member",
+      label: "前成员",
       avatarUrl: null,
       isFormerMember: true,
     });

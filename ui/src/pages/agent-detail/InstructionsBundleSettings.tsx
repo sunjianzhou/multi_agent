@@ -16,9 +16,9 @@ type LoadState =
   | { kind: "error"; field: Field | null; message: string };
 
 export function checkExternalProfile(root: string, entry: string): { field: Field; message: string } | null {
-  if (!root.startsWith("/") && !root.startsWith("~")) return { field: "root", message: "Use an absolute path that starts with / or ~." };
+  if (!root.startsWith("/") && !root.startsWith("~")) return { field: "root", message: "请使用以 / 或 ~ 开头的绝对路径。" };
   if (entry.startsWith("/") || entry.split(/[\\/]/).includes("..")) {
-    return { field: "entry", message: "The entry file has to sit inside the root path." };
+    return { field: "entry", message: "入口文件必须位于根路径内。" };
   }
   return null;
 }
@@ -75,7 +75,7 @@ export function InstructionsBundleSettings({
         companyId,
       );
     } catch (error) {
-      setLoad({ kind: "error", field: null, message: errorMessage(error, `Couldn’t read ${trimmedEntry} in ${trimmedRoot}.`) });
+      setLoad({ kind: "error", field: null, message: errorMessage(error, `无法在 ${trimmedRoot} 中读取 ${trimmedEntry}。`) });
       return;
     }
     await refresh();
@@ -91,7 +91,7 @@ export function InstructionsBundleSettings({
       onSwitched();
       setLoad({ kind: "idle" });
     } catch (error) {
-      setLoad({ kind: "error", field: null, message: errorMessage(error, "Couldn’t switch back to the managed bundle.") });
+      setLoad({ kind: "error", field: null, message: errorMessage(error, "无法切换回托管资源包。") });
     }
   };
 
@@ -101,18 +101,18 @@ export function InstructionsBundleSettings({
     <Collapsible defaultOpen={mode === "external"} className="flex flex-col gap-(--agent-detail-module-gap)">
       <CollapsibleTrigger className="group flex w-fit items-center gap-1.5 rounded-sm text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:text-foreground">
         <Settings2 className="size-4" aria-hidden />
-        Advanced management
+        高级管理
         <ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden />
       </CollapsibleTrigger>
       <CollapsibleContent data-agent-disclosure>
-        <AgentPanel className="gap-4 p-(--agent-identity-panel-gap)" aria-label="External management">
+        <AgentPanel className="gap-4 p-(--agent-identity-panel-gap)" aria-label="外部管理">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-foreground">External management</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">Point this agent at a directory on disk. Paperclip checks that the root file exists before it switches over.</p>
+            <p className="text-sm font-semibold text-foreground">外部管理</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">让此 Agent 指向磁盘上的某个目录。Paperclip 会在切换前检查根文件是否存在。</p>
           </div>
           <div className="grid gap-(--agent-detail-module-gap) sm:grid-cols-2">
             <label className="flex min-w-0 flex-col gap-1.5">
-              <span className="text-xs text-muted-foreground">Root path</span>
+              <span className="text-xs text-muted-foreground">根路径</span>
               <Input
                 value={root}
                 onChange={(event) => edit(setRoot)(event.target.value)}
@@ -123,7 +123,7 @@ export function InstructionsBundleSettings({
               />
             </label>
             <label className="flex min-w-0 flex-col gap-1.5">
-              <span className="text-xs text-muted-foreground">Root file</span>
+              <span className="text-xs text-muted-foreground">根文件</span>
               <Input
                 value={entry}
                 onChange={(event) => edit(setEntry)(event.target.value)}
@@ -137,22 +137,22 @@ export function InstructionsBundleSettings({
           <div className="flex flex-wrap items-center justify-end gap-3">
             {mode === "external" ? (
               <Button variant="ghost" size="sm" className="mr-auto -ml-3" onClick={() => void switchToManaged()} disabled={busy || blocked}>
-                Use managed bundle
+                使用托管资源包
               </Button>
             ) : null}
             <p role="status" aria-live="polite" className="flex min-w-0 items-center gap-2 text-xs">
-              {blocked ? <span className="text-muted-foreground">Save or discard your file changes first.</span> : null}
+              {blocked ? <span className="text-muted-foreground">请先保存或放弃你的文件更改。</span> : null}
               {!blocked && load.kind === "error" ? <span className="text-destructive">{load.message}</span> : null}
               {!blocked && load.kind === "loaded" ? (
                 <span className="flex items-center gap-2 text-muted-foreground">
                   <span className="size-1.5 shrink-0 rounded-full bg-(--agent-detail-dot-saved)" aria-hidden />
-                  Loaded {load.entry} from {load.root}
+                  已从 {load.root} 加载 {load.entry}
                 </span>
               ) : null}
             </p>
             <Button size="sm" onClick={() => void loadProfile()} disabled={!trimmedRoot || !trimmedEntry || busy || blocked || unchanged}>
               {busy ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : null}
-              {busy ? "Loading…" : "Load profile"}
+              {busy ? "正在加载…" : "加载配置"}
             </Button>
           </div>
         </AgentPanel>

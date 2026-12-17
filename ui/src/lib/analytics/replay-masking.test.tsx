@@ -177,7 +177,7 @@ const MASKED_SURFACES: Array<{ file: string; content: string }> = [
   { file: "components/ai-connections/AiConnectionAccountControls.tsx", content: "` · ${account.accountLabel}`" },
   { file: "components/ai-connections/AiConnectionIdentity.tsx", content: "` · ${connection.accountLabel}`" },
   { file: "components/ai-connections/AiConnectionPoolRunDetails.tsx", content: "Task-pinned pool account · {account?.accountName" },
-  { file: "components/AdapterLoginChrome.tsx", content: "{login?.accountLabel ?? provider} is signed in." },
+  { file: "components/AdapterLoginChrome.tsx", content: "{login?.accountLabel ?? provider} 已登录。" },
   { file: "components/chat/ExternallyConnectedTaskBanner.tsx", content: "{binding.externalLabel} ·" },
   { file: "pages/apps/chat/ChatEndpointDetail.tsx", content: "Confirm {confirmationFor" },
   { file: "components/ai-connections/AiConnectionSelect.tsx", content: "{label ?? aiConnectionDisplayLabel(connection)}" },
@@ -680,7 +680,7 @@ describe("session replay text masking", () => {
       const prompt = "Run: paperclipai pair --token pcp_pair_8f3kQz2LmWv";
       await act(async () => root.render(<AgentSetupPrompt prompt={prompt} />));
       await act(async () => host.querySelector<HTMLButtonElement>("button")!.click());
-      expect(document.querySelector("pre[aria-label='Setup prompt']")).not.toBeNull();
+      expect(document.querySelector("pre[aria-label='设置提示']")).not.toBeNull();
       expect(isBlockedFromReplay("pcp_pair_8f3kQz2LmWv", document.body)).toBe(true);
     } finally {
       await act(async () => root.unmount());

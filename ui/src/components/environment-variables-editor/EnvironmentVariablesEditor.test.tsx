@@ -138,11 +138,11 @@ describe("EnvironmentVariablesEditor", () => {
   const secrets = [makeSecret("s1", { name: "GITHUB_TOKEN", latestVersion: 3 })];
 
   function nameInputs() {
-    return [...container.querySelectorAll<HTMLInputElement>('input[aria-label="Variable name"]')];
+    return [...container.querySelectorAll<HTMLInputElement>('input[aria-label="变量名"]')];
   }
 
   function saveButton() {
-    return [...container.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent?.trim() === "Save")!;
+    return [...container.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent?.trim() === "保存")!;
   }
 
   it("renders header + a row per binding, no trailing ghost row", () => {
@@ -158,10 +158,10 @@ describe("EnvironmentVariablesEditor", () => {
       />,
     );
     expect(nameInputs()).toHaveLength(2);
-    expect(container.textContent).toContain("Name");
-    expect(container.textContent).toContain("Value");
+    expect(container.textContent).toContain("名称");
+    expect(container.textContent).toContain("值");
     // Version tag reflects the actual bound version (not a static "latest").
-    const versionTag = container.querySelector('button[aria-label="Version"]');
+    const versionTag = container.querySelector('button[aria-label="版本"]');
     expect(versionTag?.textContent).toBe("v2");
   });
 
@@ -184,9 +184,9 @@ describe("EnvironmentVariablesEditor", () => {
 
     const combobox = container.querySelector<HTMLElement>('[role="combobox"]')!;
     const selectedLabel = combobox.querySelector<HTMLElement>("[title] span.truncate");
-    const versionTag = container.querySelector<HTMLButtonElement>('button[aria-label="Version"]')!;
+    const versionTag = container.querySelector<HTMLButtonElement>('button[aria-label="版本"]')!;
 
-    expect(versionTag.textContent).toBe("latest");
+    expect(versionTag.textContent).toBe("最新");
     expect(combobox.className).toContain("has-[>svg]:!pr-24");
     expect(selectedLabel?.textContent).toBe(longSecret.name);
     expect(selectedLabel?.className).toContain("flex-1");
@@ -194,13 +194,13 @@ describe("EnvironmentVariablesEditor", () => {
 
   it("shows the empty state with no bindings", () => {
     render(<EnvironmentVariablesEditor value={{}} secrets={secrets} onChange={() => {}} onCreateSecret={async () => secrets[0]} />);
-    expect(container.textContent).toContain("No environment variables");
+    expect(container.textContent).toContain("没有环境变量");
     expect(nameInputs()).toHaveLength(0);
   });
 
   it("appends a row when + Add variable is clicked", async () => {
     render(<EnvironmentVariablesEditor value={{}} secrets={secrets} onChange={() => {}} onCreateSecret={async () => secrets[0]} />);
-    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("Add variable"))!;
+    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("添加变量"))!;
     addButton.click();
     await flush();
     expect(nameInputs()).toHaveLength(1);
@@ -209,7 +209,7 @@ describe("EnvironmentVariablesEditor", () => {
   it("does not emit when + Add variable only creates an empty draft row", async () => {
     const onChange = vi.fn();
     render(<EnvironmentVariablesEditor value={{}} secrets={secrets} onChange={onChange} onCreateSecret={async () => secrets[0]} />);
-    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("Add variable"))!;
+    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("添加变量"))!;
     addButton.click();
     await flush();
     expect(nameInputs()).toHaveLength(1);
@@ -219,13 +219,13 @@ describe("EnvironmentVariablesEditor", () => {
   it("saves plain bindings only when Save is clicked", async () => {
     const onChange = vi.fn();
     render(<EnvironmentVariablesEditor value={{ FOO: { type: "plain", value: "" } }} secrets={secrets} onChange={onChange} onCreateSecret={async () => secrets[0]} />);
-    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="Variable value"]')!;
+    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="变量值"]')!;
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     setter.call(valueInput, "bar");
     valueInput.dispatchEvent(new Event("input", { bubbles: true }));
     await flush();
     expect(onChange).not.toHaveBeenCalled();
-    expect(container.textContent).toContain("Unsaved changes");
+    expect(container.textContent).toContain("未保存的更改");
     saveButton().click();
     await flush();
     expect(onChange).toHaveBeenLastCalledWith({ FOO: { type: "plain", value: "bar" } });
@@ -257,7 +257,7 @@ describe("EnvironmentVariablesEditor", () => {
     }
 
     render(<FormHarness />);
-    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="Variable value"]')!;
+    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="变量值"]')!;
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     setter.call(valueInput, "bar");
     valueInput.dispatchEvent(new Event("input", { bubbles: true }));
@@ -295,7 +295,7 @@ describe("EnvironmentVariablesEditor", () => {
     }
 
     render(<SaveButtonHarness />);
-    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="Variable value"]')!;
+    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="变量值"]')!;
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     setter.call(valueInput, "bar");
     valueInput.dispatchEvent(new Event("input", { bubbles: true }));
@@ -312,18 +312,18 @@ describe("EnvironmentVariablesEditor", () => {
 
   it("makes unsaved fields and save controls prominent while editing", async () => {
     render(<EnvironmentVariablesEditor value={{ FOO: { type: "plain", value: "" } }} secrets={secrets} onChange={() => {}} onCreateSecret={async () => secrets[0]} />);
-    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="Variable value"]')!;
+    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="变量值"]')!;
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     setter.call(valueInput, "bar");
     valueInput.dispatchEvent(new Event("input", { bubbles: true }));
     await flush();
 
     const unsavedBar = [...container.querySelectorAll<HTMLElement>('[role="status"]')].find((node) =>
-      node.textContent?.includes("Unsaved changes"),
+      node.textContent?.includes("未保存的更改"),
     );
     const valueCell = valueInput.closest<HTMLDivElement>(".relative.flex");
     const save = saveButton();
-    const revert = [...container.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent?.trim() === "Revert")!;
+    const revert = [...container.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent?.trim() === "还原")!;
 
     expect(unsavedBar?.className).toContain("bg-amber-500/10");
     expect(valueCell?.className).toContain("border-amber-500/70");
@@ -344,29 +344,29 @@ describe("EnvironmentVariablesEditor", () => {
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
 
     // Edit FOO's value.
-    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="Variable value"]')!;
+    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="变量值"]')!;
     setter.call(valueInput, "new");
     valueInput.dispatchEvent(new Event("input", { bubbles: true }));
     await flush();
-    expect(container.textContent).toContain("Edited: FOO");
+    expect(container.textContent).toContain("已编辑：FOO");
 
     // Remove BAR.
-    const removeButtons = [...container.querySelectorAll<HTMLButtonElement>('button[aria-label^="Remove"]')];
+    const removeButtons = [...container.querySelectorAll<HTMLButtonElement>('button[aria-label^="移除"]')];
     removeButtons.at(-1)!.click();
     await flush();
-    expect(container.textContent).toContain("Removed: BAR");
+    expect(container.textContent).toContain("已移除：BAR");
 
     // Add a brand-new variable.
-    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("Add variable"))!;
+    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("添加变量"))!;
     addButton.click();
     await flush();
     const newNameInput = nameInputs().at(-1)!;
     setter.call(newNameInput, "API_TOKEN");
     newNameInput.dispatchEvent(new Event("input", { bubbles: true }));
     await flush();
-    expect(container.textContent).toContain("New: API_TOKEN");
-    expect(container.textContent).toContain("Edited: FOO");
-    expect(container.textContent).toContain("Removed: BAR");
+    expect(container.textContent).toContain("新增：API_TOKEN");
+    expect(container.textContent).toContain("已编辑：FOO");
+    expect(container.textContent).toContain("已移除：BAR");
   });
 
   it("does not show a phantom unsaved-changes banner for a saved value that round-trips lossily", () => {
@@ -385,7 +385,7 @@ describe("EnvironmentVariablesEditor", () => {
         onCreateSecret={async () => secrets[0]}
       />,
     );
-    expect(container.textContent).not.toContain("Unsaved changes");
+    expect(container.textContent).not.toContain("未保存的更改");
   });
 
   it("warns via beforeunload only while the draft is dirty", async () => {
@@ -406,7 +406,7 @@ describe("EnvironmentVariablesEditor", () => {
 
     expect(dispatchBeforeUnload()).toBe(false);
 
-    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="Variable value"]')!;
+    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="变量值"]')!;
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     setter.call(valueInput, "bar");
     valueInput.dispatchEvent(new Event("input", { bubbles: true }));
@@ -414,7 +414,7 @@ describe("EnvironmentVariablesEditor", () => {
     expect(dispatchBeforeUnload()).toBe(true);
 
     const revert = [...container.querySelectorAll<HTMLButtonElement>("button")].find(
-      (button) => button.textContent?.trim() === "Revert",
+      (button) => button.textContent?.trim() === "还原",
     )!;
     revert.click();
     await flush();
@@ -423,7 +423,7 @@ describe("EnvironmentVariablesEditor", () => {
 
   it("marks a newly typed variable name as unsaved before saving", async () => {
     render(<EnvironmentVariablesEditor value={{}} secrets={secrets} onChange={() => {}} onCreateSecret={async () => secrets[0]} />);
-    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("Add variable"))!;
+    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("添加变量"))!;
     addButton.click();
     await flush();
 
@@ -434,7 +434,7 @@ describe("EnvironmentVariablesEditor", () => {
     await flush();
 
     expect(nameInput.className).toContain("border-amber-500/70");
-    expect(container.textContent).toContain("Unsaved changes");
+    expect(container.textContent).toContain("未保存的更改");
   });
 
   it("does not emit or remount while typing a new variable before manual save", async () => {
@@ -451,7 +451,7 @@ describe("EnvironmentVariablesEditor", () => {
         onCreateSecret={async () => secrets[0]}
       />,
     );
-    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("Add variable"))!;
+    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("添加变量"))!;
     addButton.click();
     await flush();
 
@@ -505,7 +505,7 @@ describe("EnvironmentVariablesEditor", () => {
         onCreateSecret={async () => secrets[0]}
       />,
     );
-    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("Add variable"))!;
+    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("添加变量"))!;
     addButton.click();
     await flush();
 
@@ -515,7 +515,7 @@ describe("EnvironmentVariablesEditor", () => {
     nameInput.dispatchEvent(new Event("input", { bubbles: true }));
     await flush();
 
-    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="Variable value"]')!;
+    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="变量值"]')!;
     setter.call(valueInput, "secret-value");
     valueInput.dispatchEvent(new Event("input", { bubbles: true }));
     valueInput.focus();
@@ -537,13 +537,13 @@ describe("EnvironmentVariablesEditor", () => {
     await flush();
 
     expect(document.activeElement).toBe(valueInput);
-    expect(container.querySelector<HTMLInputElement>('input[aria-label="Variable value"]')).toBe(valueInput);
+    expect(container.querySelector<HTMLInputElement>('input[aria-label="变量值"]')).toBe(valueInput);
   });
 
   it("emits undefined when the last binding is removed", async () => {
     const onChange = vi.fn();
     render(<EnvironmentVariablesEditor value={{ FOO: { type: "plain", value: "x" } }} secrets={secrets} onChange={onChange} onCreateSecret={async () => secrets[0]} />);
-    const removeButton = container.querySelector<HTMLButtonElement>('button[aria-label^="Remove"]')!;
+    const removeButton = container.querySelector<HTMLButtonElement>('button[aria-label^="移除"]')!;
     removeButton.click();
     await flush();
     expect(onChange).not.toHaveBeenCalled();
@@ -562,8 +562,8 @@ describe("EnvironmentVariablesEditor", () => {
         disabled
       />,
     );
-    expect(container.querySelector<HTMLInputElement>('input[aria-label="Variable name"]')!.disabled).toBe(true);
-    expect(container.querySelector<HTMLInputElement>('input[aria-label="Variable value"]')!.disabled).toBe(true);
+    expect(container.querySelector<HTMLInputElement>('input[aria-label="变量名"]')!.disabled).toBe(true);
+    expect(container.querySelector<HTMLInputElement>('input[aria-label="变量值"]')!.disabled).toBe(true);
   });
 
   it("renders name warnings as a row spanning the name and value columns", () => {
@@ -576,9 +576,9 @@ describe("EnvironmentVariablesEditor", () => {
       />,
     );
 
-    const nameInput = container.querySelector<HTMLInputElement>('input[aria-label="Variable name"]')!;
+    const nameInput = container.querySelector<HTMLInputElement>('input[aria-label="变量名"]')!;
     const warning = [...container.querySelectorAll<HTMLParagraphElement>("p")].find((node) =>
-      node.textContent?.includes("Reserved prefix"),
+      node.textContent?.includes("保留前缀"),
     );
 
     expect(warning, "reserved-prefix warning should render").toBeTruthy();
@@ -593,7 +593,7 @@ describe("EnvironmentVariablesEditor", () => {
     const onChange = vi.fn();
     render(<EnvironmentVariablesEditor value={{}} secrets={secrets} onChange={onChange} onCreateSecret={async () => secrets[0]} />);
     // Add an empty row to paste into.
-    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("Add variable"))!;
+    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("添加变量"))!;
     addButton.click();
     await flush();
     const nameInput = nameInputs()[0]!;
@@ -622,7 +622,7 @@ describe("EnvironmentVariablesEditor", () => {
       />,
     );
     const addButton = [...container.querySelectorAll("button")].find((button) =>
-      button.textContent?.includes("Add variable"),
+      button.textContent?.includes("添加变量"),
     )!;
     addButton.click();
     await flush();
@@ -635,7 +635,7 @@ describe("EnvironmentVariablesEditor", () => {
     targetNameInput.dispatchEvent(pasteEvent);
     await flush();
 
-    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="Variable value"]')!;
+    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="变量值"]')!;
     const valueCell = valueInput.closest<HTMLDivElement>(".relative.flex");
     expect(valueInput.value).toBe("new");
     expect(valueCell?.className).toContain("border-amber-500/70");
@@ -652,15 +652,15 @@ describe("EnvironmentVariablesEditor", () => {
         onCreateSecret={async () => secrets[0]}
       />,
     );
-    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="Variable value"]')!;
+    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="变量值"]')!;
     expect(valueInput.type).toBe("password"); // auto-masked
-    const storeButton = container.querySelector<HTMLButtonElement>('button[title^="This value looks sensitive"]');
+    const storeButton = container.querySelector<HTMLButtonElement>('button[title^="此值看起来是敏感信息"]');
     expect(storeButton, "sensitive Store-as-secret affordance should render").toBeTruthy();
     storeButton!.click();
     await flush();
     // The store popover carries the typed value forward (not discarded).
-    expect(document.body.textContent).toContain("Store value as secret");
-    const secretValueField = document.querySelector<HTMLInputElement>('input[aria-label="Secret value"]');
+    expect(document.body.textContent).toContain("将值存为密钥");
+    const secretValueField = document.querySelector<HTMLInputElement>('input[aria-label="密钥值"]');
     expect(secretValueField?.value).toBe("supersecretvalue");
   });
 
@@ -689,15 +689,15 @@ describe("EnvironmentVariablesEditor", () => {
     combobox.focus();
     await flush();
     const createItem = [...document.querySelectorAll<HTMLElement>("[cmdk-item]")].find((el) =>
-      el.textContent?.includes("Create"),
+      el.textContent?.includes("创建"),
     );
     expect(createItem, "create item should be present in the open picker").toBeTruthy();
     createItem!.click();
     await flush();
-    expect(document.body.textContent, "create-secret popover should open").toContain("Create secret");
+    expect(document.body.textContent, "create-secret popover should open").toContain("创建密钥");
 
     expect(
-      document.querySelector('input[aria-label="Secret name"]'),
+      document.querySelector('input[aria-label="密钥名称"]'),
       "create-secret name field should render",
     ).toBeTruthy();
 
@@ -708,7 +708,7 @@ describe("EnvironmentVariablesEditor", () => {
     // flag) and then a focusin on the in-anchor control — exactly the sequence
     // Radix reads as a `focusOutside`. Without the guard this dismisses the
     // create popover; with it, the popover survives.
-    const sourceButton = container.querySelector<HTMLElement>('button[aria-label="Value source"]')!;
+    const sourceButton = container.querySelector<HTMLElement>('button[aria-label="值来源"]')!;
     expect(sourceButton, "in-anchor Value source control should exist").toBeTruthy();
     sourceButton.focus();
     await flush();
@@ -716,9 +716,9 @@ describe("EnvironmentVariablesEditor", () => {
     expect(
       document.body.textContent,
       "create-secret popover must survive the in-anchor focus-return",
-    ).toContain("Create secret");
+    ).toContain("创建密钥");
     expect(
-      document.querySelector('input[aria-label="Secret name"]'),
+      document.querySelector('input[aria-label="密钥名称"]'),
       "create-secret name field should still render",
     ).toBeTruthy();
   });
@@ -739,13 +739,13 @@ describe("EnvironmentVariablesEditor", () => {
       />,
     );
     // The value is non-sensitive, so no inline Store-as-secret button — only ⋯.
-    expect(container.querySelector('button[title^="This value looks sensitive"]')).toBeNull();
-    const overflow = container.querySelector<HTMLButtonElement>('button[aria-label="More actions"]');
+    expect(container.querySelector('button[title^="此值看起来是敏感信息"]')).toBeNull();
+    const overflow = container.querySelector<HTMLButtonElement>('button[aria-label="更多操作"]');
     expect(overflow, "⋯ overflow menu should render for a non-sensitive text row").toBeTruthy();
     pointerClick(overflow!);
     await flush();
     const storeItem = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) =>
-      el.textContent?.includes("Store as secret"),
+      el.textContent?.includes("存为密钥"),
     );
     expect(storeItem, "Store as secret… menu item should be present").toBeTruthy();
     pointerClick(storeItem!);
@@ -753,10 +753,10 @@ describe("EnvironmentVariablesEditor", () => {
     // The store popover is open (heading rendered) and stays open — it must not
     // be dismissed by the menu's focus-return.
     expect(document.body.textContent, "store-as-secret popover should open").toContain(
-      "Store value as secret",
+      "将值存为密钥",
     );
     expect(
-      document.querySelector('input[aria-label="Secret value"]'),
+      document.querySelector('input[aria-label="密钥值"]'),
       "store-as-secret value field should render",
     ).toBeTruthy();
   });
@@ -778,12 +778,12 @@ describe("EnvironmentVariablesEditor", () => {
         onCreateSecret={async () => secrets[0]}
       />,
     );
-    const sourceButton = container.querySelector<HTMLButtonElement>('button[aria-label="Value source"]');
+    const sourceButton = container.querySelector<HTMLButtonElement>('button[aria-label="值来源"]');
     expect(sourceButton, "Value source dropdown should render").toBeTruthy();
     pointerClick(sourceButton!);
     settleFakeTimers();
     const secretItem = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) =>
-      el.textContent?.includes("Organization secret"),
+      el.textContent?.includes("组织密钥"),
     );
     expect(secretItem, "Organization secret menu item should be present").toBeTruthy();
     pointerClick(secretItem!);
@@ -791,10 +791,10 @@ describe("EnvironmentVariablesEditor", () => {
     // The store popover is open (heading rendered) and stays open — it must not
     // be dismissed by the menu's focus-return.
     expect(document.body.textContent, "store-as-secret popover should open").toContain(
-      "Store value as secret",
+      "将值存为密钥",
     );
     // The current value is carried forward (masked), not discarded.
-    const secretValueField = document.querySelector<HTMLInputElement>('input[aria-label="Secret value"]');
+    const secretValueField = document.querySelector<HTMLInputElement>('input[aria-label="密钥值"]');
     expect(secretValueField, "store-as-secret value field should render").toBeTruthy();
     expect(secretValueField!.value).toBe("production");
   });
@@ -809,11 +809,11 @@ describe("EnvironmentVariablesEditor", () => {
         onCreateSecret={async () => secrets[0]}
       />,
     );
-    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="Variable value"]')!;
+    const valueInput = container.querySelector<HTMLInputElement>('input[aria-label="变量值"]')!;
     expect(valueInput.type).toBe("password"); // auto-masked while the hint shows
 
     const dismissButton = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Dismiss sensitive-value suggestion"]',
+      'button[aria-label="忽略敏感值建议"]',
     );
     expect(dismissButton, "dismiss affordance should render alongside the hint").toBeTruthy();
     dismissButton!.click();
@@ -821,14 +821,14 @@ describe("EnvironmentVariablesEditor", () => {
 
     // Hint + its dismiss control are gone, and the value is no longer masked.
     expect(
-      container.querySelector('button[title^="This value looks sensitive"]'),
+      container.querySelector('button[title^="此值看起来是敏感信息"]'),
       "store-as-secret hint should be dismissed",
     ).toBeNull();
     expect(
-      container.querySelector('button[aria-label="Dismiss sensitive-value suggestion"]'),
+      container.querySelector('button[aria-label="忽略敏感值建议"]'),
     ).toBeNull();
     expect(
-      container.querySelector<HTMLInputElement>('input[aria-label="Variable value"]')!.type,
+      container.querySelector<HTMLInputElement>('input[aria-label="变量值"]')!.type,
     ).toBe("text");
 
     // Dismissal is a local UI concern — the emitted plain value is unchanged.
@@ -914,7 +914,7 @@ describe("EnvironmentVariablesEditor", () => {
     expect(document.body.textContent).toContain("paperclip-cloud");
     expect(document.body.textContent).not.toContain("postgres-url");
 
-    const search = document.querySelector<HTMLInputElement>('input[placeholder="Search secrets…"]')!;
+    const search = document.querySelector<HTMLInputElement>('input[placeholder="搜索密钥…"]')!;
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     setter.call(search, "postgres");
     search.dispatchEvent(new Event("input", { bubbles: true }));
@@ -944,15 +944,15 @@ describe("EnvironmentVariablesEditor", () => {
         onRotateSecret={onRotateSecret}
       />,
     );
-    const storeButton = container.querySelector<HTMLButtonElement>('button[title^="This value looks sensitive"]')!;
+    const storeButton = container.querySelector<HTMLButtonElement>('button[title^="此值看起来是敏感信息"]')!;
     storeButton.click();
     await flush();
 
     const useExistingBtn = [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
-      b.textContent?.includes("Use existing secret"),
+      b.textContent?.includes("使用现有密钥"),
     );
     const saveNewVersionBtn = [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
-      b.textContent?.includes("Save as new version"),
+      b.textContent?.includes("保存为新版本"),
     );
     expect(useExistingBtn, "Use existing secret action should render on collision").toBeTruthy();
     expect(saveNewVersionBtn, "Save as new version action should render on collision").toBeTruthy();
@@ -986,12 +986,12 @@ describe("EnvironmentVariablesEditor", () => {
         onRotateSecret={onRotateSecret}
       />,
     );
-    const storeButton = container.querySelector<HTMLButtonElement>('button[title^="This value looks sensitive"]')!;
+    const storeButton = container.querySelector<HTMLButtonElement>('button[title^="此值看起来是敏感信息"]')!;
     storeButton.click();
     await flush();
 
     const rotateBtn = [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
-      b.textContent?.includes("Save as new version"),
+      b.textContent?.includes("保存为新版本"),
     )!;
     rotateBtn.click();
     await flush();
@@ -1018,20 +1018,20 @@ describe("EnvironmentVariablesEditor", () => {
           onRotateSecret={onRotateSecret}
         />,
       );
-      const storeButton = container.querySelector<HTMLButtonElement>('button[title^="This value looks sensitive"]')!;
+      const storeButton = container.querySelector<HTMLButtonElement>('button[title^="此值看起来是敏感信息"]')!;
       storeButton.click();
       await flush();
 
       const useExistingBtn = [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
-        b.textContent?.includes("Use existing secret"),
+        b.textContent?.includes("使用现有密钥"),
       );
       const saveNewVersionBtn = [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
-        b.textContent?.includes("Save as new version"),
+        b.textContent?.includes("保存为新版本"),
       );
       expect(useExistingBtn?.disabled, `Use existing secret must be disabled for ${status}`).toBe(true);
       expect(saveNewVersionBtn, `Save as new version must not render for ${status}`).toBeUndefined();
-      expect(document.body.textContent).toContain(`it is ${status}`);
-      expect(document.body.textContent?.toLowerCase()).toContain("re-enable");
+      expect(document.body.textContent).toContain(`处于 ${status} 状态`);
+      expect(document.body.textContent?.toLowerCase()).toContain("重新启用");
 
       // Unmount before next iteration.
       root?.unmount();
@@ -1050,7 +1050,7 @@ describe("EnvironmentVariablesEditor", () => {
         onCreateSecret={async () => secrets[0]}
       />,
     );
-    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("Add variable"))!;
+    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("添加变量"))!;
     addButton.click();
     await flush();
 
@@ -1061,10 +1061,10 @@ describe("EnvironmentVariablesEditor", () => {
     await flush();
 
     // Immediately surfaced without blur, masked, and raw token absent from unsaved banner.
-    expect(container.textContent?.toLowerCase()).toMatch(/looks like a secret/);
+    expect(container.textContent?.toLowerCase()).toMatch(/看起来像密钥/);
     expect(nameInput.type).toBe("password");
     expect(container.textContent).not.toContain(token);
-    expect(container.querySelector('button[aria-label="Remove variable"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="移除变量"]')).toBeTruthy();
     expect(container.querySelector(`[aria-label*="${token}"], [title*="${token}"]`)).toBeNull();
     expect(saveButton().disabled).toBe(true);
   });
@@ -1089,7 +1089,7 @@ describe("EnvironmentVariablesEditor", () => {
     // Clean editor returns { status: "clean" } rather than "blocked".
     expect(editorRef.current?.flushPendingDraft()).toEqual({ status: "clean" });
 
-    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("Add variable"))!;
+    const addButton = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("添加变量"))!;
     addButton.click();
     await flush();
 
@@ -1130,12 +1130,12 @@ describe("EnvironmentVariablesEditor", () => {
         onRotateSecret={onRotateSecret}
       />,
     );
-    const storeButton = container.querySelector<HTMLButtonElement>('button[title^="This value looks sensitive"]')!;
+    const storeButton = container.querySelector<HTMLButtonElement>('button[title^="此值看起来是敏感信息"]')!;
     storeButton.click();
     await flush();
 
     const rotateBtn = [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
-      b.textContent?.includes("Save as new version"),
+      b.textContent?.includes("保存为新版本"),
     )!;
     rotateBtn.click();
     await flush();
@@ -1167,19 +1167,19 @@ describe("EnvironmentVariablesEditor", () => {
         onRotateSecret={onRotateSecret}
       />,
     );
-    const storeButton = container.querySelector<HTMLButtonElement>('button[title^="This value looks sensitive"]')!;
+    const storeButton = container.querySelector<HTMLButtonElement>('button[title^="此值看起来是敏感信息"]')!;
     storeButton.click();
     await flush();
 
     // Before selecting one, neither action should target a secret blindly and Create/Store must be disabled.
-    expect(document.body.textContent).toContain("Multiple secrets match");
+    expect(document.body.textContent).toContain("有多个大小写不同的密钥匹配");
     expect(
       [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
-        b.textContent?.includes("Use existing secret"),
+        b.textContent?.includes("使用现有密钥"),
       ),
     ).toBeUndefined();
     const storeSubmitBtn = [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
-      b.textContent?.includes("Store & bind"),
+      b.textContent?.includes("存储并绑定"),
     )!;
     expect(storeSubmitBtn.disabled).toBe(true);
 
@@ -1190,7 +1190,7 @@ describe("EnvironmentVariablesEditor", () => {
     await flush();
 
     const useExistingBtn = [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
-      b.textContent?.includes("Use existing secret"),
+      b.textContent?.includes("使用现有密钥"),
     )!;
     useExistingBtn.click();
     await flush();
@@ -1255,12 +1255,12 @@ describe("EnvironmentVariablesEditor", () => {
     await flush();
 
     // Exact match selected linearly without scanning multiple times.
-    expect(document.body.textContent).toContain("exact_key already exists (v1)");
+    expect(document.body.textContent).toContain("exact_key 已存在（v1）");
     const readsAfterInitialIndex = nameReads;
     expect(readsAfterInitialIndex).toBeLessThanOrEqual(SECRET_COUNT + 10);
 
     // Typing keystrokes into the Name field must hit the memoized Maps in O(1) without re-indexing all 300 secrets.
-    const nameInput = document.querySelector<HTMLInputElement>('input[aria-label="Secret name"]')!;
+    const nameInput = document.querySelector<HTMLInputElement>('input[aria-label="密钥名称"]')!;
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     for (const nextName of ["a", "am", "amb", "ambig_key"]) {
       setter.call(nameInput, nextName);
@@ -1268,7 +1268,7 @@ describe("EnvironmentVariablesEditor", () => {
       await flush();
     }
 
-    expect(document.body.textContent).toContain("Multiple secrets match");
+    expect(document.body.textContent).toContain("有多个大小写不同的密钥匹配");
     const ambigChoice = [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
       b.textContent?.includes("Ambig_Key"),
     )!;
@@ -1276,7 +1276,7 @@ describe("EnvironmentVariablesEditor", () => {
     await flush();
 
     const useExistingBtn = [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
-      b.textContent?.includes("Use existing secret"),
+      b.textContent?.includes("使用现有密钥"),
     )!;
     useExistingBtn.click();
     await flush();

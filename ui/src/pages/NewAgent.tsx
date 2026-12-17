@@ -47,8 +47,8 @@ export function NewAgent() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Agents", href: "/agents" },
-      { label: "New agent" },
+      { label: "Agent", href: "/agents" },
+      { label: "新建 Agent" },
     ]);
   }, [setBreadcrumbs]);
 
@@ -90,7 +90,7 @@ export function NewAgent() {
   if (!selectedCompanyId) {
     return (
       <p className="text-sm text-muted-foreground">
-        Select an organization to create an agent.
+        请选择组织以创建 Agent。
       </p>
     );
   }
@@ -113,7 +113,7 @@ export function NewAgent() {
   if (targetAgentId && existingQuery.isPending) {
     return (
       <p role="status" className="text-sm text-muted-foreground">
-        Loading agent setup…
+        正在加载 Agent 设置…
       </p>
     );
   }

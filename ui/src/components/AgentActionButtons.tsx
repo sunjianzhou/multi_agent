@@ -62,7 +62,7 @@ const MODAL_AUTH_HARNESSES = new Set([
 export function RunButton({
   onClick,
   disabled,
-  label = "Run now",
+  label = "立即运行",
   size = "sm",
 }: {
   onClick: () => void;
@@ -95,7 +95,7 @@ export function PauseResumeButton({
     return (
       <Button variant="outline" size={size} onClick={onResume} disabled={disabled}>
         <Play className="h-3.5 w-3.5 sm:mr-1" />
-        <span className="hidden sm:inline">Resume</span>
+        <span className="hidden sm:inline">恢复</span>
       </Button>
     );
   }
@@ -103,7 +103,7 @@ export function PauseResumeButton({
   return (
     <Button variant="outline" size={size} onClick={onPause} disabled={disabled}>
       <Pause className="h-3.5 w-3.5 sm:mr-1" />
-      <span className="hidden sm:inline">Pause</span>
+      <span className="hidden sm:inline">暂停</span>
     </Button>
   );
 }
@@ -124,10 +124,10 @@ export function ClearErrorButton({
       onClick={onClick}
       disabled={disabled}
       className="border-destructive/60 text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/50"
-      aria-label="Clear error and return agent to idle"
+      aria-label="清除错误并将 Agent 恢复为空闲"
     >
       <CheckCircle2 className="h-3.5 w-3.5 sm:mr-1" />
-      <span className="hidden sm:inline">Clear error</span>
+      <span className="hidden sm:inline">清除错误</span>
     </Button>
   );
 }
@@ -169,11 +169,11 @@ export function AgentActionButtons({
   agent,
   companyId,
   size = "sm",
-  assignLabel = "Assign Task",
+  assignLabel = "分配任务",
   showAssignIcon = true,
   assignIcon: AssignIcon = Plus,
   showChat = false,
-  runLabel = "Run now",
+  runLabel = "立即运行",
   showStatus = true,
   showRun = true,
   actionsDisabled = false,
@@ -216,7 +216,7 @@ export function AgentActionButtons({
   pauseConfirm?: { title: string; description: ReactNode };
   /** Hide the Terminate action (e.g. built-in agents are undeletable). */
   hideTerminate?: boolean;
-  /** Put Run now, Pause/Resume and Clear error in the overflow menu, leaving Assign task (or Finish setup, while setup is pending) as the one button. */
+  /** Put Run now, Pause/Resume and Clear error in the overflow menu, leaving Assign task (or 完成设置, while setup is pending) as the one button. */
   workActionsInMenu?: boolean;
   /** Extra overflow items shown after the work actions when `workActionsInMenu` is on. */
   menuItems?: ReadonlyArray<{ label: string; icon: typeof Plus; onSelect: () => void; disabled?: boolean }>;
@@ -270,7 +270,7 @@ export function AgentActionButtons({
       if (onActionError) {
         onActionError(message);
       } else {
-        pushToast({ title: "Action failed", body: message, tone: "error" });
+        pushToast({ title: "操作失败", body: message, tone: "error" });
       }
     },
     [onActionError, pushToast],
@@ -312,14 +312,14 @@ export function AgentActionButtons({
       }
     },
     onError: (err) => {
-      reportError(err instanceof Error ? err.message : "Action failed");
+      reportError(err instanceof Error ? err.message : "操作失败");
     },
   });
 
   const duplicateAgent = useMutation({
     mutationFn: async () => {
       if (!resolvedCompanyId) {
-        throw new Error("Agent is not ready to duplicate");
+        throw new Error("Agent 尚未准备好复制");
       }
       const instructionsBundle = await loadDuplicateInstructionsBundle(agent.id, resolvedCompanyId);
       const payload = buildDuplicateAgentPayload(agent, instructionsBundle);
@@ -338,21 +338,21 @@ export function AgentActionButtons({
       if (resolvedCompanyId) {
         await queryClient.invalidateQueries({ queryKey: queryKeys.agents.list(resolvedCompanyId) });
       }
-      pushToast({ title: "Agent duplicated", body: createdAgent.name, tone: "success" });
+      pushToast({ title: "Agent 已复制", body: createdAgent.name, tone: "success" });
       if (!confirmLateNavigationChanges(duplicateStartedDirtyRef)) return;
       navigate(`/agents/${agentRouteRef(createdAgent)}/dashboard`);
     },
     onError: (err) => {
-      const message = err instanceof Error ? err.message : "Failed to duplicate agent";
+      const message = err instanceof Error ? err.message : "复制 Agent 失败";
       onActionError?.(message);
-      pushToast({ title: "Could not duplicate agent", body: message, tone: "error" });
+      pushToast({ title: "无法复制 Agent", body: message, tone: "error" });
     },
   });
 
   const handleDuplicateAgent = useCallback(() => {
     if (duplicateAgent.isPending) return;
     const nextName = duplicateAgentName(agent.name);
-    const confirmed = window.confirm(`Duplicate ${agent.name} as ${nextName}?`);
+    const confirmed = window.confirm(`将 ${agent.name} 复制为 ${nextName}？`);
     setMoreOpen(false);
     if (!confirmed || !confirmNavigationStart(duplicateStartedDirtyRef)) return;
     duplicateAgent.mutate();
@@ -366,7 +366,7 @@ export function AgentActionButtons({
       queryClient.invalidateQueries({ queryKey: queryKeys.agents.taskSessions(agent.id) });
     },
     onError: (err) => {
-      reportError(err instanceof Error ? err.message : "Failed to reset session");
+      reportError(err instanceof Error ? err.message : "重置会话失败");
     },
   });
 
@@ -408,9 +408,9 @@ export function AgentActionButtons({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>取消</AlertDialogCancel>
           <AlertDialogAction onClick={() => agentAction.mutate("pause")}>
-            Pause anyway
+            仍然暂停
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -420,13 +420,13 @@ export function AgentActionButtons({
     <AlertDialog open={terminateConfirmOpen} onOpenChange={setTerminateConfirmOpen}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Terminate {agent.name}?</AlertDialogTitle>
+          <AlertDialogTitle>终止 {agent.name}？</AlertDialogTitle>
           <AlertDialogDescription>
-            This terminates the agent and removes it from active agent lists. It also revokes the agent&apos;s API keys. Run history and configuration are kept, but the board has no restore action.
+            这会终止该 Agent 并将其移出活跃 Agent 列表，同时吊销该 Agent 的 API 密钥。运行历史和配置会保留，但面板不提供恢复操作。
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>取消</AlertDialogCancel>
           <AlertDialogAction
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             onClick={() => {
@@ -434,7 +434,7 @@ export function AgentActionButtons({
               agentAction.mutate("terminate");
             }}
           >
-            Terminate agent
+            终止 Agent
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -453,16 +453,16 @@ export function AgentActionButtons({
         {persistentProviderTrace ? (
           <span
             className="hidden items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-1 text-xs font-medium text-primary lg:inline-flex"
-            title="Exact provider traffic will be captured for future runs and retained for up to 24 hours."
+            title="未来的运行将捕获精确的提供方流量，并保留最多 24 小时。"
           >
             <Bug className="h-3.5 w-3.5" />
-            Raw tracing on
+            原始追踪已开启
           </span>
         ) : null}
         {children}
         <Popover open={moreOpen} onOpenChange={setMoreOpen}>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label={`Open actions for ${agent.name}`}>
+            <Button variant="ghost" size="icon" aria-label={`打开 ${agent.name} 的操作`}>
               <MoreHorizontal className="size-4" />
             </Button>
           </PopoverTrigger>
@@ -498,16 +498,16 @@ export function AgentActionButtons({
                 type="button"
                 className={cn(item, "text-destructive")}
                 disabled={clearErrorDisabled}
-                aria-label="Clear error and return agent to idle"
+                aria-label="清除错误并将 Agent 恢复为空闲"
                 onClick={select(() => agentAction.mutate("clear_error"))}
               >
                 <CheckCircle2 className={cn(icon, "text-destructive")} />
-                Clear error
+                清除错误
               </button>
             ) : isPaused ? (
               <button type="button" className={item} disabled={pauseResumeDisabled} onClick={select(() => agentAction.mutate("resume"))}>
                 <Play className={icon} />
-                Resume
+                恢复
               </button>
             ) : (
               <button
@@ -517,7 +517,7 @@ export function AgentActionButtons({
                 onClick={select(() => (pauseConfirm ? setPauseConfirmOpen(true) : agentAction.mutate("pause")))}
               >
                 <Pause className={icon} />
-                Pause
+                暂停
               </button>
             )}
             <div role="separator" className="-mx-1 my-1 h-px bg-border" />
@@ -529,23 +529,23 @@ export function AgentActionButtons({
             ))}
             <button type="button" className={item} disabled={duplicateAgent.isPending} onClick={handleDuplicateAgent}>
               {duplicateAgent.isPending ? <Loader2 className={cn(icon, "animate-spin")} /> : <Copy className={icon} />}
-              Duplicate agent
+              复制 Agent
             </button>
             <button
               type="button"
               className={item}
               onClick={select(() => {
                 void copyTextToClipboard(agent.id).catch(() => {
-                  pushToast({ title: "Copy failed", body: "Clipboard access is unavailable.", tone: "error" });
+                  pushToast({ title: "复制失败", body: "无法访问剪贴板。", tone: "error" });
                 });
               })}
             >
               <Copy className={icon} />
-              Copy agent ID
+              复制 Agent ID
             </button>
             <button type="button" className={item} onClick={select(() => resetTaskSession.mutate())}>
               <RotateCcw className={icon} />
-              Reset sessions
+              重置会话
             </button>
             {hideTerminate ? null : (
               <>
@@ -556,21 +556,21 @@ export function AgentActionButtons({
                   onClick={select(() => setTerminateConfirmOpen(true))}
                 >
                   <Trash2 className={cn(icon, "text-destructive")} />
-                  Terminate
+                  终止
                 </button>
               </>
             )}
           </PopoverContent>
         </Popover>
-        {showChat && <Button variant="outline" size={size} aria-label={`Chat with ${agent.name}`} title="Chat with this agent"
+        {showChat && <Button variant="outline" size={size} aria-label={`与 ${agent.name} 对话`} title="与该 Agent 对话"
           disabled={disabled} onClick={() => { if (!onBeforeNavigate || onBeforeNavigate()) navigate(`/chats/${canonicalAgentRef}`); }}>
           <MessagesSquare className="size-4" />
-          Chat
+          对话
         </Button>}
         {needsSetup ? (
           <Button size={size} disabled={disabled} onClick={finishSetup}>
             <Play className="size-4" />
-            Finish setup
+            完成设置
           </Button>
         ) : (
           <Button
@@ -594,10 +594,10 @@ export function AgentActionButtons({
       {persistentProviderTrace ? (
         <span
           className="hidden items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-1 text-xs font-medium text-primary lg:inline-flex"
-          title="Exact provider traffic will be captured for future runs and retained for up to 24 hours."
+          title="未来的运行将捕获精确的提供方流量，并保留最多 24 小时。"
         >
           <Bug className="h-3.5 w-3.5" />
-          Raw tracing on
+          原始追踪已开启
         </span>
       ) : null}
       <Button
@@ -611,7 +611,7 @@ export function AgentActionButtons({
         <span className="hidden sm:inline">{assignLabel}</span>
       </Button>
       {needsSetup ? (
-        <Button variant="outline" size={size} disabled={disabled} onClick={finishSetup}>Finish setup</Button>
+        <Button variant="outline" size={size} disabled={disabled} onClick={finishSetup}>完成设置</Button>
       ) : showRun && <RunButton
         onClick={() => {
           if (navigateToRunOnInvoke && !confirmNavigationStart(agentActionStartedDirtyRef)) return;
@@ -646,9 +646,9 @@ export function AgentActionButtons({
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>取消</AlertDialogCancel>
               <AlertDialogAction onClick={() => agentAction.mutate("pause")}>
-                Pause anyway
+                仍然暂停
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -663,7 +663,7 @@ export function AgentActionButtons({
       {children}
       <Popover open={moreOpen} onOpenChange={setMoreOpen}>
         <PopoverTrigger asChild>
-          <Button variant="ghost" size="icon-xs" aria-label={`Open actions for ${agent.name}`}>
+          <Button variant="ghost" size="icon-xs" aria-label={`打开 ${agent.name} 的操作`}>
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </PopoverTrigger>
@@ -678,19 +678,19 @@ export function AgentActionButtons({
             ) : (
               <Copy className="h-3 w-3" />
             )}
-            Duplicate Agent
+            复制 Agent
           </button>
           <button
             className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50"
             onClick={() => {
               void copyTextToClipboard(agent.id).catch(() => {
-                pushToast({ title: "Copy failed", body: "Clipboard access is unavailable.", tone: "error" });
+                pushToast({ title: "复制失败", body: "无法访问剪贴板。", tone: "error" });
               });
               setMoreOpen(false);
             }}
           >
             <Copy className="h-3 w-3" />
-            Copy Agent ID
+            复制 Agent ID
           </button>
           <button
             className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50"
@@ -700,7 +700,7 @@ export function AgentActionButtons({
             }}
           >
             <RotateCcw className="h-3 w-3" />
-            Reset Sessions
+            重置会话
           </button>
           {!hideTerminate && (
             <button
@@ -711,7 +711,7 @@ export function AgentActionButtons({
               }}
             >
               <Trash2 className="h-3 w-3" />
-              Terminate
+              终止
             </button>
           )}
         </PopoverContent>

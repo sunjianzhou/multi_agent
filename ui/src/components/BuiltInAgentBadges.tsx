@@ -29,11 +29,11 @@ export function BuiltInLifecycleChip({
       )}
       title={
         isPendingApproval
-          ? "Waiting on hire approval before the feature can run"
-          : "Needs adapter/model setup before the feature can run"
+          ? "等待雇佣审批后此功能才能运行"
+          : "需要先完成适配器/模型设置，此功能才能运行"
       }
     >
-      {isPendingApproval ? (compact ? "Approval" : "Pending approval") : compact ? "Setup" : "Needs setup"}
+      {isPendingApproval ? (compact ? "审批" : "待审批") : compact ? "设置" : "需要设置"}
     </Badge>
   );
 }

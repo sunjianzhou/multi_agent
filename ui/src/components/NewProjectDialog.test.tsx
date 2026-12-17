@@ -32,16 +32,16 @@ it.each([true, false])("asks for private repository access only when the provide
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
     if (requiresGitAuthorization) {
       expect(button("Create project").disabled).toBe(true);
-      expect(document.body.textContent).toContain("until you revoke access");
+      expect(document.body.textContent).toContain("直到你撤销授权");
       await vi.waitFor(async () => {
         await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
         expect(document.querySelector('option[value="grant"]')).not.toBeNull();
       });
-      const select = document.querySelector<HTMLSelectElement>('select[aria-label="GitHub account for project"]')!;
+      const select = document.querySelector<HTMLSelectElement>('select[aria-label="项目的 GitHub 账号"]')!;
       await act(async () => { select.value = "grant"; select.dispatchEvent(new Event("change", { bubbles: true })); });
     } else {
       expect(projectsApi.gitAuthorizationOptions).not.toHaveBeenCalled();
-      expect(document.querySelector('select[aria-label="GitHub account for project"]')).toBeNull();
+      expect(document.querySelector('select[aria-label="项目的 GitHub 账号"]')).toBeNull();
     }
     expect(button("Create project").disabled).toBe(false);
     await act(async () => button("Create project").click());

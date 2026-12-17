@@ -87,9 +87,9 @@ export function SavedProviderKeySelect({
     <div className="space-y-2 empty:hidden">
       {options.length > 0 && (
         <label className="block space-y-2 text-sm">
-          <span>{kind === "api" ? "API key" : "Subscription"}</span>
+          <span>{kind === "api" ? "API 密钥" : "订阅"}</span>
           <select
-            aria-label={kind === "api" ? "Saved API key" : "Saved subscription"}
+            aria-label={kind === "api" ? "已保存的 API 密钥" : "已保存的订阅"}
             className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             value={value}
             onChange={(event) => onChange(event.target.value)}

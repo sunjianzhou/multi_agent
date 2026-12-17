@@ -715,8 +715,8 @@ export function ProviderAuthStep({
                 setApiKeyRejected(rejected);
                 setError(
                   cause instanceof Error
-                    ? `Could not store the API key: ${errorBody}`
-                    : "Could not store the API key.",
+                    ? `无法保存 API 密钥：${errorBody}`
+                    : "无法保存 API 密钥。",
                 );
                 return;
               }
@@ -772,7 +772,7 @@ export function ProviderAuthStep({
         if (run !== epoch.current) return;
         if (managedAccount) setApiKey("");
         setError(
-          cause instanceof Error ? describeError(cause).body : "Could not connect to the provider.",
+          cause instanceof Error ? describeError(cause).body : "无法连接到提供方。",
         );
       } finally {
         if (run === epoch.current) setBusy(false);
@@ -969,7 +969,7 @@ export function ProviderAuthStep({
       localLoginPrimary.action?.kind === "connecting"
     ) {
       return {
-        label: "Connecting…",
+        label: "正在连接…",
         icon: "spinner" as FooterPrimaryIcon,
         disabled: true,
         onClick: () => {},
@@ -977,7 +977,7 @@ export function ProviderAuthStep({
     }
     if (localReady && combinedError) {
       return {
-        label: "Connect",
+        label: "连接",
         icon: "arrow" as FooterPrimaryIcon,
         disabled: disabled,
         onClick: () => {
@@ -1002,7 +1002,7 @@ export function ProviderAuthStep({
       }
       if ((loginPhase === "ready" || loginPhase === "waiting") && submitLoginCode) {
         return {
-          label: "Submit code",
+          label: "提交验证码",
           icon: "arrow" as FooterPrimaryIcon,
           disabled: disabled,
           onClick: () => submitLoginCode(),
@@ -1010,7 +1010,7 @@ export function ProviderAuthStep({
       }
       if (combinedError && lastConnectionRef.current) {
         return {
-          label: "Connect",
+          label: "连接",
           icon: "arrow" as FooterPrimaryIcon,
           disabled: disabled,
           onClick: () => {
@@ -1021,7 +1021,7 @@ export function ProviderAuthStep({
       }
       if (combinedError && !needsLogin && !canUseLocalLogin) {
         return {
-          label: "Connect",
+          label: "连接",
           icon: "arrow" as FooterPrimaryIcon,
           disabled: disabled,
           onClick: () => void connect(),
@@ -1029,7 +1029,7 @@ export function ProviderAuthStep({
       }
       if (combinedError && (savedSubscription || storedLogin.data || localReady || auth.data?.status === "present")) {
         return {
-          label: "Connect",
+          label: "连接",
           icon: "arrow" as FooterPrimaryIcon,
           disabled: disabled,
           onClick: () => void connect(),
@@ -1037,7 +1037,7 @@ export function ProviderAuthStep({
       }
       // Inline subscription card owns the "Sign in" pill button; keep footer passive.
       return {
-        label: "Next",
+        label: "下一步",
         icon: "arrow" as FooterPrimaryIcon,
         disabled: true,
         onClick: () => {},
@@ -1045,7 +1045,7 @@ export function ProviderAuthStep({
     }
     if (method === "api") {
       return {
-        label: selectedKey ? "Use saved API key" : "Connect",
+        label: selectedKey ? "使用已保存的 API 密钥" : "连接",
         icon: "arrow" as FooterPrimaryIcon,
         disabled:
           disabled ||
@@ -1056,7 +1056,7 @@ export function ProviderAuthStep({
     }
     if (savedSubscription || storedLogin.data) {
       return {
-        label: "Use saved subscription",
+        label: "使用已保存的订阅",
         icon: "arrow" as FooterPrimaryIcon,
         disabled: disabled || savedKeys.loading || Boolean(storedLogin.isPending),
         onClick: () => void connect(),
@@ -1064,14 +1064,14 @@ export function ProviderAuthStep({
     }
     if (auth.data?.status === "present") {
       return {
-        label: "Connect",
+        label: "连接",
         icon: "arrow" as FooterPrimaryIcon,
         disabled: disabled,
         onClick: () => void connect({ env: {} }),
       };
     }
     return {
-      label: "Connect",
+      label: "连接",
       icon: "arrow" as FooterPrimaryIcon,
       disabled: true,
       onClick: () => {},
@@ -1097,7 +1097,7 @@ export function ProviderAuthStep({
       {showProviderHeader && (
         <ModelSourceTiles
           animateLayout={false}
-          label="Connect your model provider"
+          label="连接你的模型提供方"
           sources={[
             { id: adapterType, label: provider, icon: signInMark },
             ...(managedAccount?.onOtherModels ? [otherModelsTile] : []),
@@ -1150,8 +1150,8 @@ export function ProviderAuthStep({
               instruction={
                 apiCardInstructionOverride ??
                 (allowSavedCredentials && savedKeys.options.length > 0
-                  ? "Choose a saved API key or enter a new one"
-                  : `Provide your ${provider} API key to connect.`)
+                  ? "选择已保存的 API 密钥或输入新密钥"
+                  : `提供你的 ${provider} API 密钥以连接。`)
               }
             >
               {apiCardOverride ?? (
@@ -1177,8 +1177,8 @@ export function ProviderAuthStep({
                       value={apiKey}
                       placeholder={
                         storedApiConnection
-                          ? "Key entered. Retry the connection."
-                          : "Enter API key here"
+                          ? "已输入密钥。请重试连接。"
+                          : "在此输入 API 密钥"
                       }
                       rejected={apiKeyRejected || externalApiKeyRejected}
                       disabled={busy || externalBusy || disabled}
@@ -1219,14 +1219,14 @@ export function ProviderAuthStep({
                   disabled={retryingLoginComputer}
                   onClick={onRetryLoginComputer}
                 >
-                  Retry preparation
+                  重试准备
                 </Button>
               )}
             </div>
           ) : needsLogin && loginHostPending ? (
             <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
-              Sign-in starts when your agent&rsquo;s computer is ready.
+              当你的 Agent 所在计算机准备就绪后即开始登录。
             </p>
           ) : preparingEnvironment ||
             (needsHealth && health.isPending && !needsLogin) ||
@@ -1249,7 +1249,7 @@ export function ProviderAuthStep({
           ) : needsLogin && awaitingLoginRequest ? (
             <OnboardingLoginCard
               revealTogether
-              instruction={`Connect your ${provider} subscription.`}
+              instruction={`连接你的 ${provider} 订阅。`}
             >
               <Button
                 type="button"
@@ -1258,7 +1258,7 @@ export function ProviderAuthStep({
                 onClick={() => setLoginRequested(true)}
               >
                 <span className="size-(--sz-30px) shrink-0">{signInMark}</span>
-                Prepare sign-in
+                准备登录
               </Button>
             </OnboardingLoginCard>
           ) : needsLogin ? (
@@ -1310,7 +1310,7 @@ export function ProviderAuthStep({
                 setAuthorizationUrl(null);
                 if (managedAccount) {
                   if (!sessionId) {
-                    setError("The login did not return a saved connection. Try again.");
+                    setError("登录未返回已保存的连接。请重试。");
                     return;
                   }
                   const run = epoch.current;
@@ -1325,7 +1325,7 @@ export function ProviderAuthStep({
                     .catch(() => {
                       if (run !== epoch.current) return;
                       setLoginPhase("ready");
-                      setError("Could not retrieve the saved connection. Go back and retry.");
+                      setError("无法获取已保存的连接。请返回后重试。");
                     });
                   return;
                 }
@@ -1363,7 +1363,7 @@ export function ProviderAuthStep({
                     setError(
                       cause instanceof Error
                         ? describeError(cause).body
-                        : "Could not finish connecting your subscription.",
+                        : "无法完成订阅连接。",
                     );
                   }
                 })();
@@ -1372,8 +1372,8 @@ export function ProviderAuthStep({
           ) : savedSubscription ? null : localReady ? (
             <p role="status" className="text-sm text-muted-foreground">
               {combinedError
-                ? "Retry saving your connected account."
-                : "Saving your connected account…"}
+                ? "请重试保存已连接的账户。"
+                : "正在保存已连接的账户…"}
             </p>
           ) : canUseLocalLogin && !storedLogin.data ? (
             <LocalProviderLoginInstructions
@@ -1409,15 +1409,15 @@ export function ProviderAuthStep({
             />
           ) : browserSignInUnavailable ? (
             <p role="status" className="text-sm text-muted-foreground">
-              This environment does not support browser sign-in. Switch to an API key below instead.
+              此环境不支持浏览器登录。请改用下方的 API 密钥。
             </p>
           ) : storedLogin.data ? (
             <p className="text-sm text-muted-foreground">
-              Use your saved Claude subscription for this agent.
+              为此 Agent 使用已保存的 Claude 订阅。
             </p>
           ) : auth.data?.status === "present" ? (
             <p className="text-sm text-muted-foreground">
-              Use the existing provider connection for this environment.
+              为此环境使用现有的提供方连接。
             </p>
           ) : null}
         </div>
@@ -1431,7 +1431,7 @@ export function ProviderAuthStep({
 
       {allowSavedCredentials && method === "subscription" && storedLoginView.kind === "error" && (
         <p role="alert" className="mt-4 text-sm text-destructive">
-          Could not check your saved Claude subscription. Try again.
+          无法检查已保存的 Claude 订阅。请重试。
         </p>
       )}
       {combinedError && (
@@ -1441,7 +1441,7 @@ export function ProviderAuthStep({
       )}
       {needsHealth && healthView.kind === "error" && (
         <p role="alert" className="mt-4 text-sm text-destructive">
-          Could not prepare sign-in. Reload this page to try again.
+          无法准备登录。请刷新此页面重试。
         </p>
       )}
 

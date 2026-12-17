@@ -53,7 +53,7 @@ describe("agent setup progress", () => {
     expect(text).toContain(`'{"items":[{"key":"check-account","title":"Check the AWS account"}]}'`);
     expect(text).toContain(`${BASE}/items/check-account`);
     expect(text).toContain(`${BASE}/finish`);
-    expect(text).toContain("If one fails, keep going with the setup.");
+    expect(text).toContain("如果某个请求失败，请继续执行设置。");
   });
 
   function Harness({ client }: { client: AgentSetupProgressClient }) {
@@ -69,8 +69,8 @@ describe("agent setup progress", () => {
     });
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
     expect(client.create).toHaveBeenCalledOnce();
-    await vi.waitFor(() => expect(container.textContent).toContain("Your agent is setting up AWS"));
-    await vi.waitFor(() => expect(container.textContent).toContain("Paste the prompt into your agent."));
+    await vi.waitFor(() => expect(container.textContent).toContain("你的 Agent 正在设置 AWS"));
+    await vi.waitFor(() => expect(container.textContent).toContain("将提示粘贴给你的 Agent"));
 
     current = { ...WAITING, status: "in_progress", updatedAt: new Date().toISOString(), items: [
       { key: "check-account", title: "Check the AWS account", status: "done", detail: "Account 123456789012" },
@@ -84,17 +84,17 @@ describe("agent setup progress", () => {
       li.getAttribute("data-status"), [...li.querySelectorAll("p")].map((p) => p.textContent).join(" | "), li.lastElementChild?.textContent,
     ].join(" · "));
     expect(rows).toEqual([
-      "done · Check the AWS account | Account 123456789012 · Done",
-      "in_progress · Create the role · In progress",
-      "pending · Report the role ARN · Not started",
+      "done · Check the AWS account | Account 123456789012 · 已完成",
+      "in_progress · Create the role · 进行中",
+      "pending · Report the role ARN · 未开始",
     ]);
-    await vi.waitFor(() => expect(container.textContent).toContain("Last update"));
+    await vi.waitFor(() => expect(container.textContent).toContain("上次更新"));
 
     current = { ...current, status: "done", summary: "Role ARN: arn:aws:iam::123456789012:role/paperclip-conn-1",
       items: current.items.map((item) => ({ ...item, status: "done" as const })) };
     await act(async () => { await queryClient.invalidateQueries({ queryKey: queryKeys.agentSetupProgress(ID) }); });
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
-    await vi.waitFor(() => expect(container.textContent).toContain("Your agent set up AWS"));
+    await vi.waitFor(() => expect(container.textContent).toContain("你的 Agent 已完成 AWS 的设置"));
     await vi.waitFor(() => expect(container.textContent).toContain("Role ARN: arn:aws:iam::123456789012:role/paperclip-conn-1"));
     expect(client.create).toHaveBeenCalledOnce();
   });
@@ -111,7 +111,7 @@ describe("agent setup progress", () => {
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
     // The copied prompt writes to the first checklist, so coming back must not make another.
     expect(client.create).toHaveBeenCalledOnce();
-    await vi.waitFor(() => expect(container.textContent).toContain("Your agent is setting up AWS"));
+    await vi.waitFor(() => expect(container.textContent).toContain("你的 Agent 正在设置 AWS"));
   });
 
   it("says when the prompt expired and starts again with a fresh checklist", async () => {
@@ -132,13 +132,13 @@ describe("agent setup progress", () => {
     }
     await act(async () => { root.render(<QueryClientProvider client={queryClient}><Renewing /></QueryClientProvider>); });
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
-    await vi.waitFor(() => expect(container.textContent).toContain("This setup prompt expired"));
-    const startAgain = [...container.querySelectorAll("button")].find((b) => b.textContent === "Start again")!;
+    await vi.waitFor(() => expect(container.textContent).toContain("此设置提示已过期"));
+    const startAgain = [...container.querySelectorAll("button")].find((b) => b.textContent === "重新开始")!;
     await act(async () => { startAgain.click(); });
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
     expect(create).toHaveBeenCalledTimes(2);
     expect(container.querySelector('[data-testid="token"]')?.textContent).toBe("pcsp_fresh");
-    await vi.waitFor(() => expect(container.textContent).toContain("Paste the prompt into your agent."));
+    await vi.waitFor(() => expect(container.textContent).toContain("将提示粘贴给你的 Agent"));
   });
 
   it("keeps following the same checklist after the page reloads", async () => {
@@ -153,7 +153,7 @@ describe("agent setup progress", () => {
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
     expect(client.create).toHaveBeenCalledOnce();
     expect(client.get).toHaveBeenCalledWith(ID);
-    await vi.waitFor(() => expect(container.textContent).toContain("Your agent is setting up AWS"));
+    await vi.waitFor(() => expect(container.textContent).toContain("你的 Agent 正在设置 AWS"));
   });
 
   function Full({ client }: { client: AgentSetupProgressClient }) {
@@ -179,13 +179,13 @@ describe("agent setup progress", () => {
     await flush();
     status = "done";
     await act(async () => { await queryClient.invalidateQueries({ queryKey: queryKeys.agentSetupProgress(ID) }); });
-    await vi.waitFor(() => expect(container.textContent).toContain("Your agent set up AWS"));
+    await vi.waitFor(() => expect(container.textContent).toContain("你的 Agent 已完成 AWS 的设置"));
     // The live connection reconnects or the tab returns: the app refreshes every query on screen.
     await act(async () => { await queryClient.invalidateQueries({ type: "active" }); });
     await flush();
     expect(create).toHaveBeenCalledOnce();
     expect(token()).toBe("pcsp_token");
-    expect(container.textContent).toContain("Your agent set up AWS");
+    expect(container.textContent).toContain("你的 Agent 已完成 AWS 的设置");
     expect(container.textContent).toContain("Role ARN: arn:aws:iam::123456789012:role/paperclip-conn-1");
   });
 
@@ -200,8 +200,8 @@ describe("agent setup progress", () => {
     await act(async () => { root.render(<QueryClientProvider client={retrying}><Full client={client} /></QueryClientProvider>); });
     await flush();
     await act(async () => { await retrying.invalidateQueries({ queryKey: queryKeys.agentSetupProgress(ID) }); });
-    await vi.waitFor(() => expect(container.textContent).toContain("Your agent couldn’t finish setting up AWS"));
-    const startAgain = [...container.querySelectorAll("button")].find((b) => b.textContent === "Start again")!;
+    await vi.waitFor(() => expect(container.textContent).toContain("你的 Agent 未能完成 AWS 的设置"));
+    const startAgain = [...container.querySelectorAll("button")].find((b) => b.textContent === "重新开始")!;
     await act(async () => { startAgain.click(); });
     await vi.waitFor(() => expect(token()).toBe("pcsp_after_retry"));
     expect(create).toHaveBeenCalledTimes(3);
@@ -218,9 +218,9 @@ describe("agent setup progress", () => {
     await act(async () => { await queryClient.invalidateQueries({ queryKey: queryKeys.agentSetupProgress(ID) }); });
     await flush();
     // The failed attempt stays on screen while this page is open, with a way to try again.
-    await vi.waitFor(() => expect(container.textContent).toContain("Your agent couldn’t finish setting up AWS"));
+    await vi.waitFor(() => expect(container.textContent).toContain("你的 Agent 未能完成 AWS 的设置"));
     expect(window.sessionStorage.length).toBe(0);
-    const startAgain = [...container.querySelectorAll("button")].find((b) => b.textContent === "Start again")!;
+    const startAgain = [...container.querySelectorAll("button")].find((b) => b.textContent === "重新开始")!;
     await act(async () => { startAgain.click(); });
     await flush();
     await vi.waitFor(() => expect(token()).toBe("pcsp_second"));
@@ -252,11 +252,11 @@ describe("agent setup progress", () => {
     await act(async () => { await queryClient.invalidateQueries({ queryKey: queryKeys.agentSetupProgress(ID) }); });
     await flush();
     await vi.waitFor(() => expect(container.textContent).toContain("Create the role"));
-    await vi.waitFor(() => expect(container.textContent).toContain("Couldn’t refresh your agent’s progress"));
-    const retry = [...container.querySelectorAll("button")].find((b) => b.textContent === "Retry")!;
+    await vi.waitFor(() => expect(container.textContent).toContain("无法刷新 Agent 进度"));
+    const retry = [...container.querySelectorAll("button")].find((b) => b.textContent === "重试")!;
     await act(async () => { retry.click(); });
     await flush();
-    expect(container.textContent).not.toContain("Couldn’t refresh your agent’s progress");
+    expect(container.textContent).not.toContain("无法刷新 Agent 进度");
   });
 
   it("never hands one account's checklist to another account in the same tab", async () => {
@@ -340,7 +340,7 @@ describe("agent setup progress", () => {
     await act(async () => { root.render(<QueryClientProvider client={queryClient}><Probe /></QueryClientProvider>); });
     await flush();
     expect(client.create).not.toHaveBeenCalled();
-    expect(state!.error).toBe("Paperclip couldn’t confirm who is signed in.");
+    expect(state!.error).toBe("Paperclip 无法确认当前登录的账户。");
     await act(async () => { state!.renew(); });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["auth", "session"] });
   });

@@ -78,10 +78,10 @@ export function AgentBudgetsPanel({ agent, companyId }: { agent: BudgetAgent; co
   return (
     <div className="space-y-4">
       {overview.error && !overview.data ? (
-        <p role="alert" className="text-sm text-destructive">Budget data could not be loaded. Showing the agent's saved monthly budget.</p>
+        <p role="alert" className="text-sm text-destructive">无法加载预算数据。当前显示该 Agent 已保存的月度预算。</p>
       ) : null}
       {policy.error ? (
-        <p role="alert" className="text-sm text-destructive">Could not update {agent.name}'s budget. Review the amount and try again.</p>
+        <p role="alert" className="text-sm text-destructive">无法更新 {agent.name} 的预算。请检查金额后重试。</p>
       ) : null}
       {incidents.map((entry) => (
         <div key={entry.id} className="space-y-2">
@@ -95,8 +95,8 @@ export function AgentBudgetsPanel({ agent, companyId }: { agent: BudgetAgent; co
           />
           {incident.error && incident.variables?.incidentId === entry.id ? (
             <p role="alert" className="text-sm text-destructive">
-              {incident.variables.action === "keep_paused" ? "Could not keep this agent paused." : "Could not raise the budget and resume."}{" "}
-              {incident.error instanceof Error && incident.error.message ? incident.error.message : "Try again."}
+              {incident.variables.action === "keep_paused" ? "无法保持此 Agent 暂停。" : "无法提高预算并恢复运行。"}{" "}
+              {incident.error instanceof Error && incident.error.message ? incident.error.message : "请重试。"}
             </p>
           ) : null}
         </div>

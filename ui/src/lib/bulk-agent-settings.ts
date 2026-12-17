@@ -10,10 +10,10 @@ export const sameBinding = (a: AiRuntimeConnectionBinding | undefined, b: AiRunt
 };
 
 export function bulkAgentDisabledReason(agent: Agent, cloud = false, harnessPolicy: CloudHarnessPolicy = unrestrictedCloudHarnessPolicy): string | undefined {
-  if (cloud && !harnessPolicy.isCloudHarnessAllowed(agent.adapterType, agent.adapterConfig)) return "This harness is not available on Paperclip Cloud";
-  if (["terminated", "pending_approval"].includes(agent.status)) return "This agent is not available for bulk edits";
-  if (agentConnection(agent)?.mode === "router") return "Edit connection pool members on the agent's configuration page";
-  if (!["codex_local", "claude_local", "gemini_local", "grok_local", "opencode_local", "hermes_local", "pi_local", "copilot_runtime", "antigravity_runtime", "cursor_local"].includes(bulkAgentHarness(agent))) return "Connection and model are managed externally";
+  if (cloud && !harnessPolicy.isCloudHarnessAllowed(agent.adapterType, agent.adapterConfig)) return "此 Harness 在 Paperclip Cloud 上不可用";
+  if (["terminated", "pending_approval"].includes(agent.status)) return "此 Agent 无法批量编辑";
+  if (agentConnection(agent)?.mode === "router") return "请在 Agent 的配置页面中编辑连接池成员";
+  if (!["codex_local", "claude_local", "gemini_local", "grok_local", "opencode_local", "hermes_local", "pi_local", "copilot_runtime", "antigravity_runtime", "cursor_local"].includes(bulkAgentHarness(agent))) return "连接和模型由外部管理";
 }
 
 export function resolveBulkConnection(binding: AiConnectionBinding | undefined, accounts: AiConnectionList) {
@@ -23,10 +23,10 @@ export function resolveBulkConnection(binding: AiConnectionBinding | undefined, 
 }
 
 export function bulkConnectionName(binding: AiRuntimeConnectionBinding | undefined, accounts?: AiConnectionList) {
-  if (!binding) return "Local credentials";
-  if (binding.mode === "router") return "Connection pool";
-  if (binding.mode === "responsible_user") return "Responsible user's default";
-  return accounts?.connections.find(c => c.id === binding.connectionId && c.grantId === binding.grantId)?.name ?? "Assigned connection";
+  if (!binding) return "本地凭证";
+  if (binding.mode === "router") return "连接池";
+  if (binding.mode === "responsible_user") return "负责人默认值";
+  return accounts?.connections.find(c => c.id === binding.connectionId && c.grantId === binding.grantId)?.name ?? "已分配连接";
 }
 
 /** Bound probes and mutations; failures belong to individual agents. */

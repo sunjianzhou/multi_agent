@@ -86,7 +86,7 @@ function useAgentContextualNavigation({
   const groups = useMemo<MobileContextualNavGroup[]>(() => {
     const result: MobileContextualNavGroup[] = [];
     for (const section of AGENT_DETAIL_NAVIGATION) {
-      if (section.label === "Audit" && pluginTabs.length > 0) {
+      if (section.items.some((item) => item.value === "activity") && pluginTabs.length > 0) {
         result.push({
           key: "Apps",
           items: pluginTabs.map((slot) => ({

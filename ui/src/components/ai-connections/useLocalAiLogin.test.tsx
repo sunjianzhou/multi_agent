@@ -39,7 +39,7 @@ it("checks once under StrictMode, preserves renaming and navigation, and cancels
   expect(api.cancelLocalLogin).not.toHaveBeenCalled();
   flushSync(() => Array.from(host.querySelectorAll('button')).find(b => b.textContent === 'Connect')!.click());
   await vi.waitFor(() => expect(api.connectLocal).toHaveBeenCalledWith("company", expect.objectContaining({ name: "Renamed", localSessionId: "attempt-1" })));
-  expect(host.textContent).not.toContain("Restart sign-in");
+  expect(host.textContent).not.toContain("重新开始登录");
   flushSync(() => Array.from(host.querySelectorAll('button')).find(b => b.textContent === 'Retry')!.click());
   await vi.waitFor(() => expect(api.startLocalLogin).toHaveBeenCalledTimes(2));
   expect(api.cancelLocalLogin).toHaveBeenCalledTimes(1);
@@ -50,29 +50,29 @@ it.each(["anthropic", "openai"] as const)("keeps the %s authorization card clean
   try {
     api.checkLocalLogin.mockResolvedValue({ status: "sign_in_required" });
     flushSync(() => root.render(<Harness provider={provider} />));
-    await vi.waitFor(() => expect(host.textContent).toContain("Preparing browser sign-in"));
-    expect(host.textContent).not.toContain("Restart sign-in");
+    await vi.waitFor(() => expect(host.textContent).toContain("正在准备浏览器登录…"));
+    expect(host.textContent).not.toContain("重新开始登录");
     expect(api.startLocalLogin).toHaveBeenCalledTimes(1);
 
     api.checkLocalLogin.mockResolvedValue({ status: "sign_in_required", authorizationUrl: "https://example.test/authorize", code: "ABCD-12345" });
     window.dispatchEvent(new Event("focus"));
-    await vi.waitFor(() => expect(Array.from(host.querySelectorAll("a")).find(a => a.textContent?.trim() === "Sign in")).toBeTruthy());
-    if (provider === "anthropic") expect(host.querySelector('input[aria-label="Authorization code"]')).not.toBeNull();
+    await vi.waitFor(() => expect(Array.from(host.querySelectorAll("a")).find(a => a.textContent?.trim() === "登录")).toBeTruthy());
+    if (provider === "anthropic") expect(host.querySelector('input[aria-label="授权码"]')).not.toBeNull();
     else expect(host.textContent).toContain("ABCD-12345");
-    expect(host.textContent).not.toContain("Restart sign-in");
-    expect(host.textContent).not.toContain("Get a new link");
+    expect(host.textContent).not.toContain("重新开始登录");
+    expect(host.textContent).not.toContain("获取新链接");
 
-    const signIn = Array.from(host.querySelectorAll("a")).find(a => a.textContent?.trim() === "Sign in")!;
+    const signIn = Array.from(host.querySelectorAll("a")).find(a => a.textContent?.trim() === "登录")!;
     flushSync(() => signIn.click());
     flushSync(() => { vi.advanceTimersByTime(WAITING_HELP_DELAY_MS); });
-    const getNewLink = Array.from(host.querySelectorAll("button")).find(button => button.textContent === "Get a new link");
+    const getNewLink = Array.from(host.querySelectorAll("button")).find(button => button.textContent === "获取新链接");
     expect(getNewLink).toBeTruthy();
 
     api.checkLocalLogin.mockResolvedValue({ status: "sign_in_required" });
     flushSync(() => getNewLink!.click());
     await vi.waitFor(() => expect(api.startLocalLogin).toHaveBeenCalledTimes(2));
-    await vi.waitFor(() => expect(host.textContent).toContain("Preparing browser sign-in"));
-    expect(host.textContent).not.toContain("Restart sign-in");
+    await vi.waitFor(() => expect(host.textContent).toContain("正在准备浏览器登录…"));
+    expect(host.textContent).not.toContain("重新开始登录");
     expect(api.cancelLocalLogin).toHaveBeenCalledTimes(1);
   } finally {
     vi.useRealTimers();
@@ -82,8 +82,8 @@ it.each(["anthropic", "openai"] as const)("keeps the %s authorization card clean
 it.each(["anthropic", "openai"] as const)("detects an already-signed-in %s account before showing instructions, and does not save it until Connect", async provider => {
   api.checkLocalLogin.mockResolvedValue({ status: "ready" });
   flushSync(() => root.render(<Harness provider={provider} />));
-  expect(host.textContent).toContain("Preparing sign-in");
-  await vi.waitFor(() => expect(host.textContent).toContain("is signed in"));
+  expect(host.textContent).toContain("正在准备登录…");
+  await vi.waitFor(() => expect(host.textContent).toContain("已登录"));
   expect(host.textContent).not.toContain("Run this in a terminal");
   expect(api.connectLocal).not.toHaveBeenCalled();
   expect(api.startLocalLogin).toHaveBeenCalledTimes(1);
@@ -93,7 +93,7 @@ it("detects browser completion on focus without needing a Connect attempt", asyn
   await vi.waitFor(() => expect(host.textContent).toContain("ABCD-12345"));
   api.checkLocalLogin.mockResolvedValue({ status: "ready" });
   window.dispatchEvent(new Event('focus'));
-  await vi.waitFor(() => expect(host.textContent).toContain("is signed in"));
+  await vi.waitFor(() => expect(host.textContent).toContain("已登录"));
   expect(host.textContent).not.toContain("ABCD-12345");
   expect(api.connectLocal).not.toHaveBeenCalled();
 });
@@ -112,7 +112,7 @@ it("explicit retry can replace an attempt opened in another authentication host"
   api.startLocalLogin.mockRejectedValueOnce(new Error("Another sign-in is still open."));
   flushSync(() => root.render(<Harness />));
   await vi.waitFor(() => expect(host.textContent).toContain("Another sign-in"));
-  flushSync(() => Array.from(host.querySelectorAll('button')).find(b => b.textContent?.trim() === 'Retry sign in')!.click());
+  flushSync(() => Array.from(host.querySelectorAll('button')).find(b => b.textContent?.trim() === '重试登录')!.click());
   await vi.waitFor(() => expect(host.textContent).toContain("ABCD-12345"));
   expect(api.startLocalLogin).toHaveBeenLastCalledWith("company", expect.objectContaining({ restart: true }));
 });
@@ -120,16 +120,16 @@ it("explicit retry can replace an attempt opened in another authentication host"
 it("submits a Claude browser code through the owned local attempt", async () => {
   api.checkLocalLogin.mockResolvedValue({ status: "sign_in_required", authorizationUrl: "https://claude.ai/oauth/authorize?client_id=test" });
   flushSync(() => root.render(<Harness provider="anthropic" />));
-  await vi.waitFor(() => expect(host.querySelector('input[aria-label="Authorization code"]')).not.toBeNull());
-  const input = host.querySelector('input[aria-label="Authorization code"]') as HTMLInputElement;
+  await vi.waitFor(() => expect(host.querySelector('input[aria-label="授权码"]')).not.toBeNull());
+  const input = host.querySelector('input[aria-label="授权码"]') as HTMLInputElement;
   flushSync(() => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "fixture-code");
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  flushSync(() => Array.from(host.querySelectorAll("button")).find((button) => button.textContent === "Submit code")?.click());
+  flushSync(() => Array.from(host.querySelectorAll("button")).find((button) => button.textContent === "提交验证码")?.click());
   await vi.waitFor(() => expect(api.submitLocalLoginCode).toHaveBeenCalledWith("company", "attempt-1", "fixture-code"));
-  await vi.waitFor(() => expect(host.textContent).toContain("Finishing sign-in"));
-  expect(host.querySelector('input[aria-label="Authorization code"]')).toBeNull();
+  await vi.waitFor(() => expect(host.textContent).toContain("正在完成登录"));
+  expect(host.querySelector('input[aria-label="授权码"]')).toBeNull();
   expect(host.textContent).not.toContain("claude auth login");
 });
 
@@ -138,8 +138,8 @@ it("submits a pasted Claude code once and waits for verification without another
   api.submitLocalLoginCode.mockReturnValue(new Promise<void>(resolve => { finishSubmit = resolve; }));
   api.checkLocalLogin.mockResolvedValue({ status: "sign_in_required", authorizationUrl: "https://claude.ai/oauth/authorize?client_id=test" });
   flushSync(() => root.render(<Harness provider="anthropic" />));
-  await vi.waitFor(() => expect(host.querySelector('input[aria-label="Authorization code"]')).not.toBeNull());
-  const input = host.querySelector('input[aria-label="Authorization code"]') as HTMLInputElement;
+  await vi.waitFor(() => expect(host.querySelector('input[aria-label="授权码"]')).not.toBeNull());
+  const input = host.querySelector('input[aria-label="授权码"]') as HTMLInputElement;
   flushSync(() => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "old-code");
     input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -154,13 +154,13 @@ it("submits a pasted Claude code once and waits for verification without another
   flushSync(() => { paste(); paste(); });
   await vi.waitFor(() => expect(api.submitLocalLoginCode).toHaveBeenCalledWith("company", "attempt-1", "pasted-code#state"));
   expect(api.submitLocalLoginCode).toHaveBeenCalledTimes(1);
-  expect(host.textContent).toContain("Finishing sign-in");
-  expect(host.querySelector('input[aria-label="Authorization code"]')).toBeNull();
+  expect(host.textContent).toContain("正在完成登录");
+  expect(host.querySelector('input[aria-label="授权码"]')).toBeNull();
   expect(api.connectLocal).not.toHaveBeenCalled();
   finishSubmit();
   api.checkLocalLogin.mockResolvedValue({ status: "ready" });
   window.dispatchEvent(new Event("focus"));
-  await vi.waitFor(() => expect(host.textContent).toContain("is signed in"));
+  await vi.waitFor(() => expect(host.textContent).toContain("已登录"));
 });
 
 it("hides a failed device prompt and lets the user restart sign-in", async () => {
@@ -170,7 +170,7 @@ it("hides a failed device prompt and lets the user restart sign-in", async () =>
   expect(host.textContent).not.toContain("OLD-CODE");
   expect(host.querySelector('a[href="https://auth.openai.com/codex/device"]')).toBeNull();
   api.checkLocalLogin.mockResolvedValue({ status: "sign_in_required", authorizationUrl: "https://auth.openai.com/codex/device", code: "NEW-CODE" });
-  flushSync(() => Array.from(host.querySelectorAll("button")).find(b => b.textContent?.trim() === "Retry sign in")!.click());
+  flushSync(() => Array.from(host.querySelectorAll("button")).find(b => b.textContent?.trim() === "重试登录")!.click());
   await vi.waitFor(() => expect(host.textContent).toContain("NEW-CODE"));
   expect(host.querySelector('[role="alert"]')).toBeNull();
 });
@@ -198,17 +198,17 @@ it("immediately triggers check after submitting a hosted Google redirect URL", a
     .mockResolvedValueOnce({ status: "sign_in_required", authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth?state=hosted" })
     .mockResolvedValueOnce({ status: "ready", accountLabel: "hosted.user@example.test" });
   flushSync(() => root.render(<Harness provider="google" hostedRedirect />));
-  await vi.waitFor(() => expect(host.querySelector('input[aria-label="Antigravity authorization code or callback URL"]')).not.toBeNull());
+  await vi.waitFor(() => expect(host.querySelector('input[aria-label="Antigravity 授权码或回调 URL"]')).not.toBeNull());
   expect(api.checkLocalLogin).toHaveBeenCalledTimes(1);
 
-  const input = host.querySelector('input[aria-label="Antigravity authorization code or callback URL"]') as HTMLInputElement;
+  const input = host.querySelector('input[aria-label="Antigravity 授权码或回调 URL"]') as HTMLInputElement;
   flushSync(() => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "http://127.0.0.1:41234/?state=hosted&code=abc123");
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  flushSync(() => Array.from(host.querySelectorAll("button")).find(b => b.textContent === "Submit")!.click());
+  flushSync(() => Array.from(host.querySelectorAll("button")).find(b => b.textContent === "提交")!.click());
 
   await vi.waitFor(() => expect(api.submitLocalLoginCode).toHaveBeenCalledWith("company", "attempt-1", "http://127.0.0.1:41234/?state=hosted&code=abc123"));
   await vi.waitFor(() => expect(api.checkLocalLogin).toHaveBeenCalledTimes(2));
-  await vi.waitFor(() => expect(host.textContent).toContain("hosted.user@example.test is signed in"));
+  await vi.waitFor(() => expect(host.textContent).toContain("hosted.user@example.test 已登录"));
 });

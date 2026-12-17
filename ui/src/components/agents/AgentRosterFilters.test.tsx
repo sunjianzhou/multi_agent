@@ -23,8 +23,8 @@ const sampleOptions: Record<AgentRosterFilterField, AgentRosterOption[]> = {
     { value: "model:gpt-5.3-codex", label: "gpt-5.3-codex" },
   ],
   status: [
-    { value: "idle", label: "Idle" },
-    { value: "paused", label: "Paused" },
+    { value: "idle", label: "空闲" },
+    { value: "paused", label: "已暂停" },
   ],
   harness: [
     { value: "claude_local", label: "Claude Code" },
@@ -94,17 +94,17 @@ describe("AgentRosterFilters", () => {
     const onChange = vi.fn();
     await renderFilters(emptyAgentRosterFilters, onChange);
 
-    const trigger = container.querySelector('button[aria-label="Filter agents"]') as HTMLButtonElement;
+    const trigger = container.querySelector('button[aria-label="筛选 Agent"]') as HTMLButtonElement;
     expect(trigger).not.toBeNull();
     await act(async () => {
       trigger.click();
     });
 
-    const dialog = document.body.querySelector('[role="dialog"][aria-label="Agent filter choices"]');
+    const dialog = document.body.querySelector('[role="dialog"][aria-label="Agent 筛选项"]');
     expect(dialog).not.toBeNull();
 
     // All 5 filter groups render search inputs
-    for (const label of ["Search models", "Search statuses", "Search harnesses", "Search connections", "Search creators"]) {
+    for (const label of ["搜索模型", "搜索状态", "搜索Harness", "搜索连接", "搜索创建者"]) {
       expect(dialog?.querySelector(`input[aria-label="${label}"]`)).not.toBeNull();
     }
 
@@ -116,7 +116,7 @@ describe("AgentRosterFilters", () => {
     expect(createdBySection?.textContent).toContain("BH");
 
     // Search creators by email narrows the list
-    const creatorSearch = dialog?.querySelector('input[aria-label="Search creators"]') as HTMLInputElement;
+    const creatorSearch = dialog?.querySelector('input[aria-label="搜索创建者"]') as HTMLInputElement;
     await act(async () => {
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
       setter?.call(creatorSearch, "alice@paperclip.ai");
@@ -143,14 +143,14 @@ describe("AgentRosterFilters", () => {
       onChange,
     );
 
-    const trigger = container.querySelector('button[aria-label="Filter agents"]') as HTMLButtonElement;
+    const trigger = container.querySelector('button[aria-label="筛选 Agent"]') as HTMLButtonElement;
     expect(trigger.textContent).toContain("2");
     await act(async () => {
       trigger.click();
     });
 
-    const dialog = document.body.querySelector('[role="dialog"][aria-label="Agent filter choices"]')!;
-    const pausedCheckbox = dialog.querySelector('button[role="checkbox"][aria-label="Paused"]') as HTMLButtonElement;
+    const dialog = document.body.querySelector('[role="dialog"][aria-label="Agent 筛选项"]')!;
+    const pausedCheckbox = dialog.querySelector('button[role="checkbox"][aria-label="已暂停"]') as HTMLButtonElement;
     await act(async () => {
       pausedCheckbox.click();
     });
@@ -160,7 +160,7 @@ describe("AgentRosterFilters", () => {
       createdBy: ["user:alice"],
     });
 
-    const clearBtn = Array.from(dialog.querySelectorAll("button")).find((b) => b.textContent === "Clear filters") as HTMLButtonElement;
+    const clearBtn = Array.from(dialog.querySelectorAll("button")).find((b) => b.textContent === "清除筛选") as HTMLButtonElement;
     expect(clearBtn).toBeDefined();
     await act(async () => {
       clearBtn.click();
@@ -228,12 +228,12 @@ describe("AgentRosterFilters", () => {
       });
 
       // Open popover while user directory is still loading
-      const trigger = container.querySelector('button[aria-label="Filter agents"]') as HTMLButtonElement;
+      const trigger = container.querySelector('button[aria-label="筛选 Agent"]') as HTMLButtonElement;
       await act(async () => {
         trigger.click();
       });
 
-      const dialog = document.body.querySelector('[role="dialog"][aria-label="Agent filter choices"]')!;
+      const dialog = document.body.querySelector('[role="dialog"][aria-label="Agent 筛选项"]')!;
       const loadingCreatorCheckbox = dialog.querySelector(
         'button[role="checkbox"][aria-label="user-rem"]',
       ) as HTMLButtonElement;
@@ -267,9 +267,9 @@ describe("AgentRosterFilters", () => {
       // Selection and matching row remain preserved; Former member is checked without a fallback phantom option
       expect(list.textContent).toContain("Former Agent");
       expect(list.textContent).not.toContain("Active Agent");
-      expect(dialog.textContent).not.toContain("Previously selected created by");
+      expect(dialog.textContent).not.toContain("之前选择的创建者");
       const formerCheckbox = dialog.querySelector(
-        'button[role="checkbox"][aria-label="Former member"]',
+        'button[role="checkbox"][aria-label="前成员"]',
       ) as HTMLButtonElement;
       expect(formerCheckbox).not.toBeNull();
       expect(formerCheckbox.getAttribute("aria-checked")).toBe("true");

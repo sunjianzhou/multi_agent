@@ -76,8 +76,8 @@ describe("the connect step's cards", () => {
   }
 
   it.each([
-    ["submitted_code", "Claude", "Waiting for code…"],
-    ["displayed_code", "OpenAI", "Waiting…"],
+    ["submitted_code", "Claude", "正在等待验证码…"],
+    ["displayed_code", "OpenAI", "等待中…"],
   ] as const)("keeps waiting and retry inside the %s card", (mode, providerName, waitingLabel) => {
     const open = vi.fn();
     const reopen = vi.fn();
@@ -90,7 +90,7 @@ describe("the connect step's cards", () => {
     );
     render(card());
     const signInLink = container.querySelector("a");
-    expect(signInLink?.textContent).toBe("Sign in");
+    expect(signInLink?.textContent).toBe("登录");
     expect(signInLink?.href).toBe("https://example.test/login");
     expect(signInLink?.target).toBe("_blank");
     expect(signInLink?.relList.contains("noopener")).toBe(true);
@@ -103,7 +103,7 @@ describe("the connect step's cards", () => {
     expect(container.textContent).toContain(waitingLabel);
     expect(container.querySelector("input")?.disabled).toBe(false);
     const reopenLink = container.querySelector("a");
-    expect(reopenLink?.textContent).toBe("Open sign-in link again");
+    expect(reopenLink?.textContent).toBe("重新打开登录链接");
     expect(reopenLink?.href).toBe("https://example.test/login");
     expect(reopenLink?.target).toBe("_blank");
     expect(reopenLink?.relList.contains("noreferrer")).toBe(true);
@@ -118,13 +118,13 @@ describe("the connect step's cards", () => {
     expect(reopen).toHaveBeenCalledTimes(2);
     expect(open).toHaveBeenCalledOnce();
     flushSync(() => root!.render(card("expired")));
-    expect(container.textContent).toContain("Your setup is saved.");
+    expect(container.textContent).toContain("你的设置已保存。");
     const button = container.querySelector("button")!;
-    expect(button.textContent).toBe("Retry sign in");
+    expect(button.textContent).toBe("重试登录");
     button.click();
     expect(retry).toHaveBeenCalledOnce();
     flushSync(() => root!.render(card()));
-    expect(container.querySelector("a")?.textContent).toBe("Sign in");
+    expect(container.querySelector("a")?.textContent).toBe("登录");
   });
 
   it("opens OpenAI device sign-in and offers the same URL as a native link", () => {
@@ -138,7 +138,7 @@ describe("the connect step's cards", () => {
       />,
     );
     const signInLink = container.querySelector("a");
-    expect(signInLink?.textContent).toBe("Sign in");
+    expect(signInLink?.textContent).toBe("登录");
     expect(signInLink?.href).toBe(authorizationUrl);
     expect(signInLink?.target).toBe("_blank");
     expect(signInLink?.relList.contains("noopener")).toBe(true);
@@ -146,7 +146,7 @@ describe("the connect step's cards", () => {
     flushSync(() => signInLink!.click());
     expect(onAuthorizationOpened).toHaveBeenCalledOnce();
     const link = container.querySelector("a");
-    expect(link?.textContent).toBe("Open sign-in link again");
+    expect(link?.textContent).toBe("重新打开登录链接");
     expect(link?.href).toBe(authorizationUrl);
     expect(link?.target).toBe("_blank");
     expect(container.textContent).toContain("WXYZ-1234");
@@ -170,11 +170,11 @@ describe("the connect step's cards", () => {
         </ProviderSubscriptionCard>,
       );
       flushSync(() => container.querySelector("a")!.click());
-      expect(container.textContent).not.toContain("Get a new link");
+      expect(container.textContent).not.toContain("获取新链接");
       flushSync(() => {
         vi.advanceTimersByTime(WAITING_HELP_DELAY_MS);
       });
-      const retryButton = [...container.querySelectorAll("button")].find((b) => b.textContent === "Get a new link");
+      const retryButton = [...container.querySelectorAll("button")].find((b) => b.textContent === "获取新链接");
       expect(retryButton).toBeTruthy();
       flushSync(() => retryButton!.click());
       expect(refresh).toHaveBeenCalledOnce();
@@ -227,7 +227,7 @@ describe("the connect step's cards", () => {
 
     const [code, key] = [...container.querySelectorAll("input")];
     expect(code!.getAttribute("type")).toBe("text");
-    expect(code!.getAttribute("aria-label")).toBe("Authorization code");
+    expect(code!.getAttribute("aria-label")).toBe("授权码");
     expect(key!.getAttribute("type")).toBe("password");
     expect(key!.getAttribute("aria-label")).toBe("API key");
   });
@@ -407,12 +407,12 @@ describe("session replay", () => {
     const url = "https://cursor.com/api/auth/login?redirect_uri=%2FloginDeepControl";
     const container = await render(<LocalProviderLoginInstructions adapterType="grok_local" login={{ ...login, authorizationUrl: url }} />);
     const signInLink = container.querySelector<HTMLAnchorElement>(`a[href="${url}"]`);
-    expect(signInLink?.textContent?.trim()).toBe("Sign in");
+    expect(signInLink?.textContent?.trim()).toBe("登录");
     expect(signInLink?.getAttribute("target")).toBe("_blank");
     expect(signInLink?.getAttribute("rel")).toContain("noreferrer");
     await act(() => signInLink!.click());
-    expect(container.querySelector(`a[href="${url}"]`)?.textContent).toBe("Open sign-in link again");
-    expect(container.textContent).toContain("Finish signing in in the browser window, then return here.");
+    expect(container.querySelector(`a[href="${url}"]`)?.textContent).toBe("重新打开登录链接");
+    expect(container.textContent).toContain("请在浏览器窗口中完成登录，然后返回此处。");
     expect(container.textContent).not.toMatch(/terminal|grok login/);
   });
 
@@ -442,7 +442,7 @@ describe("session replay", () => {
     const signInLink = container.querySelector<HTMLAnchorElement>(
       'a[href="https://accounts.google.com/o/oauth2/v2/auth?state=test-state"]',
     );
-    expect(signInLink?.textContent?.trim()).toBe("Sign in");
+    expect(signInLink?.textContent?.trim()).toBe("登录");
     expect(signInLink!.getAttribute("target")).toBe("_blank");
     expect(signInLink!.getAttribute("rel")).toContain("noreferrer");
     await act(() => signInLink!.click());
@@ -450,10 +450,10 @@ describe("session replay", () => {
     expect(link).not.toBeNull();
     expect(link!.getAttribute("target")).toBe("_blank");
     expect(link!.getAttribute("rel")).toContain("noreferrer");
-    expect(container.textContent).toContain("Sign into your Antigravity account");
-    expect(container.textContent).toContain("authorization code or callback URL");
+    expect(container.textContent).toContain("登录你的 Antigravity 账户");
+    expect(container.textContent).toContain("授权码或回调 URL");
 
-    const input = container.querySelector('input[aria-label="Antigravity authorization code or callback URL"]') as HTMLInputElement | null;
+    const input = container.querySelector('input[aria-label="Antigravity 授权码或回调 URL"]') as HTMLInputElement | null;
     expect(input).not.toBeNull();
     expect(input!.getAttribute("autocomplete")).toBe("off");
     expect(input!.getAttribute("spellcheck")).toBe("false");
@@ -464,21 +464,21 @@ describe("session replay", () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "http://127.0.0.1:41234/?state=bad&code=abc");
       input!.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    const submitButton = Array.from(container.querySelectorAll("button")).find(b => b.textContent === "Submit") as HTMLButtonElement;
+    const submitButton = Array.from(container.querySelectorAll("button")).find(b => b.textContent === "提交") as HTMLButtonElement;
     await act(async () => { submitButton.click(); });
     await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toContain("does not match"));
     expect(submitCode).toHaveBeenCalledWith("http://127.0.0.1:41234/?state=bad&code=abc");
     // Input stays open after a retryable bad paste.
-    const retryInput = container.querySelector('input[aria-label="Antigravity authorization code or callback URL"]') as HTMLInputElement | null;
+    const retryInput = container.querySelector('input[aria-label="Antigravity 授权码或回调 URL"]') as HTMLInputElement | null;
     expect(retryInput).not.toBeNull();
 
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(retryInput, "http://127.0.0.1:41234/?state=good&code=xyz");
       retryInput!.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    const retrySubmit = Array.from(container.querySelectorAll("button")).find(b => b.textContent === "Submit") as HTMLButtonElement;
+    const retrySubmit = Array.from(container.querySelectorAll("button")).find(b => b.textContent === "提交") as HTMLButtonElement;
     await act(async () => { retrySubmit.click(); });
-    await vi.waitFor(() => expect(container.textContent).toContain("Finishing sign-in"));
+    await vi.waitFor(() => expect(container.textContent).toContain("正在完成登录"));
     expect(submitCode).toHaveBeenCalledWith("http://127.0.0.1:41234/?state=good&code=xyz");
   });
 
@@ -495,15 +495,15 @@ describe("session replay", () => {
         }}
       />,
     );
-    expect(container.textContent).toContain("Sign into your Antigravity account");
-    expect(container.textContent).toContain("paste the authorization code");
-    const input = container.querySelector('input[aria-label="Antigravity authorization code"]') as HTMLInputElement | null;
+    expect(container.textContent).toContain("登录你的 Antigravity 账户");
+    expect(container.textContent).toContain("粘贴授权码");
+    const input = container.querySelector('input[aria-label="Antigravity 授权码"]') as HTMLInputElement | null;
     expect(input).not.toBeNull();
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "4/0code-value");
       input!.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    const submitButton = Array.from(container.querySelectorAll("button")).find(b => b.textContent === "Submit") as HTMLButtonElement | undefined;
+    const submitButton = Array.from(container.querySelectorAll("button")).find(b => b.textContent === "提交") as HTMLButtonElement | undefined;
     expect(submitButton).toBeDefined();
     await act(async () => { submitButton!.click(); });
     expect(submitCode).toHaveBeenCalledWith("4/0code-value");
@@ -521,7 +521,7 @@ describe("session replay", () => {
         }}
       />,
     );
-    const input = container.querySelector('input[aria-label="Authorization code"]') as HTMLInputElement;
+    const input = container.querySelector('input[aria-label="授权码"]') as HTMLInputElement;
     expect(input).not.toBeNull();
 
     // Invalid input with spaces shows an inline alert without calling submitCode.
@@ -529,10 +529,10 @@ describe("session replay", () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "not a valid code");
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    const submitButton = Array.from(container.querySelectorAll("button")).find(b => b.textContent === "Submit code") as HTMLButtonElement;
+    const submitButton = Array.from(container.querySelectorAll("button")).find(b => b.textContent === "提交验证码") as HTMLButtonElement;
     await act(async () => { submitButton.click(); });
     expect(submitCode).not.toHaveBeenCalled();
-    expect(container.querySelector('[role="alert"]')?.textContent).toContain("doesn’t look like an authorization code");
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("这看起来不像授权码");
 
     // Pasting a full callback URL normalizes to code#state before submitting.
     await act(async () => {
@@ -557,8 +557,8 @@ describe("session replay", () => {
         }}
       />,
     );
-    expect(container.querySelector('input[aria-label="Antigravity authorization code or callback URL"]')).toBeNull();
-    expect(container.textContent).toContain("Finish signing in in the Antigravity browser window");
+    expect(container.querySelector('input[aria-label="Antigravity 授权码或回调 URL"]')).toBeNull();
+    expect(container.textContent).toContain("请在 Antigravity 浏览器窗口中完成登录");
   });
 
   it("hides the inline error retry link only when primaryHandlesRetry is enabled", async () => {
@@ -571,41 +571,41 @@ describe("session replay", () => {
     const standalone = await render(
       <LocalProviderLoginInstructions adapterType="antigravity_runtime" hostedRedirect login={failedLogin} />,
     );
-    expect(standalone.textContent).toContain("Retry sign in");
+    expect(standalone.textContent).toContain("重试登录");
 
     const footerOwned = await render(
       <LocalProviderLoginInstructions adapterType="antigravity_runtime" hostedRedirect primaryHandlesRetry login={failedLogin} />,
     );
     expect(footerOwned.textContent).toContain("Google sign-in did not complete.");
-    expect(Array.from(footerOwned.querySelectorAll("button")).find(b => b.textContent?.trim() === "Retry sign in")).toBeUndefined();
+    expect(Array.from(footerOwned.querySelectorAll("button")).find(b => b.textContent?.trim() === "重试登录")).toBeUndefined();
   });
 
   it("maps local/hosted sign-in state to the expected primary footer CTA", () => {
     expect(resolveLocalLoginPrimaryAction({
       adapterType: "antigravity_runtime",
       login: { isolated: true, preparing: true, status: null, error: null },
-    })).toEqual({ kind: "preparing", label: "Preparing sign-in…", icon: "spinner", disabled: true });
+    })).toEqual({ kind: "preparing", label: "正在准备登录…", icon: "spinner", disabled: true });
 
     expect(resolveLocalLoginPrimaryAction({
       adapterType: "antigravity_runtime",
       login: { isolated: true, preparing: false, status: "expired", error: "Google sign-in did not complete. Start sign-in again." },
-    })).toEqual({ kind: "retry", label: "Start sign in", icon: "arrow", disabled: false });
+    })).toEqual({ kind: "retry", label: "开始登录", icon: "arrow", disabled: false });
 
     expect(resolveLocalLoginPrimaryAction({
       adapterType: "antigravity_runtime",
       login: { isolated: true, preparing: false, status: "sign_in_required", authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth", error: null },
-    })).toEqual({ kind: "open_sign_in", label: "Sign in to Antigravity", icon: "none", disabled: false, url: "https://accounts.google.com/o/oauth2/v2/auth" });
+    })).toEqual({ kind: "open_sign_in", label: "登录 Antigravity", icon: "none", disabled: false, url: "https://accounts.google.com/o/oauth2/v2/auth" });
 
     expect(resolveLocalLoginPrimaryAction({
       adapterType: "antigravity_runtime",
       login: { isolated: true, preparing: false, status: "sign_in_required", authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth", error: null },
       submitting: true,
-    })).toEqual({ kind: "connecting", label: "Connecting", icon: "spinner", disabled: true });
+    })).toEqual({ kind: "connecting", label: "正在连接", icon: "spinner", disabled: true });
 
     expect(resolveLocalLoginPrimaryAction({
       adapterType: "antigravity_runtime",
       login: { isolated: true, preparing: false, status: "sign_in_required", authorizationUrl: "javascript:alert(1)", error: null },
-    })).toEqual({ kind: "waiting", label: "Connect", icon: "arrow", disabled: true });
+    })).toEqual({ kind: "waiting", label: "连接", icon: "arrow", disabled: true });
 
     expect(resolveLocalLoginPrimaryAction({
       adapterType: "antigravity_runtime",

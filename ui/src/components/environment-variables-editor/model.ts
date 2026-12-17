@@ -184,18 +184,18 @@ export function validateName(
   if (looksLikeCredentialToken(trimmed)) {
     return {
       level: "error",
-      message: "Looks like a secret value — put the variable name here (e.g. GH_TOKEN) and store the token in Value",
+      message: "这看起来像密钥值——请在此填写变量名（如 GH_TOKEN），并将令牌存入值中",
     };
   }
   if (!ENV_NAME_RE.test(trimmed)) {
-    return { level: "error", message: "Invalid name — use letters, digits and _" };
+    return { level: "error", message: "名称无效——仅可使用字母、数字和 _" };
   }
   if (duplicateNames.has(trimmed)) {
-    return { level: "error", message: "Duplicate name" };
+    return { level: "error", message: "名称重复" };
   }
   for (const prefix of reservedPrefixes) {
     if (prefix && trimmed.startsWith(prefix)) {
-      return { level: "warn", message: "Reserved prefix — provided automatically and may be overridden" };
+      return { level: "warn", message: "保留前缀——自动提供，可能被覆盖" };
     }
   }
   return null;
@@ -255,14 +255,14 @@ export function computeRowHealth(row: EnvRow, secrets: readonly CompanySecret[])
     return {
       level: "error",
       kind: "missing",
-      message: "This secret no longer exists — runs will fail until you rebind.",
+      message: "此密钥已不存在——在重新绑定之前，运行将失败。",
     };
   }
   if (secret.status !== "active") {
     return {
       level: "warn",
       kind: "disabled",
-      message: "Runs will fail until re-enabled or rebound.",
+      message: "在重新启用或重新绑定之前，运行将失败。",
     };
   }
   return null;
@@ -279,14 +279,14 @@ export function computeUserSecretRowHealth(
     return {
       level: "error",
       kind: "missing",
-      message: "This user secret definition no longer exists — runs will fail until you rebind.",
+      message: "此用户密钥定义已不存在——在重新绑定之前，运行将失败。",
     };
   }
   if (definition.status !== "active") {
     return {
       level: "warn",
       kind: "disabled",
-      message: "Runs will fail until this user secret definition is re-enabled or rebound.",
+      message: "在重新启用或重新绑定此用户密钥定义之前，运行将失败。",
     };
   }
   return null;

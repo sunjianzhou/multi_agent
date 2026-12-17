@@ -92,17 +92,17 @@ describe("Mobile contextual section switchers", () => {
     const links = Array.from(nav!.querySelectorAll("a"));
     const labels = links.map((link) => link.textContent);
     expect(labels).toEqual([
-      "Overview",
-      "Identity",
-      "Harness / Runtime",
-      "Secrets & variables",
-      "Permissions / Trust",
-      "Advanced",
+      "概览",
+      "身份与指令",
+      "Harness / 运行时",
+      "密钥与变量",
+      "权限 / 信任",
+      "高级",
       "Memory",
-      "Activity",
-      "Runs",
-      "Costs",
-      "Budgets",
+      "活动",
+      "运行",
+      "成本",
+      "预算",
     ]);
     expect(links[0]?.getAttribute("aria-current")).toBe("page");
     expect(links[6]?.getAttribute("href")).toBe("/PAP/agents/codexcoder/plugin%3Apaperclip.memory%3Amemory-tab");

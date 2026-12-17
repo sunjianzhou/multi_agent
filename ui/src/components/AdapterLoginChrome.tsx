@@ -111,7 +111,7 @@ export function OnboardingLoginCard({
           {children}
         </div>
         {loading && (
-          <div role="status" aria-label="Preparing the sign-in" className="absolute inset-0 grid place-items-center">
+          <div role="status" aria-label="正在准备登录" className="absolute inset-0 grid place-items-center">
             <Loader2 className="size-4 animate-spin text-muted-foreground" />
           </div>
         )}
@@ -125,7 +125,7 @@ export function OnboardingLoginCard({
         data-login-card=""
         className="flex min-h-(--sz-108px) items-center justify-center rounded-xl bg-muted/40"
         role="status"
-        aria-label="Preparing the sign-in"
+        aria-label="正在准备登录"
       >
         <Loader2 className="size-4 animate-spin text-muted-foreground" />
       </div>
@@ -336,13 +336,13 @@ export function OnboardingLoginCodeRow({
             animate={{ opacity: 1, y: 0, transition: COPIED_REVEAL }}
             exit={{ opacity: 0, transition: COPIED_REVEAL }}
           >
-            Copied!
+            已复制！
           </motion.span>
         )}
       </AnimatePresence>
       <LoginCardCopyButton
         value={code}
-        label="Copy the code"
+        label="复制验证码"
         onCopied={() => {
           // No wait here. A press is a direct action, and delaying its
           // acknowledgement would read as the button having missed.
@@ -396,10 +396,10 @@ export function OnboardingCardField({
   onSubmit,
   onPaste,
   disabled,
-  label = "Authorization code",
+  label = "授权码",
   description,
   describedBy,
-  placeholder = "Paste authorization code here",
+  placeholder = "在此粘贴授权码",
   masked = false,
   autoFocus = false,
   className,
@@ -528,30 +528,30 @@ export function ProviderSubscriptionCard({
   if (failure) {
     return (
       <OnboardingLoginCard revealTogether instruction={<span role="alert" className="grid gap-1">
-        <span>{failureMessage ?? (failure === "expired" ? "This sign-in expired. Retry signing in to get a new code." : "Sign-in didn’t finish. Try signing in again.")}</span>
-        <span>Your setup is saved.</span>
+        <span>{failureMessage ?? (failure === "expired" ? "此登录已过期。请重试登录以获取新验证码。" : "登录未完成。请重新登录。")}</span>
+        <span>你的设置已保存。</span>
       </span>}>
         <div className="flex min-h-(--sz-44px) flex-col gap-3 sm:flex-row sm:items-center">
           {retry && <Button type="button" className="gap-1 rounded-full py-0 pl-3 pr-6" onClick={retry}>
-            {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}Retry sign in
+            {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}重试登录
           </Button>}
           {children}
         </div>
       </OnboardingLoginCard>
     );
   }
-  const nextInstruction = mode === "submitted_code" ? "Return to this window and enter the authorization code."
-    : mode === "displayed_code" ? "Enter the code below in the sign-in window."
+  const nextInstruction = mode === "submitted_code" ? "请返回此窗口并输入授权码。"
+    : mode === "displayed_code" ? "请在登录窗口中输入下方验证码。"
     : mode === "hosted_redirect"
       ? (isHostedAntigravityCodeCallback(authorizationUrl)
-          ? "Return here and paste the authorization code."
-          : "Return here and paste the authorization code or callback URL.")
-    : "Finish signing in and return to this window.";
-  const signInInstruction = `Sign into your ${providerName} account`;
+          ? "请返回此处并粘贴授权码。"
+          : "请返回此处并粘贴授权码或回调 URL。")
+    : "请完成登录并返回此窗口。";
+  const signInInstruction = `登录你的 ${providerName} 账户`;
   return (
     <OnboardingLoginCard revealTogether loading={loading} instruction={
       <span className="grid gap-1">
-        <span>1. {signInInstruction}{mode === "submitted_code" && " and copy the authorization code"}.</span>
+        <span>1. {signInInstruction}{mode === "submitted_code" && "并复制授权码"}.</span>
         <span>2. {nextInstruction}</span>
       </span>
     }>
@@ -560,7 +560,7 @@ export function ProviderSubscriptionCard({
           {waiting ? (
             <Button type="button" disabled className="rounded-full px-5">
               <Loader2 className="size-4 motion-safe:animate-spin" />
-              {mode === "submitted_code" ? "Waiting for code…" : "Waiting…"}
+              {mode === "submitted_code" ? "正在等待验证码…" : "等待中…"}
             </Button>
           ) : authorizationUrl ? (
             <Button asChild className={cn("gap-1 rounded-full py-0 pl-3 pr-6", ANALYTICS_NO_CAPTURE_CLASS)}>
@@ -573,12 +573,12 @@ export function ProviderSubscriptionCard({
                   if (event.button === 1) markAuthorizationOpened();
                 }}
               >
-                {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}Sign in
+                {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}登录
               </a>
             </Button>
           ) : (
             <Button type="button" disabled className="gap-1 rounded-full py-0 pl-3 pr-6">
-              {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}Sign in
+              {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}登录
             </Button>
           )}
           <div className="min-h-(--sz-44px) min-w-0 sm:flex-1">{children}</div>
@@ -595,17 +595,17 @@ export function ProviderSubscriptionCard({
               rel="noopener noreferrer"
               className={cn("underline underline-offset-2 hover:text-foreground", ANALYTICS_NO_CAPTURE_CLASS)}
             >
-              Open sign-in link again
+              重新打开登录链接
             </a>
             {waitingLong && refresh && (
               <span>
-                Taking a while?{" "}
+                需要一些时间？{" "}
                 <button
                   type="button"
                   className="underline underline-offset-2 hover:text-foreground"
                   onClick={refresh}
                 >
-                  Get a new link
+                  获取新链接
                 </button>
               </span>
             )}
@@ -624,9 +624,9 @@ export function ProviderApiKeyCard({
 }) {
   return (
     <OnboardingLoginCard
-      instruction={`Provide your ${providerName} API key to connect`}
+      instruction={`提供你的 ${providerName} API 密钥以连接`}
     >
-      <OnboardingCardField {...field} label="API key" masked />
+      <OnboardingCardField {...field} label="API 密钥" masked />
     </OnboardingLoginCard>
   );
 }
@@ -681,32 +681,32 @@ export function resolveLocalLoginPrimaryAction({
   if (!login || login.status === "ready") return null;
   const browserLogin = isBrowserLoginAdapter(adapterType);
   if (login.preparing) {
-    return { kind: "preparing", label: "Preparing sign-in…", icon: "spinner", disabled: true };
+    return { kind: "preparing", label: "正在准备登录…", icon: "spinner", disabled: true };
   }
   if (Boolean(login.error) || login.status === "expired") {
     return {
       kind: "retry",
-      label: login.isolated === false ? "Check again" : "Start sign in",
+      label: login.isolated === false ? "再次检查" : "开始登录",
       icon: "arrow",
       disabled: false,
     };
   }
   if (submitting) {
-    return { kind: "connecting", label: "Connecting", icon: "spinner", disabled: true };
+    return { kind: "connecting", label: "正在连接", icon: "spinner", disabled: true };
   }
   if (browserLogin && isHttpAuthorizationUrl(login.authorizationUrl)) {
     return {
       kind: "open_sign_in",
-      label: `Sign in to ${connectSourceName(adapterType)}`,
+      label: `登录 ${connectSourceName(adapterType)}`,
       icon: "none",
       disabled: false,
       url: login.authorizationUrl,
     };
   }
   if (browserLogin && !login.authorizationUrl) {
-    return { kind: "preparing", label: "Preparing sign-in…", icon: "spinner", disabled: true };
+    return { kind: "preparing", label: "正在准备登录…", icon: "spinner", disabled: true };
   }
-  return { kind: "waiting", label: "Connect", icon: "arrow", disabled: true };
+  return { kind: "waiting", label: "连接", icon: "arrow", disabled: true };
 }
 
 /** Shared controller hook that wires local/hosted sign-in state to a host's FooterNav primary CTA. */
@@ -828,7 +828,7 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
     setBrowserCode(value);
     void submitBrowserCode(value);
   }
-  if (login?.preparing) return <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Preparing sign-in…</p>;
+  if (login?.preparing) return <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />正在准备登录…</p>;
   const ready = login?.status === "ready";
   const needsRetry = Boolean(login?.error) || login?.status === "expired";
   const safeAuthorizationUrl = isHttpAuthorizationUrl(login?.authorizationUrl) ? login.authorizationUrl : null;
@@ -843,16 +843,16 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
   }
   return <div className="min-w-0 max-w-full space-y-3 text-sm text-muted-foreground">
     {ready ? <>
-      <p role="status" className={cn("flex items-center gap-2 text-foreground", ANALYTICS_MASK_CLASS)}><Check className="size-4 shrink-0 text-(--status-task-icon-done)" />{login?.accountLabel ?? provider} is signed in. Click Connect to use this account.</p>
-      {browserLogin && <button type="button" className="underline underline-offset-4" onClick={() => login?.retry()}>Use a different account</button>}
-    </> : !browserLogin && <p>{isolated ? `Sign in to ${provider} for this connection on the machine running Paperclip. Your existing terminal login stays separate.` : `Connect uses your local ${provider} account on the machine running Paperclip.`}</p>}
+      <p role="status" className={cn("flex items-center gap-2 text-foreground", ANALYTICS_MASK_CLASS)}><Check className="size-4 shrink-0 text-(--status-task-icon-done)" />{login?.accountLabel ?? provider} 已登录。点击“连接”以使用此账户。</p>
+      {browserLogin && <button type="button" className="underline underline-offset-4" onClick={() => login?.retry()}>使用其他账户</button>}
+    </> : !browserLogin && <p>{isolated ? `登录 ${provider} 以便在运行 Paperclip 的计算机上建立此连接。你现有的终端登录保持不变。` : `连接使用运行 Paperclip 的计算机上的本地 ${provider} 账户。`}</p>}
     {awaitingBrowserSignIn && <p role="status" className="flex items-center justify-center gap-2">
       <Loader2 aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
-      Preparing browser sign-in…
+      正在准备浏览器登录…
     </p>}
     {(submitting || codeSubmitted) && !ready && !needsRetry && <p role="status" className="flex items-center gap-2">
       <Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin" />
-      Finishing sign-in…
+      正在完成登录…
     </p>}
     {browserLogin && !ready && !submitting && !codeSubmitted && !needsRetry && safeAuthorizationUrl && <ProviderSubscriptionCard
       adapterType={adapterType}
@@ -877,18 +877,18 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
             disabled={submitting}
           />
           <Button type="button" disabled={!browserCode.trim() || submitting} onClick={() => void submitBrowserCode()}>
-            Submit code
+            提交验证码
           </Button>
         </div>
         {submitError && <p role="alert" className="px-2 text-xs text-destructive">{submitError}</p>}
       </div> : hostedGoogleRedirect ? <div className="flex flex-col gap-2">
         {optionalHostedGoogleRedirect && <p className="px-2 text-xs text-muted-foreground">
-          Finish signing in in the Antigravity browser window, then return here. If your browser is on another machine and the <code className="font-mono">127.0.0.1</code> redirect page won’t load, copy the full URL from your address bar and paste it below.
+          请在 Antigravity 浏览器窗口中完成登录，然后返回此处。如果你的浏览器在另一台机器上且 <code className="font-mono">127.0.0.1</code> 重定向页面无法加载，请从地址栏复制完整 URL 并粘贴到下方。
         </p>}
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
           <OnboardingCardField
-            label={isHostedAntigravityCodeCallback(safeAuthorizationUrl) ? "Antigravity authorization code" : "Antigravity authorization code or callback URL"}
-            placeholder={isHostedAntigravityCodeCallback(safeAuthorizationUrl) ? "Paste authorization code here" : "Paste authorization code or callback URL here"}
+            label={isHostedAntigravityCodeCallback(safeAuthorizationUrl) ? "Antigravity 授权码" : "Antigravity 授权码或回调 URL"}
+            placeholder={isHostedAntigravityCodeCallback(safeAuthorizationUrl) ? "在此粘贴授权码" : "在此粘贴授权码或回调 URL"}
             className={cn(ANALYTICS_MASK_CLASS, ANALYTICS_NO_CAPTURE_CLASS)}
             value={browserCode}
             onChange={(value) => {
@@ -900,14 +900,14 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
             disabled={submitting}
           />
           <Button type="button" disabled={!browserCode.trim() || submitting} onClick={() => void submitBrowserCode()}>
-            Submit
+            提交
           </Button>
         </div>
         {submitError && <p role="alert" className="px-2 text-xs text-destructive">{submitError}</p>}
-      </div> : adapterType === "antigravity_runtime" ? <p>Finish signing in in the Antigravity browser window, then return here.</p>
-        : adapterType === "grok_local" && !login?.code ? <p>Finish signing in in the browser window, then return here. Grok signs in through Cursor, so the page may say Cursor.</p>
+      </div> : adapterType === "antigravity_runtime" ? <p>请在 Antigravity 浏览器窗口中完成登录，然后返回此处。</p>
+        : adapterType === "grok_local" && !login?.code ? <p>请在浏览器窗口中完成登录，然后返回此处。Grok 通过 Cursor 登录，因此页面可能显示 Cursor。</p>
         : <OnboardingLoginCodeRow code={login?.code ?? ""} />}
     </ProviderSubscriptionCard>}
-    {showInlineRetry && <button type="button" className="underline underline-offset-4" onClick={login!.retry}>{isolated ? "Restart sign-in" : "Check again"}</button>}
+    {showInlineRetry && <button type="button" className="underline underline-offset-4" onClick={login!.retry}>{isolated ? "重新开始登录" : "再次检查"}</button>}
   </div>;
 }

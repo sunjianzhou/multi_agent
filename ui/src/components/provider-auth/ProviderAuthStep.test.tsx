@@ -155,8 +155,8 @@ function buttonByText(label: string) {
 
 describe("ProviderAuthStep inline subscription card and Connections", () => {
   it.each([
-    ["claude_local", "Waiting for code…"],
-    ["codex_local", "Waiting…"],
+    ["claude_local", "正在等待验证码…"],
+    ["codex_local", "等待中…"],
   ] as const)("keeps %s sign-in in the inline card and hides footer when configured", async (adapter, waiting) => {
     mocks.healthGet.mockResolvedValue({ localAiLoginSupported: true });
     mocks.checkLocalLogin.mockResolvedValue({
@@ -194,17 +194,17 @@ describe("ProviderAuthStep inline subscription card and Connections", () => {
     });
     await vi.waitFor(() => {
       const signIn = host.querySelector<HTMLAnchorElement>('a[href="https://example.test/login"]');
-      expect(signIn?.textContent?.trim()).toBe("Sign in");
+      expect(signIn?.textContent?.trim()).toBe("登录");
       expect(signIn?.target).toBe("_blank");
       expect(signIn?.relList.contains("noopener")).toBe(true);
       expect(signIn?.relList.contains("noreferrer")).toBe(true);
     });
     flushSync(() => host.querySelector<HTMLAnchorElement>('a[href="https://example.test/login"]')!.click());
     expect(buttonByText(waiting)?.disabled).toBe(true);
-    expect(buttonByText("Next")).toBeUndefined();
+    expect(buttonByText("下一步")).toBeUndefined();
     expect(buttonByText("Back")).toBeUndefined();
     const reopen = host.querySelector('a[href="https://example.test/login"]');
-    expect(reopen?.textContent).toBe("Open sign-in link again");
+    expect(reopen?.textContent).toBe("重新打开登录链接");
   });
 
   it("auto-saves a ready local account and completes once", async () => {
@@ -267,13 +267,13 @@ describe("ProviderAuthStep hosted Google Antigravity sign-in", () => {
 
     await vi.waitFor(() => expect(mocks.startLocalLogin).toHaveBeenCalledTimes(1));
     await vi.waitFor(() =>
-      expect(host.querySelector('input[aria-label="Antigravity authorization code or callback URL"]')).not.toBeNull(),
+      expect(host.querySelector('input[aria-label="Antigravity 授权码或回调 URL"]')).not.toBeNull(),
     );
     expect(host.querySelector('img[src="/brands/apps/antigravity.svg"]')).not.toBeNull();
 
     const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
     try {
-      const signInCta = buttonByText("Sign in to Antigravity");
+      const signInCta = buttonByText("登录 Antigravity");
       expect(signInCta).toBeDefined();
       expect(signInCta!.disabled).toBe(false);
       flushSync(() => signInCta!.click());
@@ -302,9 +302,9 @@ describe("ProviderAuthStep hosted Google Antigravity sign-in", () => {
     await vi.waitFor(() =>
       expect(host.textContent).toContain("Google sign-in did not complete. Start sign-in again."),
     );
-    const startSignInCta = buttonByText("Start sign in");
+    const startSignInCta = buttonByText("开始登录");
     expect(startSignInCta).toBeDefined();
-    expect(buttonByText("Restart sign-in")).toBeUndefined();
+    expect(buttonByText("重新开始登录")).toBeUndefined();
 
     flushSync(() => startSignInCta!.click());
     await vi.waitFor(() => expect(mocks.startLocalLogin).toHaveBeenCalledTimes(2));
@@ -324,7 +324,7 @@ describe("ProviderAuthStep hosted Google Antigravity sign-in", () => {
 
     await vi.waitFor(() => expect(mocks.startLocalLogin).toHaveBeenCalledTimes(1));
     await vi.waitFor(() =>
-      expect(host.querySelector('input[aria-label="Antigravity authorization code or callback URL"]')).not.toBeNull(),
+      expect(host.querySelector('input[aria-label="Antigravity 授权码或回调 URL"]')).not.toBeNull(),
     );
     expect(host.textContent).toContain("127.0.0.1");
   });
@@ -347,7 +347,7 @@ describe("ProviderAuthStep hosted Google Antigravity sign-in", () => {
     });
     await new Promise((resolve) => setTimeout(resolve, 25));
     expect(mocks.startLocalLogin).not.toHaveBeenCalled();
-    expect(host.textContent).toContain("does not support browser sign-in");
+    expect(host.textContent).toContain("此环境不支持浏览器登录");
   });
 });
 
@@ -376,7 +376,7 @@ describe("ProviderAuthStep agent computer login", () => {
 
     render(true);
     await vi.waitFor(() =>
-      expect(host.textContent).toContain("Sign-in starts when your agent’s computer is ready."),
+      expect(host.textContent).toContain("当你的 Agent 所在计算机准备就绪后即开始登录。"),
     );
     expect(mocks.loginPanel).not.toHaveBeenCalled();
 
@@ -412,7 +412,7 @@ describe("ProviderAuthStep mode switching, smart default, and saved credentials"
     });
     expect(host.querySelector("select")).toBeNull();
     expect(mocks.loginPanel).toHaveBeenCalled();
-    expect(buttonByText("Use API key instead")).toBeDefined();
+    expect(buttonByText("改用 API 密钥")).toBeDefined();
   });
 
   it("uses smart default (API key when saved key exists and no subscription) when allowSavedCredentials is true", () => {
@@ -433,8 +433,8 @@ describe("ProviderAuthStep mode switching, smart default, and saved credentials"
       );
     });
     expect(host.querySelector("select")?.value).toBe("k1");
-    expect(buttonByText("Use saved API key")).toBeDefined();
-    expect(buttonByText("Use subscription instead")).toBeDefined();
+    expect(buttonByText("使用已保存的 API 密钥")).toBeDefined();
+    expect(buttonByText("改用订阅")).toBeDefined();
   });
 
   it("preserves the pasted API key when switching providers via Switch to <Provider>", () => {
@@ -462,7 +462,7 @@ describe("ProviderAuthStep mode switching, smart default, and saved credentials"
       });
     };
     render();
-    const input = host.querySelector<HTMLInputElement>('input[aria-label="API key"]')!;
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="API 密钥"]')!;
     flushSync(() => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
         input,
@@ -470,11 +470,11 @@ describe("ProviderAuthStep mode switching, smart default, and saved credentials"
       );
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    const switchBtn = buttonByText("Switch to Anthropic")!;
+    const switchBtn = buttonByText("切换到 Anthropic")!;
     expect(switchBtn).toBeDefined();
     flushSync(() => switchBtn.click());
     expect(currentAdapter).toBe("claude_local");
-    const nextInput = host.querySelector<HTMLInputElement>('input[aria-label="API key"]')!;
+    const nextInput = host.querySelector<HTMLInputElement>('input[aria-label="API 密钥"]')!;
     expect(nextInput.value).toBe("sk-ant-api03-switched-key");
   });
 
@@ -496,7 +496,7 @@ describe("ProviderAuthStep mode switching, smart default, and saved credentials"
         </QueryClientProvider>,
       );
     });
-    const input = host.querySelector<HTMLInputElement>('input[aria-label="API key"]')!;
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="API 密钥"]')!;
     flushSync(() => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
         input,
@@ -504,7 +504,7 @@ describe("ProviderAuthStep mode switching, smart default, and saved credentials"
       );
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    flushSync(() => buttonByText("Connect")!.click());
+    flushSync(() => buttonByText("连接")!.click());
     await vi.waitFor(() => expect(onConnected).toHaveBeenCalledOnce());
     expect(mocks.setDefault).toHaveBeenCalledWith("company-1", "grant-api-1");
   });
@@ -625,7 +625,7 @@ describe("ProviderAuthStep live-refresh subscription race (0d5ce488045)", () => 
     });
     await new Promise((resolve) => setTimeout(resolve, 25));
     expect(onConnected).not.toHaveBeenCalled();
-    expect(buttonByText("Use saved subscription")).toBeDefined();
+    expect(buttonByText("使用已保存的订阅")).toBeDefined();
   });
 });
 
@@ -688,7 +688,7 @@ describe("ProviderAuthStep cancellation, retry CTA, and draft invalidation", () 
     await vi.waitFor(() => expect(onConnected).toHaveBeenCalledTimes(1));
     render("The claude CLI was not found on this host.");
 
-    const connectBtn = buttonByText("Connect");
+    const connectBtn = buttonByText("连接");
     expect(connectBtn).toBeDefined();
     expect(connectBtn!.disabled).toBe(false);
     flushSync(() => connectBtn!.click());
@@ -715,10 +715,10 @@ describe("ProviderAuthStep cancellation, retry CTA, and draft invalidation", () 
       );
     });
 
-    flushSync(() => buttonByText("Use API key instead")!.click());
+    flushSync(() => buttonByText("改用 API 密钥")!.click());
     expect(onDraftChanged).toHaveBeenCalledTimes(1);
 
-    const input = host.querySelector('input[type="password"], input[aria-label="API key"]') as HTMLInputElement;
+    const input = host.querySelector('input[type="password"], input[aria-label="API 密钥"]') as HTMLInputElement;
     expect(input).not.toBeNull();
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     flushSync(() => {

@@ -53,14 +53,14 @@ function AgentRosterColumnSettings({
             variant="ghost"
             size="icon-xs"
             className="task-list-settings-trigger"
-            aria-label="Columns"
+            aria-label="列"
           >
             <Ellipsis aria-hidden />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="task-list-options" aria-label="Columns">
+        <DropdownMenuContent align="end" className="task-list-options" aria-label="列">
           <DropdownMenuLabel asChild>
-            <FlyoutHeader className="task-list-options-heading">Columns</FlyoutHeader>
+            <FlyoutHeader className="task-list-options-heading">列</FlyoutHeader>
           </DropdownMenuLabel>
           <FlyoutOptions className="task-list-options-items">
             {agentRosterColumns.map((column) => (
@@ -81,7 +81,7 @@ function AgentRosterColumnSettings({
                 onResetDefaults();
               }}
             >
-              Reset defaults
+              恢复默认
             </DropdownMenuItem>
           </FlyoutOptions>
         </DropdownMenuContent>
@@ -154,7 +154,7 @@ export function AgentBulkRoster({ companyId, agents, visibleAgents, renderAgent,
       // The display cache excludes private runtime fields. Only complete,
       // freshly authorized agents can become the editor's optimistic base.
       if (complete.some(a => a.companyId !== companyId || bulkAgentHarness(a) !== harness || bulkAgentDisabledReason(a, cloud, harnessPolicy))) {
-        setOpenError("The selected agents changed. Refresh the roster and select them again.");
+        setOpenError("所选 Agent 已变化，请刷新列表后重新选择。");
         return;
       }
       setEditing(complete);
@@ -164,37 +164,37 @@ export function AgentBulkRoster({ companyId, agents, visibleAgents, renderAgent,
   }
 
   return <div className="space-y-4">
-    {createPortal(<div role="region" aria-label="Bulk actions" aria-hidden={selectedAgents.length === 0} inert={selectedAgents.length === 0}
+    {createPortal(<div role="region" aria-label="批量操作" aria-hidden={selectedAgents.length === 0} inert={selectedAgents.length === 0}
       data-state={selectedAgents.length > 0 ? "open" : "closed"} className="agent-selection-bar flex flex-wrap items-center gap-3 rounded-lg border bg-background p-3">
-      <span className="text-sm font-medium">{actionAgents.length} selected</span>
-      {hidden > 0 && <span className="text-xs text-muted-foreground">{hidden} hidden by filters</span>}
-      {groups.length > 1 && <span className="text-xs text-muted-foreground">Choose a harness to edit</span>}
+      <span className="text-sm font-medium">已选择 {actionAgents.length} 个</span>
+      {hidden > 0 && <span className="text-xs text-muted-foreground">{hidden} 个被筛选隐藏</span>}
+      {groups.length > 1 && <span className="text-xs text-muted-foreground">请选择要编辑的 Harness</span>}
       <div className="flex flex-1 flex-wrap items-center justify-end gap-2">{groups.map(h => <Button key={h} size="sm" variant="outline" disabled={opening} onClick={() => void openEditor(h)}>
-        <Pencil className="size-3.5" aria-hidden />{groups.length === 1 ? "Edit connection & model" : `Edit ${actionAgents.filter(a => bulkAgentHarness(a) === h).length} ${getAdapterLabel(h)}`}
-      </Button>)}<Button size="icon-sm" variant="ghost" aria-label="Clear selection" onClick={() => changeSelection([])}><X className="size-4" /></Button></div>
+        <Pencil className="size-3.5" aria-hidden />{groups.length === 1 ? "编辑连接与模型" : `编辑 ${actionAgents.filter(a => bulkAgentHarness(a) === h).length} 个 ${getAdapterLabel(h)}`}
+      </Button>)}<Button size="icon-sm" variant="ghost" aria-label="清除选择" onClick={() => changeSelection([])}><X className="size-4" /></Button></div>
     </div>, document.body)}
-    {opening && <p role="status" className="text-sm text-muted-foreground">Loading current agent settings…</p>}
+    {opening && <p role="status" className="text-sm text-muted-foreground">正在加载当前 Agent 设置…</p>}
     {openError && <p role="alert" className="text-sm text-destructive">{openError}</p>}
     {userDirectoryFailed && (
       <QueryErrorState
         size="inline"
         error={userDirectoryView.error}
-        action="load creator details"
+        action="加载创建者详情"
         onRetry={userDirectoryView.retry}
         retrying={userDirectoryView.isFetching}
       />
     )}
     {notice && <p role="status" className="flex items-center gap-2 text-sm"><Check className="size-4" aria-hidden />{notice}</p>}
-    <div className="overflow-x-auto"><table aria-label="Agent roster" className="agent-roster w-full text-left text-sm">
+    <div className="overflow-x-auto"><table aria-label="Agent 列表" className="agent-roster w-full text-left text-sm">
       <thead className="text-xs text-muted-foreground [&_th]:px-3 [&_th]:py-3 [&_th]:font-normal"><tr>
-        <th className="w-10"><Checkbox aria-label="Select all visible editable agents" checked={all ? true : some ? "indeterminate" : false} disabled={!selectable.length} onCheckedChange={toggleAll} /></th>
-        <th scope="col">{visible.length} {visible.length === 1 ? "agent" : "agents"}</th>
-        {renderChat && <th scope="col"><span className="sr-only">Chat</span></th>}
-        {visibleColumnSet.has("status") && <th scope="col">Status</th>}
+        <th className="w-10"><Checkbox aria-label="选择所有可见且可编辑的 Agent" checked={all ? true : some ? "indeterminate" : false} disabled={!selectable.length} onCheckedChange={toggleAll} /></th>
+        <th scope="col">{visible.length} 个 Agent</th>
+        {renderChat && <th scope="col"><span className="sr-only">对话</span></th>}
+        {visibleColumnSet.has("status") && <th scope="col">状态</th>}
         {visibleColumnSet.has("harness") && <th scope="col">Harness</th>}
-        {visibleColumnSet.has("model") && <th scope="col">Default model</th>}
-        {visibleColumnSet.has("connection") && <th scope="col">Connection</th>}
-        {showCreatedBy && <th scope="col">Created by</th>}
+        {visibleColumnSet.has("model") && <th scope="col">默认模型</th>}
+        {visibleColumnSet.has("connection") && <th scope="col">连接</th>}
+        {showCreatedBy && <th scope="col">创建者</th>}
         <th scope="col" className="w-10 text-right">
           <AgentRosterColumnSettings
             visibleColumnSet={visibleColumnSet}
@@ -209,7 +209,7 @@ export function AgentBulkRoster({ companyId, agents, visibleAgents, renderAgent,
           ? resolveAgentCreatorProfile(agent.createdByUserId, userProfiles, directoryLoaded)
           : null;
         return <tr key={agent.id} data-state={selected.includes(agent.id) ? "selected" : undefined} className="group/agent-row border-t border-border data-[state=selected]:bg-accent/30 hover:bg-accent/50 focus-within:bg-accent/50 [&_td]:px-3 [&_td]:align-middle">
-        <td title={bulkAgentDisabledReason(agent, cloud, harnessPolicy)}><Checkbox aria-label={`Select ${agent.name}`} checked={selectedAgents.some(a => a.id === agent.id)} disabled={!!bulkAgentDisabledReason(agent, cloud, harnessPolicy)} onCheckedChange={value => changeSelection(value ? [...new Set([...selected, agent.id])] : selected.filter(id => id !== agent.id))} /></td>
+        <td title={bulkAgentDisabledReason(agent, cloud, harnessPolicy)}><Checkbox aria-label={`选择 ${agent.name}`} checked={selectedAgents.some(a => a.id === agent.id)} disabled={!!bulkAgentDisabledReason(agent, cloud, harnessPolicy)} onCheckedChange={value => changeSelection(value ? [...new Set([...selected, agent.id])] : selected.filter(id => id !== agent.id))} /></td>
         <td className="min-w-64 p-0">{renderAgent(agent)}</td>
         {renderChat && <td>{renderChat(agent)}</td>}
         {visibleColumnSet.has("status") && <td>{renderStatus ? renderStatus(agent) : <AgentStatusBadge status={agent.status} />}</td>}
@@ -226,7 +226,7 @@ export function AgentBulkRoster({ companyId, agents, visibleAgents, renderAgent,
                 className={creator.isFormerMember ? "max-w-44 text-muted-foreground" : "max-w-44"}
               />
             ) : userDirectoryFailed && agent.createdByUserId ? (
-              <span className="text-muted-foreground">Could not load</span>
+              <span className="text-muted-foreground">无法加载</span>
             ) : (
               <span className="text-muted-foreground">—</span>
             )}
@@ -236,12 +236,12 @@ export function AgentBulkRoster({ companyId, agents, visibleAgents, renderAgent,
       </tr>;
       })}</tbody>
     </table></div>
-    {!visible.length && <p className="py-8 text-center text-sm text-muted-foreground">No agents match these filters.</p>}
-    {editing && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading editor…</p>}><AgentBulkSettingsSheet companyId={companyId} agents={editing} totalSelected={selectedAgents.length} onClose={(updatedIds, complete) => {
+    {!visible.length && <p className="py-8 text-center text-sm text-muted-foreground">没有符合这些筛选条件的 Agent。</p>}
+    {editing && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">正在加载编辑器…</p>}><AgentBulkSettingsSheet companyId={companyId} agents={editing} totalSelected={selectedAgents.length} onClose={(updatedIds, complete) => {
       setEditing(null);
       if (updatedIds.length) {
         changeSelection(ids => ids.filter(id => !(complete ? editing.map(a => a.id) : updatedIds).includes(id)));
-        setNotice(`Updated ${updatedIds.length} ${getAdapterLabel(bulkAgentHarness(editing[0]))} ${updatedIds.length === 1 ? "agent" : "agents"}.`);
+        setNotice(`已更新 ${updatedIds.length} 个 ${getAdapterLabel(bulkAgentHarness(editing[0]))} Agent。`);
       }
     }} /></Suspense>}
   </div>;

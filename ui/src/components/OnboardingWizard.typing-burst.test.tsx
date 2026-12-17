@@ -122,9 +122,9 @@ describe("OnboardingWizard connect step typing", () => {
     );
 
     (await waitFor(() => button("Claude"), "the Claude tile")).click();
-    (await waitFor(() => button("Use API key instead"), "the API key link")).click();
+    (await waitFor(() => button("改用 API 密钥"), "the API key link")).click();
     const field = await waitFor(
-      () => document.querySelector<HTMLInputElement>('input[aria-label="API key"]'),
+      () => document.querySelector<HTMLInputElement>('input[aria-label="API 密钥"]'),
       "the API key field",
     );
 
@@ -140,6 +140,6 @@ describe("OnboardingWizard connect step typing", () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
 
     expect(reported.map(String)).toEqual([]);
-    expect(document.querySelector<HTMLInputElement>('input[aria-label="API key"]')?.value).toBe(key);
+    expect(document.querySelector<HTMLInputElement>('input[aria-label="API 密钥"]')?.value).toBe(key);
   }, 20_000);
 });

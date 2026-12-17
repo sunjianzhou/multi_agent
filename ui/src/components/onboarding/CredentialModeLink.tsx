@@ -18,8 +18,8 @@ import { LINK_LABEL_FADE_IN, LINK_LABEL_FADE_OUT } from "./onboarding-motion";
  */
 
 const LINK_LABEL: Record<CredentialMode, string> = {
-  subscription: "Use subscription instead",
-  api: "Use API key instead",
+  subscription: "改用订阅",
+  api: "改用 API 密钥",
 };
 const NATIVE_MODES: CredentialMode[] = ["subscription", "api"];
 

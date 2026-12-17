@@ -102,15 +102,15 @@ it("links task, run, and routine destinations independently and hides private ta
   expect(assignment.querySelector("time")?.dateTime).toBe(startedAt.toISOString());
   expect(links(assignment)).toEqual([
     ["PAP-1", "/issues/PAP-1"],
-    ["Run dce9239b", "/agents/agent/runs/dce9239b-assignment"],
-    ["Assignment", "/issues/PAP-1"],
+    ["运行 dce9239b", "/agents/agent/runs/dce9239b-assignment"],
+    ["任务分配", "/issues/PAP-1"],
   ]);
-  expect(links(automation)).toContainEqual(["Automation", "/routines/routine"]);
-  expect(links(reassignment)).toContainEqual(["Assignment", "/issues/PAP-2"]);
+  expect(links(automation)).toContainEqual(["自动化", "/routines/routine"]);
+  expect(links(reassignment)).toContainEqual(["任务分配", "/issues/PAP-2"]);
   expect(links(privateRun)).toEqual([]);
-  expect(onDemand.textContent).toContain("On-demand");
+  expect(onDemand.textContent).toContain("按需");
   expect(links(onDemand)).toEqual([
-    ["Run ace9239b", "/agents/agent/runs/ace9239b-on-demand"],
+    ["运行 ace9239b", "/agents/agent/runs/ace9239b-on-demand"],
   ]);
   expect(issuesApi.listCompact).toHaveBeenCalledTimes(1);
   expect(issuesApi.listCompact).toHaveBeenCalledWith(companyId, expect.objectContaining({ ids: [ordinaryId, routineTaskId] }), expect.anything());
@@ -183,9 +183,9 @@ it("keeps tasks from the successful batch visible and retries the failed batch",
 
   const { container } = await renderRuns(runs);
   await waitForRow(container, 0, "History task 1");
-  await waitForRow(container, 100, "Task unavailable");
+  await waitForRow(container, 100, "任务不可用");
   const retry = container.querySelector<HTMLButtonElement>('[role="alert"] button');
-  expect(retry?.textContent).toBe("Retry");
+  expect(retry?.textContent).toBe("重试");
   await act(async () => retry?.click());
   await waitForRow(container, 100, "History task 101");
   expect(container.querySelector('[role="alert"]')).toBeNull();
@@ -306,19 +306,19 @@ it("seeds task titles and routine links immediately from cached company queries 
   expect(initialRows[0]?.querySelector("a")?.getAttribute("href")).toBe("/issues/TASK-10");
   expect(initialRows[1]?.querySelector("p")?.textContent).toBe("Cached routine execution");
   expect([...initialRows[1]!.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")])).toContainEqual([
-    "Automation",
+    "自动化",
     "/routines/routine-nightly",
   ]);
   expect(initialRows[2]?.querySelector("p")?.textContent).toBe("Cached core routine task");
   expect([...initialRows[2]!.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")])).toContainEqual([
-    "Automation",
+    "自动化",
     "/routines/routine-core",
   ]);
   expect(initialRows[3]?.querySelector("p")?.textContent).toBe("Cached identifier core task");
   expect(initialRows[3]?.querySelector("a")?.getAttribute("href")).toBe("/issues/TASK-26");
   expect(initialRows[4]?.querySelector("p")?.textContent).toBe("Cached summary task");
   // Uncached (or foreign-company) task still shows "Loading task…" while in-flight.
-  expect(initialRows[5]?.querySelector("p")?.textContent).toBe("Loading task…");
+  expect(initialRows[5]?.querySelector("p")?.textContent).toBe("正在加载任务…");
   expect(capturedSignal).toBeInstanceOf(AbortSignal);
   expect(capturedSignal?.aborted).toBe(false);
 

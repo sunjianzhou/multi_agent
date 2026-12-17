@@ -23,25 +23,25 @@ import { formatDate } from "@/lib/utils";
 import { syncAgentRouteAfterRename } from "./agent-route";
 
 const KEY_LABELS: Record<string, string> = {
-  name: "name",
-  title: "title",
-  role: "role",
-  reportsTo: "reporting line",
-  capabilities: "capabilities",
-  adapterType: "harness",
-  adapterConfig: "harness settings",
-  runtimeConfig: "runtime settings",
-  budgetMonthlyCents: "budget",
-  permissions: "permissions",
-  metadata: "metadata",
+  name: "名称",
+  title: "职位",
+  role: "角色",
+  reportsTo: "汇报关系",
+  capabilities: "能力",
+  adapterType: "Harness",
+  adapterConfig: "Harness 设置",
+  runtimeConfig: "运行时设置",
+  budgetMonthlyCents: "预算",
+  permissions: "权限",
+  metadata: "元数据",
 };
 
 export function revisionSummary(revision: Pick<AgentConfigRevision, "changedKeys" | "rolledBackFromRevisionId">): string {
-  if (revision.rolledBackFromRevisionId) return "Restored an earlier version";
-  if (revision.changedKeys.length === 0) return "Saved with no tracked changes";
+  if (revision.rolledBackFromRevisionId) return "恢复了较早版本";
+  if (revision.changedKeys.length === 0) return "已保存，无跟踪的更改";
   const labels = revision.changedKeys.map((key) => KEY_LABELS[key] ?? key);
-  const sentence = labels.length === 1 ? labels[0] : `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
-  return `Changed ${sentence}`;
+  const sentence = labels.length === 1 ? labels[0] : `${labels.slice(0, -1).join("、")} 和 ${labels[labels.length - 1]}`;
+  return `更改了 ${sentence}`;
 }
 
 function useRevisionAuthor(agent: AgentDetailRecord, companyId: string | undefined) {
@@ -55,13 +55,13 @@ function useRevisionAuthor(agent: AgentDetailRecord, companyId: string | undefin
   });
   return (revision: AgentConfigRevision) => {
     if (revision.createdByAgentId) {
-      return agents?.find((candidate) => candidate.id === revision.createdByAgentId)?.name ?? "An agent";
+      return agents?.find((candidate) => candidate.id === revision.createdByAgentId)?.name ?? "某个 Agent";
     }
     if (revision.createdByUserId) {
       const entry = directory?.users.find((candidate) => candidate.principalId === revision.createdByUserId);
-      return entry?.user?.name?.trim() || entry?.user?.email || (revision.createdByUserId === "local-board" ? "Local user" : "Former member");
+      return entry?.user?.name?.trim() || entry?.user?.email || (revision.createdByUserId === "local-board" ? "本地用户" : "前成员");
     }
-    return "Unknown";
+    return "未知";
   };
 }
 
@@ -99,28 +99,28 @@ export function AgentHistoryDialog({
   const restoreError = rollback.error
     ? rollback.error instanceof Error && rollback.error.message
       ? rollback.error.message
-      : "Could not restore that version."
+      : "无法恢复该版本。"
     : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-(--agent-detail-dialog-max-h) flex-col gap-5 sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle className="text-base">Agent history</DialogTitle>
-          <DialogDescription>Every saved change to {agent.name}&rsquo;s identity and configuration. Restore any version.</DialogDescription>
+          <DialogTitle className="text-base">Agent 历史</DialogTitle>
+          <DialogDescription>{agent.name} 的身份与配置的每次保存变更。可恢复任意版本。</DialogDescription>
         </DialogHeader>
         {error ? (
-          <p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : "Could not load agent history."}</p>
+          <p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : "无法加载 Agent 历史。"}</p>
         ) : isLoading ? (
-          <p role="status" className="text-sm text-muted-foreground">Loading agent history…</p>
+          <p role="status" className="text-sm text-muted-foreground">正在加载 Agent 历史…</p>
         ) : (revisions ?? []).length === 0 ? (
-          <p className="text-sm text-muted-foreground">No saved changes yet.</p>
+          <p className="text-sm text-muted-foreground">尚无保存的更改。</p>
         ) : (
           <div className="min-h-0 overflow-y-auto rounded-lg border border-border">
             <div className={`${agentTableHeadClass} grid-cols-(--agent-detail-history-cols)`}>
-              <span>Configuration</span>
-              <span>Team member</span>
-              <span>Date configured</span>
+              <span>配置</span>
+              <span>团队成员</span>
+              <span>配置日期</span>
               <span aria-hidden />
             </div>
             {(revisions ?? []).map((revision) => (
@@ -150,7 +150,7 @@ export function AgentHistoryDialog({
                   disabled={rollback.isPending}
                 >
                   <RotateCcw />
-                  Restore
+                  恢复
                 </Button>
               </div>
             ))}
@@ -163,17 +163,17 @@ export function AgentHistoryDialog({
       <AlertDialog open={pending !== null} onOpenChange={(next) => (next ? undefined : setPending(null))}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Restore this version?</AlertDialogTitle>
+            <AlertDialogTitle>恢复此版本？</AlertDialogTitle>
             <AlertDialogDescription>
               {pending
-                ? `Continuing will restore ${agent.name}’s identity and configuration to the version saved on ${formatDate(pending.createdAt)}. Anything changed since then will be replaced. The current version stays in Agent history.`
+                ? `继续操作会将 ${agent.name} 的身份与配置恢复为 ${formatDate(pending.createdAt)} 保存的版本。此后所做的任何更改都将被替换。当前版本仍保留在 Agent 历史中。`
                 : null}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {pending ? (
             <div className="flex flex-col gap-2 rounded-lg bg-(--agent-detail-tile) p-4">
               <span className="text-xs text-muted-foreground">
-                {formatDate(pending.createdAt)} · By: {authorOf(pending)}
+                {formatDate(pending.createdAt)} · 操作者：{authorOf(pending)}
               </span>
               <span className="text-sm text-foreground">{revisionSummary(pending)}</span>
               {pending.changedKeys.length > 0 ? (
@@ -191,7 +191,7 @@ export function AgentHistoryDialog({
             <p role="alert" className="text-sm text-destructive">{restoreError}</p>
           ) : null}
           <AlertDialogFooter className="sm:justify-between">
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>取消</AlertDialogCancel>
             <AlertDialogAction
               disabled={rollback.isPending}
               onClick={(event) => {
@@ -200,7 +200,7 @@ export function AgentHistoryDialog({
               }}
             >
               <RotateCcw />
-              {rollback.isPending ? "Restoring…" : "Restore version"}
+              {rollback.isPending ? "正在恢复…" : "恢复版本"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

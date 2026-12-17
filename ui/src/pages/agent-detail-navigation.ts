@@ -26,31 +26,31 @@ export const AGENT_DETAIL_NAVIGATION: ReadonlyArray<{
   {
     label: "Agent",
     items: [
-      { value: "overview", label: "Overview" },
-      { value: "instructions", label: "Identity" },
-      { value: "runtime", label: "Harness / Runtime" },
-      { value: "secrets", label: "Secrets & variables" },
-      { value: "permissions", label: "Permissions / Trust" },
-      { value: "advanced", label: "Advanced" },
+      { value: "overview", label: "概览" },
+      { value: "instructions", label: "身份与指令" },
+      { value: "runtime", label: "Harness / 运行时" },
+      { value: "secrets", label: "密钥与变量" },
+      { value: "permissions", label: "权限 / 信任" },
+      { value: "advanced", label: "高级" },
     ],
   },
   {
-    label: "Audit",
+    label: "审计",
     items: [
-      { value: "activity", label: "Activity" },
-      { value: "runs", label: "Runs" },
-      { value: "costs", label: "Costs" },
-      { value: "budgets", label: "Budgets" },
+      { value: "activity", label: "活动" },
+      { value: "runs", label: "运行" },
+      { value: "costs", label: "成本" },
+      { value: "budgets", label: "预算" },
     ],
   },
 ] as const;
 
 const HIDDEN_VIEW_LABELS: Partial<Record<AgentLocalDetailView, string>> = {
-  skills: "Skills",
-  tools: "Tools",
-  channels: "Channels",
-  "api-keys": "API Keys",
-  revisions: "Agent history",
+  skills: "技能",
+  tools: "工具",
+  channels: "渠道",
+  "api-keys": "API 密钥",
+  revisions: "Agent 历史",
 };
 
 export const AGENT_AUDIT_VIEWS: ReadonlySet<AgentLocalDetailView> = new Set(["activity", "runs", "costs", "budgets"]);
@@ -61,7 +61,7 @@ export function isAgentAuditView(view: AgentDetailView): view is AgentAuditView 
 
 export function agentDetailViewLabel(view: AgentLocalDetailView): string {
   const item = AGENT_DETAIL_NAVIGATION.flatMap((section) => section.items).find((entry) => entry.value === view);
-  return item?.label ?? HIDDEN_VIEW_LABELS[view] ?? "Overview";
+  return item?.label ?? HIDDEN_VIEW_LABELS[view] ?? "概览";
 }
 
 export function parseAgentDetailView(value: string | null): AgentLocalDetailView {

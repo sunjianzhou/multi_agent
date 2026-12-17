@@ -742,7 +742,7 @@ export function ProposalActions({
       disabled={disabled || blocked}
       onClick={() => onApprove(proposal)}
     >
-      Approve
+      批准
     </Button>
   );
   return (
@@ -754,7 +754,7 @@ export function ProposalActions({
               <span tabIndex={0}>{approveButton}</span>
             </TooltipTrigger>
             <TooltipContent className="max-w-72">
-              {proposal.approveBlockReason ?? "You don’t have permission to approve this."}
+              {proposal.approveBlockReason ?? "你没有批准此提案的权限。"}
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -768,7 +768,7 @@ export function ProposalActions({
         disabled={disabled}
         onClick={() => onReject(proposal)}
       >
-        Reject
+        拒绝
       </Button>
     </div>
   );

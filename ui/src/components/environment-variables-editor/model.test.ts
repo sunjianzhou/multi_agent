@@ -163,17 +163,17 @@ describe("validateName", () => {
 
   it("flags invalid charset", () => {
     expect(validateName("1BAD", new Set(), reserved)?.level).toBe("error");
-    expect(validateName("has-dash", new Set(), reserved)?.message).toMatch(/letters, digits/);
+    expect(validateName("has-dash", new Set(), reserved)?.message).toMatch(/字母、数字/);
   });
 
   it("flags duplicates as errors", () => {
-    expect(validateName("DUP", new Set(["DUP"]), reserved)).toEqual({ level: "error", message: "Duplicate name" });
+    expect(validateName("DUP", new Set(["DUP"]), reserved)).toEqual({ level: "error", message: "名称重复" });
   });
 
   it("flags reserved prefixes as warnings", () => {
     const issue = validateName("PAPERCLIP_HOME", new Set(), reserved);
     expect(issue?.level).toBe("warn");
-    expect(issue?.message).toMatch(/Reserved prefix/);
+    expect(issue?.message).toMatch(/保留前缀/);
   });
 
   it("charset error takes precedence over reserved prefix", () => {

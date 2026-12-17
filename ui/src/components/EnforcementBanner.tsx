@@ -151,15 +151,12 @@ export function EnforcementBanner(props: EnforcementBannerProps) {
       <div className="min-w-0 flex-1">
         {variant === "denied-detected" ? (
           <p>
-            <span className="font-medium">{computedCount}</span> governed tool call
-            {computedCount === 1 ? " was" : "s were"} denied or failed in the last hour. Access is enforced
-            server-side by the tool gateway — open the affected connector to review what was blocked and why.
+            最近一小时内，有 <span className="font-medium">{computedCount}</span> 次受治理的工具调用
+            被拒绝或失败。访问权限由工具网关在服务端强制执行——请打开受影响的连接器，查看被阻止的内容及原因。
           </p>
         ) : (
           <p>
-            Tool access is enforced server-side by the tool gateway. These screens configure and observe that
-            enforcement — they do not replace it. Agents see and call only the tools their profiles and policies
-            allow; everything else is denied by default.
+            工具访问权限由工具网关在服务端强制执行。这些页面用于配置和观察该强制机制——而非替代它。Agent 只能看到并调用其配置和策略允许的工具；其余一切默认均被拒绝。
           </p>
         )}
       </div>

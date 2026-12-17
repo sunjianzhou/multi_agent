@@ -18,7 +18,7 @@ import {
 
 describe("agent detail tabs", () => {
   it("exposes Secrets as its own route-backed tab", () => {
-    expect(AGENT_DETAIL_NAVIGATION.flatMap((section) => section.items.map((tab) => tab.label))).toContain("Secrets & variables");
+    expect(AGENT_DETAIL_NAVIGATION.flatMap((section) => section.items.map((tab) => tab.label))).toContain("密钥与变量");
     expect(parseAgentDetailView("secrets")).toBe("secrets");
   });
 

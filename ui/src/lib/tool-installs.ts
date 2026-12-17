@@ -56,4 +56,4 @@ export function autoExtendNotice(agentName: string): string {
 }
 
 export const INSTALLED_HINT =
-  "Has access — tick to load its tools into this agent's context.";
+  "有访问权限——勾选即可将其工具加载到此 Agent 的上下文中。";

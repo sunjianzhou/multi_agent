@@ -6,16 +6,16 @@ import { countSince, formatWindowCount } from "./overview-counts";
 
 describe("revisionSummary", () => {
   it("names the changed parts of the configuration in plain words", () => {
-    expect(revisionSummary({ changedKeys: ["adapterConfig"], rolledBackFromRevisionId: null })).toBe("Changed harness settings");
-    expect(revisionSummary({ changedKeys: ["name", "title"], rolledBackFromRevisionId: null })).toBe("Changed name and title");
+    expect(revisionSummary({ changedKeys: ["adapterConfig"], rolledBackFromRevisionId: null })).toBe("更改了 Harness 设置");
+    expect(revisionSummary({ changedKeys: ["name", "title"], rolledBackFromRevisionId: null })).toBe("更改了 名称 和 职位");
     expect(revisionSummary({ changedKeys: ["name", "runtimeConfig", "budgetMonthlyCents"], rolledBackFromRevisionId: null })).toBe(
-      "Changed name, runtime settings and budget",
+      "更改了 名称、运行时设置 和 预算",
     );
   });
 
   it("calls out restores and empty revisions", () => {
-    expect(revisionSummary({ changedKeys: ["adapterConfig"], rolledBackFromRevisionId: "rev-1" })).toBe("Restored an earlier version");
-    expect(revisionSummary({ changedKeys: [], rolledBackFromRevisionId: null })).toBe("Saved with no tracked changes");
+    expect(revisionSummary({ changedKeys: ["adapterConfig"], rolledBackFromRevisionId: "rev-1" })).toBe("恢复了较早版本");
+    expect(revisionSummary({ changedKeys: [], rolledBackFromRevisionId: null })).toBe("已保存，无跟踪的更改");
   });
 });
 

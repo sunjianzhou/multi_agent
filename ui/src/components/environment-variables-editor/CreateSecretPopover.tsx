@@ -104,17 +104,17 @@ export function SecretPopoverForm({
   );
 
   const nameError = (() => {
-    if (!trimmedName) return touched ? "Name is required" : null;
-    if (!SECRET_NAME_RE.test(trimmedName)) return "Use lowercase letters, digits and _";
+    if (!trimmedName) return touched ? "名称为必填项" : null;
+    if (!SECRET_NAME_RE.test(trimmedName)) return "请使用小写字母、数字和 _";
     if (hasNameCollision) {
-      return hasCollisionActions ? null : "A secret with this name already exists";
+      return hasCollisionActions ? null : "已存在同名密钥";
     }
     if (existingSecretNameSet.has(normalizedName)) {
-      return "A secret with this name already exists";
+      return "已存在同名密钥";
     }
     return null;
   })();
-  const valueError = value.length === 0 ? (touched ? "Value is required" : null) : null;
+  const valueError = value.length === 0 ? (touched ? "值为必填项" : null) : null;
   const canSubmit = !submitting && !hasNameCollision && trimmedName.length > 0 && value.length > 0 && !nameError;
 
   async function handleSubmit() {
@@ -125,7 +125,7 @@ export function SecretPopoverForm({
     try {
       await onSubmit(trimmedName, value);
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Failed to create secret");
+      setError(submitError instanceof Error ? submitError.message : "创建密钥失败");
       setSubmitting(false);
     }
   }
@@ -137,7 +137,7 @@ export function SecretPopoverForm({
     try {
       await onSelectExisting(matchingSecret);
     } catch (selectError) {
-      setError(selectError instanceof Error ? selectError.message : "Failed to bind existing secret");
+      setError(selectError instanceof Error ? selectError.message : "绑定现有密钥失败");
       setSubmitting(false);
     }
   }
@@ -149,13 +149,13 @@ export function SecretPopoverForm({
     try {
       await onRotateExisting(matchingSecret, value);
     } catch (rotateError) {
-      setError(rotateError instanceof Error ? rotateError.message : "Failed to save new secret version");
+      setError(rotateError instanceof Error ? rotateError.message : "保存新密钥版本失败");
       setSubmitting(false);
     }
   }
 
-  const ctaLabel = mode === "create" ? "Create & bind" : "Store & bind";
-  const heading = mode === "create" ? "Create secret" : "Store value as secret";
+  const ctaLabel = mode === "create" ? "创建并绑定" : "存储并绑定";
+  const heading = mode === "create" ? "创建密钥" : "将值存为密钥";
 
   return (
     <div className="w-72 space-y-3">
@@ -163,21 +163,21 @@ export function SecretPopoverForm({
         <PopoverTitle className="text-sm font-medium">{heading}</PopoverTitle>
         {mode === "store" ? (
           <PopoverDescription className="text-(length:--text-micro) text-muted-foreground">
-            Moves the typed value into an encrypted organization secret and binds{" "}
-            <span className="font-mono">{initialName || "this variable"}</span> to it.
+            将输入的值移入加密的组织密钥，并将{" "}
+            <span className="font-mono">{initialName || "此变量"}</span> 绑定到它。
           </PopoverDescription>
         ) : null}
       </div>
 
       <label className="block space-y-1">
-        <span className="text-(length:--text-micro) font-medium text-muted-foreground">Name</span>
+        <span className="text-(length:--text-micro) font-medium text-muted-foreground">名称</span>
         <input
           className={cn(fieldClass, nameError && "border-destructive focus-visible:ring-destructive/40")}
           value={name}
           autoFocus
           spellCheck={false}
           placeholder="secret_name"
-          aria-label="Secret name"
+          aria-label="密钥名称"
           aria-invalid={nameError ? true : undefined}
           onChange={(event) => {
             setName(event.target.value);
@@ -199,8 +199,7 @@ export function SecretPopoverForm({
           {ambiguousMatches.length > 1 ? (
             <>
               <p className="text-(length:--text-micro) text-foreground">
-                Multiple secrets match <span className="font-mono font-medium">{trimmedName}</span> with different
-                casing. Choose which secret to use, or enter a different name:
+                有多个大小写不同的密钥匹配 <span className="font-mono font-medium">{trimmedName}</span>。请选择要使用的密钥，或输入其他名称：
               </p>
               <div className="flex flex-col gap-1">
                 {ambiguousMatches.map((candidate) => {
@@ -232,16 +231,16 @@ export function SecretPopoverForm({
             <>
               {existingIsActive ? (
                 <p className="text-(length:--text-micro) text-foreground">
-                  <span className="font-mono font-medium">{matchingSecret.name}</span> already exists (v
-                  {matchingSecret.latestVersion}).{" "}
+                  <span className="font-mono font-medium">{matchingSecret.name}</span> 已存在（v
+                  {matchingSecret.latestVersion}）。{" "}
                   {canRotateExisting
-                    ? "Reuse it, save this value as a new version, or choose a different name."
-                    : "Reuse it or choose a different name."}
+                    ? "可以复用它、将此值保存为新版本，或选择其他名称。"
+                    : "可以复用它或选择其他名称。"}
                 </p>
               ) : (
                 <p className="text-(length:--text-micro) text-foreground">
-                  <span className="font-mono font-medium">{matchingSecret.name}</span> already exists, but it is{" "}
-                  {matchingSecret.status}. Re-enable it in Secrets before reusing it, or choose a different name.
+                  <span className="font-mono font-medium">{matchingSecret.name}</span> 已存在，但处于{" "}
+                  {matchingSecret.status} 状态。请先在密钥页面重新启用后再复用，或选择其他名称。
                 </p>
               )}
               <div className="flex flex-wrap gap-1.5">
@@ -253,7 +252,7 @@ export function SecretPopoverForm({
                     onClick={() => void handleUseExisting()}
                     disabled={submitting || !existingIsActive}
                   >
-                    Use existing secret
+                    使用现有密钥
                   </Button>
                 ) : null}
                 {canRotateExisting ? (
@@ -264,7 +263,7 @@ export function SecretPopoverForm({
                     disabled={submitting}
                   >
                     {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-                    Save as new version
+                    保存为新版本
                   </Button>
                 ) : null}
               </div>
@@ -274,7 +273,7 @@ export function SecretPopoverForm({
       ) : null}
 
       <label className="block space-y-1">
-        <span className="text-(length:--text-micro) font-medium text-muted-foreground">Value</span>
+        <span className="text-(length:--text-micro) font-medium text-muted-foreground">值</span>
         <div className="relative">
           <input
             className={cn(fieldClass, "pr-8", ANALYTICS_NO_CAPTURE_CLASS, valueError && "border-destructive focus-visible:ring-destructive/40")}
@@ -283,14 +282,14 @@ export function SecretPopoverForm({
             readOnly={mode === "store"}
             spellCheck={false}
             placeholder={mode === "create" ? "value" : undefined}
-            aria-label="Secret value"
+            aria-label="密钥值"
             aria-invalid={valueError ? true : undefined}
             onChange={mode === "create" ? (event) => setValue(event.target.value) : undefined}
           />
           <button
             type="button"
             className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
-            aria-label={reveal ? "Hide value" : "Show value"}
+            aria-label={reveal ? "隐藏值" : "显示值"}
             onClick={() => setReveal((prev) => !prev)}
           >
             {reveal ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -303,7 +302,7 @@ export function SecretPopoverForm({
 
       <div className="flex items-center justify-end gap-2 pt-0.5">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={submitting}>
-          Cancel
+          取消
         </Button>
         <Button type="button" size="sm" onClick={() => void handleSubmit()} disabled={!canSubmit}>
           {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}

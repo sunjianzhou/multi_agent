@@ -136,8 +136,8 @@ describe("AgentSecretAccessEditor component", () => {
       />,
     );
     expect(container.textContent).toContain("STRIPE_KEY");
-    expect(container.textContent).toContain("Env var");
-    expect(container.textContent).toContain("API access");
+    expect(container.textContent).toContain("环境变量");
+    expect(container.textContent).toContain("API 访问");
     expect(container.textContent).toContain("env.GH_TOKEN");
     expect(container.textContent).toContain("access.STRIPE");
   });
@@ -154,12 +154,12 @@ describe("AgentSecretAccessEditor component", () => {
 
     // "Add API access" appends an editable row.
     const addButton = [...container.querySelectorAll("button")].find(
-      (button) => button.textContent?.includes("Add API access"),
+      (button) => button.textContent?.includes("添加 API 访问"),
     )!;
     flushSync(() => addButton.click());
 
     // Type an alias.
-    const aliasInput = container.querySelector<HTMLInputElement>('input[aria-label="Access alias"]')!;
+    const aliasInput = container.querySelector<HTMLInputElement>('input[aria-label="访问别名"]')!;
     const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")!.set!;
     setter.call(aliasInput, "STRIPE");
     flushSync(() => aliasInput.dispatchEvent(new Event("input", { bubbles: true })));
@@ -190,14 +190,14 @@ describe("AgentSecretAccessEditor component", () => {
       const createButton = container.querySelector<HTMLButtonElement>('[data-testid="create-secret"]')!;
       flushSync(() => createButton.click());
       flushSync(() => vi.runAllTimers());
-      expect(document.body.textContent).toContain("Create secret");
+      expect(document.body.textContent).toContain("创建密钥");
 
       const pickerButton = container.querySelector<HTMLButtonElement>('[data-testid="pick-secret"]')!;
       pickerButton.focus();
       flushSync(() => {});
 
-      expect(document.body.textContent).toContain("Create secret");
-      expect(document.querySelector('input[aria-label="Secret name"]')).toBeTruthy();
+      expect(document.body.textContent).toContain("创建密钥");
+      expect(document.querySelector('input[aria-label="密钥名称"]')).toBeTruthy();
     } finally {
       vi.useRealTimers();
     }
@@ -248,18 +248,18 @@ describe("AgentSecretAccessEditor component", () => {
       />,
     );
 
-    expect(container.textContent).toContain("Proposed access");
+    expect(container.textContent).toContain("待审批访问");
     expect(container.textContent).toContain("STRIPE"); // alias + bound secret name
     expect(container.textContent).toContain("ClaudeCoder"); // proposer
 
     const approveButton = [...container.querySelectorAll("button")].find(
-      (button) => button.textContent?.trim() === "Approve",
+      (button) => button.textContent?.trim() === "批准",
     )!;
     flushSync(() => approveButton.click());
     expect(approved).toEqual(["prop-1"]);
 
     const rejectButton = [...container.querySelectorAll("button")].find(
-      (button) => button.textContent?.trim() === "Reject",
+      (button) => button.textContent?.trim() === "拒绝",
     )!;
     flushSync(() => rejectButton.click());
     expect(rejected).toEqual(["prop-1"]);
@@ -280,10 +280,10 @@ describe("AgentSecretAccessEditor component", () => {
 
     // Clarifies that processes/scripts will not see $NAME unless bound under Environment variables.
     expect(container.textContent).toMatch(/\$NAME|\$STRIPE_KEY/);
-    expect(container.textContent?.toLowerCase()).toContain("environment variables");
+    expect(container.textContent?.toLowerCase()).toContain("环境变量");
 
     const bindEnvButton = [...container.querySelectorAll<HTMLButtonElement>("button")].find((button) =>
-      button.textContent?.includes("Also bind as env var"),
+      button.textContent?.includes("同时绑定为环境变量"),
     );
     expect(bindEnvButton, "Also bind as env var action should render for API-only binding").toBeTruthy();
     flushSync(() => bindEnvButton!.click());
@@ -307,16 +307,16 @@ describe("AgentSecretAccessEditor component", () => {
     );
 
     const bindEnvButton = [...container.querySelectorAll<HTMLButtonElement>("button")].find((button) =>
-      button.textContent?.includes("Also bind as env var"),
+      button.textContent?.includes("同时绑定为环境变量"),
     )!;
     flushSync(() => bindEnvButton.click());
     // Must not silently overwrite the occupied env var.
     expect(boundEnv).toEqual([]);
-    expect(container.textContent).toContain("$STRIPE_KEY already exists");
+    expect(container.textContent).toContain("环境变量中已存在");
 
     // Option 1: pick the unused fallback name.
     const fallbackButton = [...container.querySelectorAll<HTMLButtonElement>("button")].find((button) =>
-      button.textContent?.includes("Bind as STRIPE_KEY_2"),
+      button.textContent?.includes("绑定为 STRIPE_KEY_2"),
     )!;
     flushSync(() => fallbackButton.click());
     expect(boundEnv).toEqual([{ envKey: "STRIPE_KEY_2", secretId: "s1", version: "latest" }]);
@@ -324,7 +324,7 @@ describe("AgentSecretAccessEditor component", () => {
     // Option 2: explicitly confirm replacing the occupied name.
     flushSync(() => bindEnvButton.click());
     const replaceButton = [...container.querySelectorAll<HTMLButtonElement>("button")].find((button) =>
-      button.textContent?.includes("Replace STRIPE_KEY"),
+      button.textContent?.includes("替换 STRIPE_KEY"),
     )!;
     flushSync(() => replaceButton.click());
     expect(boundEnv.at(-1)).toEqual({
@@ -353,7 +353,7 @@ describe("AgentSecretAccessEditor component", () => {
     );
 
     const bindEnvButton = [...container.querySelectorAll<HTMLButtonElement>("button")].find((button) =>
-      button.textContent?.includes("Also bind as env var"),
+      button.textContent?.includes("同时绑定为环境变量"),
     )!;
     flushSync(() => bindEnvButton.click());
     expect(boundEnv).toEqual([{ envKey: "NEW", secretId: "s1", version: 3 }]);
@@ -398,7 +398,7 @@ describe("AgentSecretAccessEditor component", () => {
     expect(readsAfterMount).toBeLessThanOrEqual(count * 4);
 
     // Typing into one alias input must not rescan secrets per row/summary.
-    const aliasInput = container.querySelector<HTMLInputElement>('input[aria-label="Access alias"]')!;
+    const aliasInput = container.querySelector<HTMLInputElement>('input[aria-label="访问别名"]')!;
     const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")!.set!;
     setter.call(aliasInput, "ALIAS_0_EDITED");
     flushSync(() => aliasInput.dispatchEvent(new Event("input", { bubbles: true })));

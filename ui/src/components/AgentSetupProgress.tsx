@@ -154,7 +154,7 @@ export function useAgentSetupProgress({
     expired,
     error: handoffQuery.error
       ? describeError(handoffQuery.error).body
-      : accountFailed ? "Paperclip couldn’t confirm who is signed in." : null,
+      : accountFailed ? "Paperclip 无法确认当前登录的账户。" : null,
     /** A refresh of the checklist failed; the last one stays on screen. */
     refreshError: query.error && progress ? describeError(query.error).body : null,
     retryRefresh: () => { void query.refetch(); },
@@ -171,14 +171,14 @@ export function agentSetupProgressInstructions(handoff: AgentSetupProgressHandof
   const checklist = JSON.stringify({ items: steps.map((step) => ({ key: step.key, title: step.title })) });
   const firstKey = steps[0]?.key ?? "step-1";
   return [
-    "Report your progress to Paperclip as you work, so I can follow along on the setup page. These requests only update this setup's checklist, and they stop working after a few hours. If one fails, keep going with the setup.",
+    "工作过程中向 Paperclip 报告你的进度，以便我在设置页面跟进。这些请求只会更新本次设置的清单，并会在几小时后失效。如果某个请求失败，请继续执行设置。",
     "",
-    "1. Before you start, set your checklist (one item per step; keys use lowercase letters, numbers, - and _). Change the steps if your plan differs:",
+    "1. 开始前先设置你的清单（每个步骤一项；键名使用小写字母、数字、- 和 _）。如果你的计划不同，可以更改步骤：",
     `   curl -sS -X PUT ${handoff.urls.checklist} ${auth} -d '${checklist}'`,
-    "2. When you start and finish each step, update it. status is in_progress, done or failed; detail is one short, optional sentence:",
+    "2. 开始和完成每个步骤时更新它。status 为 in_progress、done 或 failed；detail 是一句简短的可选说明：",
     `   curl -sS -X POST ${handoff.urls.item.replace("{key}", firstKey)} ${auth} -d '{"status":"in_progress"}'`,
-    `   (Use each step's own key in place of ${firstKey}.)`,
-    "3. When everything is finished, say so, with a one-line summary (status done or failed):",
+    `   （请用各步骤自己的 key 替换 ${firstKey}。）`,
+    "3. 全部完成后请告知，并附一行摘要（status 为 done 或 failed）：",
     `   curl -sS -X POST ${handoff.urls.finish} ${auth} -d '{"status":"done","summary":"…"}'`,
   ].join("\n");
 }
@@ -191,9 +191,9 @@ const ITEM_GLYPH: Record<AgentSetupProgressItemStatus, string> = {
 };
 const ITEM_LABEL: Record<AgentSetupProgressItemStatus, string | null> = {
   pending: null,
-  in_progress: "In progress",
-  done: "Done",
-  failed: "Failed",
+  in_progress: "进行中",
+  done: "已完成",
+  failed: "失败",
 };
 
 export interface AgentSetupProgressPanelProps {
@@ -225,10 +225,10 @@ export function AgentSetupProgressPanel({
   const items = progress?.items ?? [];
   const status = progress?.status ?? "waiting";
   const heading = status === "done"
-    ? `Your agent set up ${subject}`
+    ? `你的 Agent 已完成 ${subject} 的设置`
     : status === "failed"
-      ? `Your agent couldn’t finish setting up ${subject}`
-      : `Your agent is setting up ${subject}`;
+      ? `你的 Agent 未能完成 ${subject} 的设置`
+      : `你的 Agent 正在设置 ${subject}`;
 
   return (
     <section
@@ -239,14 +239,14 @@ export function AgentSetupProgressPanel({
     >
       <div className="space-y-1">
         <h3 id={headingId} className="text-sm font-medium text-foreground">
-          {expired ? "This setup prompt expired" : heading}
+          {expired ? "此设置提示已过期" : heading}
         </h3>
         <p className={cn("text-sm text-muted-foreground", ANALYTICS_MASK_CLASS)}>
           {expired
-            ? "Its progress link stopped working before your agent finished. Start again for a new prompt, then give it to your agent."
+            ? "在 Agent 完成前，其进度链接已失效。请重新开始以获取新的提示，然后交给你的 Agent。"
             : status === "waiting"
-            ? "Paste the prompt into your agent. Its steps appear here as it works."
-            : progress?.summary ?? (status === "done" ? "Every step is done." : "Keep your agent running; its steps update here.")}
+            ? "将提示粘贴给你的 Agent，它工作时的步骤会显示在这里。"
+            : progress?.summary ?? (status === "done" ? "所有步骤均已完成。" : "请保持 Agent 运行，其步骤会在此更新。")}
         </p>
       </div>
 
@@ -262,27 +262,27 @@ export function AgentSetupProgressPanel({
               </div>
               {ITEM_LABEL[item.status] ? (
                 <span className="shrink-0 text-xs text-muted-foreground">{ITEM_LABEL[item.status]}</span>
-              ) : <span className="sr-only">Not started</span>}
+              ) : <span className="sr-only">未开始</span>}
             </li>
           ))}
         </ol>
       ) : null}
 
       {progress && status !== "waiting" ? (
-        <p className="text-xs text-muted-foreground">Last update {timeAgo(progress.updatedAt)}</p>
+        <p className="text-xs text-muted-foreground">上次更新：{timeAgo(progress.updatedAt)}</p>
       ) : null}
       {refreshError ? (
         <p className="flex flex-wrap items-center gap-2 text-xs text-destructive" role="alert">
-          Couldn’t refresh your agent’s progress: {refreshError}
-          {onRetryRefresh ? <Button type="button" variant="outline" size="sm" onClick={onRetryRefresh}>Retry</Button> : null}
+          无法刷新 Agent 进度：{refreshError}
+          {onRetryRefresh ? <Button type="button" variant="outline" size="sm" onClick={onRetryRefresh}>重试</Button> : null}
         </p>
       ) : null}
       {(expired || status === "failed") && onRenew ? (
         <div className="space-y-1">
           {status === "failed" && !expired ? (
-            <p className="text-xs text-muted-foreground">Fix what stopped it, then start again for a new prompt.</p>
+            <p className="text-xs text-muted-foreground">修复导致中断的问题后，重新开始以获取新提示。</p>
           ) : null}
-          <Button type="button" variant="outline" size="sm" onClick={onRenew}>Start again</Button>
+          <Button type="button" variant="outline" size="sm" onClick={onRenew}>重新开始</Button>
         </div>
       ) : null}
     </section>

@@ -44,11 +44,11 @@ export function deliveryModeLabel(mode: SecretDeliveryMode): string {
 export function deliveryModeDescription(mode: SecretDeliveryMode): string {
   switch (mode) {
     case "env":
-      return "Injected as an environment variable at run start.";
+      return "在运行时作为环境变量注入。";
     case "api":
-      return "Fetched on demand via the run-bound agent API. Not injected as a $NAME environment variable.";
+      return "通过绑定到运行的 Agent API 按需获取。不会作为 $NAME 环境变量注入。";
     default:
-      return "Provided through adapter configuration.";
+      return "通过适配器配置提供。";
   }
 }
 

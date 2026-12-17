@@ -40,9 +40,9 @@ describe("ProviderApiKeyField", () => {
       availableAdapterTypes: ALL_SOURCES,
     });
 
-    expect(container!.textContent).toContain("That looks like an Anthropic API key.");
+    expect(container!.textContent).toContain("这看起来是 Anthropic API 密钥。");
     const switchButton = container!.querySelector("button");
-    expect(switchButton?.textContent).toBe("Switch to Anthropic");
+    expect(switchButton?.textContent).toBe("切换到 Anthropic");
     flushSync(() => switchButton!.click());
     expect(onSwitchProvider).toHaveBeenCalledWith("claude_local");
   });
@@ -58,9 +58,8 @@ describe("ProviderApiKeyField", () => {
       availableAdapterTypes: new Set(["claude_local", "codex_local"]),
     });
 
-    expect(container!.textContent).toContain(
-      "That looks like an xAI API key. xAI is not available on this instance.",
-    );
+    expect(container!.textContent).toContain("这看起来是 xAI API 密钥。");
+    expect(container!.textContent).toContain("此实例不支持 xAI。");;
     expect(container!.querySelector("button")).toBeNull();
   });
 
@@ -92,9 +91,8 @@ describe("ProviderApiKeyField", () => {
       availableAdapterTypes: new Set(["codex_local", "grok_local"]),
     });
 
-    expect(container!.textContent).toContain(
-      "That looks like an Anthropic API key. Anthropic is not available on this instance.",
-    );
+    expect(container!.textContent).toContain("这看起来是 Anthropic API 密钥。");
+    expect(container!.textContent).toContain("此实例不支持 Anthropic。");;
     expect(container!.querySelector("button")).toBeNull();
     expect(onSwitchProvider).not.toHaveBeenCalled();
   });
@@ -128,6 +126,6 @@ describe("ProviderApiKeyField", () => {
 
     const link = container!.querySelector("a");
     expect(link?.getAttribute("href")).toBe("https://platform.openai.com/api-keys");
-    expect(link?.textContent).toBe("Open OpenAI API keys");
+    expect(link?.textContent).toBe("打开 OpenAI API 密钥");
   });
 });

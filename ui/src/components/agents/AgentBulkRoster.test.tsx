@@ -145,12 +145,12 @@ describe("AgentBulkRoster column picker and Created by column", () => {
     ]);
 
     expect(columnHeaders()).toEqual([
-      "4 agents",
-      "Status",
+      "4 个 Agent",
+      "状态",
       "Harness",
-      "Default model",
-      "Connection",
-      "Created by",
+      "默认模型",
+      "连接",
+      "创建者",
     ]);
 
     const rows = [...container.querySelectorAll("tbody tr")];
@@ -159,7 +159,7 @@ describe("AgentBulkRoster column picker and Created by column", () => {
     expect(rows[0].querySelector("[data-slot='avatar']")).not.toBeNull();
     expect(rows[1].textContent).toContain("bob@example.com");
     expect(rows[1].querySelector("[data-slot='avatar-fallback']")?.textContent).toBe("BO");
-    expect(rows[2].textContent).toContain("Former member");
+    expect(rows[2].textContent).toContain("前成员");
     expect(rows[3].textContent).toContain("—");
   });
 
@@ -167,7 +167,7 @@ describe("AgentBulkRoster column picker and Created by column", () => {
     const agents = [makeAgent({ id: "agent-1", name: "Alpha", createdByUserId: "user-alice" })];
     await renderRoster(agents, "company-1");
 
-    const trigger = container.querySelector<HTMLButtonElement>("button[aria-label='Columns']");
+    const trigger = container.querySelector<HTMLButtonElement>("button[aria-label='列']");
     expect(trigger).not.toBeNull();
 
     // Open the Radix dropdown menu via pointerdown + click.
@@ -178,17 +178,17 @@ describe("AgentBulkRoster column picker and Created by column", () => {
 
     const menuItems = [...document.body.querySelectorAll<HTMLElement>("[role='menuitemcheckbox']")];
     expect(menuItems.map((el) => el.textContent?.trim())).toEqual([
-      "Status",
+      "状态",
       "Harness",
-      "Default model",
-      "Connection",
-      "Created by",
+      "默认模型",
+      "连接",
+      "创建者",
     ]);
     expect(menuItems.every((el) => el.getAttribute("aria-checked") === "true")).toBe(true);
 
     // Hide "Harness" and "Created by".
     const harnessItem = menuItems.find((el) => el.textContent?.trim() === "Harness")!;
-    const createdByItem = menuItems.find((el) => el.textContent?.trim() === "Created by")!;
+    const createdByItem = menuItems.find((el) => el.textContent?.trim() === "创建者")!;
     await act(async () => {
       harnessItem.click();
     });
@@ -197,10 +197,10 @@ describe("AgentBulkRoster column picker and Created by column", () => {
     });
 
     expect(columnHeaders()).toEqual([
-      "1 agent",
-      "Status",
-      "Default model",
-      "Connection",
+      "1 个 Agent",
+      "状态",
+      "默认模型",
+      "连接",
     ]);
 
     // Remount same company: preference persists.
@@ -209,43 +209,43 @@ describe("AgentBulkRoster column picker and Created by column", () => {
     });
     await renderRoster(agents, "company-1");
     expect(columnHeaders()).toEqual([
-      "1 agent",
-      "Status",
-      "Default model",
-      "Connection",
+      "1 个 Agent",
+      "状态",
+      "默认模型",
+      "连接",
     ]);
 
     // Different company still has default columns.
     await renderRoster(agents, "company-2");
     expect(columnHeaders()).toEqual([
-      "1 agent",
-      "Status",
+      "1 个 Agent",
+      "状态",
       "Harness",
-      "Default model",
-      "Connection",
-      "Created by",
+      "默认模型",
+      "连接",
+      "创建者",
     ]);
 
     // Return to company-1 and reset defaults.
     await renderRoster(agents, "company-1");
-    const triggerAgain = container.querySelector<HTMLButtonElement>("button[aria-label='Columns']")!;
+    const triggerAgain = container.querySelector<HTMLButtonElement>("button[aria-label='列']")!;
     await act(async () => {
       triggerAgain.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, ctrlKey: false }));
       triggerAgain.click();
     });
     const resetItem = [...document.body.querySelectorAll<HTMLElement>("[role='menuitem']")]
-      .find((el) => el.textContent?.trim() === "Reset defaults")!;
+      .find((el) => el.textContent?.trim() === "恢复默认")!;
     await act(async () => {
       resetItem.click();
     });
 
     expect(columnHeaders()).toEqual([
-      "1 agent",
-      "Status",
+      "1 个 Agent",
+      "状态",
       "Harness",
-      "Default model",
-      "Connection",
-      "Created by",
+      "默认模型",
+      "连接",
+      "创建者",
     ]);
   });
 
@@ -261,11 +261,11 @@ describe("AgentBulkRoster column picker and Created by column", () => {
     const alert = container.querySelector("[role='alert']");
     expect(alert?.textContent).toContain("Directory offline");
     const rows = [...container.querySelectorAll("tbody tr")];
-    expect(rows[0].textContent).toContain("Could not load");
+    expect(rows[0].textContent).toContain("无法加载");
     expect(rows[1].textContent).toContain("—");
 
     const retryButton = [...container.querySelectorAll("button")].find(
-      (btn) => btn.textContent?.trim() === "Retry",
+      (btn) => btn.textContent?.trim() === "重试",
     )!;
     expect(retryButton).toBeDefined();
 

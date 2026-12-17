@@ -11,7 +11,7 @@ import {
 
 describe("agent detail navigation", () => {
   it("exposes the complete local information architecture", () => {
-    expect(AGENT_DETAIL_NAVIGATION.map((section) => section.label)).toEqual(["Agent", "Audit"]);
+    expect(AGENT_DETAIL_NAVIGATION.map((section) => section.label)).toEqual(["Agent", "审计"]);
     expect(AGENT_DETAIL_NAVIGATION.flatMap((section) => section.items.map((item) => item.value))).toEqual([
       "overview",
       "instructions",
@@ -24,7 +24,7 @@ describe("agent detail navigation", () => {
       "costs",
       "budgets",
     ]);
-    expect(agentDetailViewLabel("instructions")).toBe("Identity");
+    expect(agentDetailViewLabel("instructions")).toBe("身份与指令");
   });
 
   it("keeps views that left the nav reachable by URL", () => {
@@ -33,7 +33,7 @@ describe("agent detail navigation", () => {
     expect(parseAgentDetailView("channels")).toBe("channels");
     expect(parseAgentDetailView("api-keys")).toBe("api-keys");
     expect(parseAgentDetailView("revisions")).toBe("revisions");
-    expect(agentDetailViewLabel("revisions")).toBe("Agent history");
+    expect(agentDetailViewLabel("revisions")).toBe("Agent 历史");
   });
 
   it("serves Identity at /identity and the audit pages inside the agent", () => {

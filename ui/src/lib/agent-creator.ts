@@ -22,8 +22,8 @@ export function resolveAgentCreatorLabel(
   const humans = users.filter((entry) => entry.principalId !== LOCAL_BOARD_USER_ID);
   if (humans.length < 2) return null;
   const creator = humans.find((entry) => entry.principalId === creatorUserId);
-  if (!creator) return "Former member";
-  return creator.user?.name?.trim() || creator.user?.email || "Unknown user";
+  if (!creator) return "前成员";
+  return creator.user?.name?.trim() || creator.user?.email || "未知用户";
 }
 
 /**
@@ -43,8 +43,8 @@ export function resolveAgentCreatorProfile(
     return { label: profile.label, avatarUrl: profile.image };
   }
   if (createdByUserId === LOCAL_BOARD_USER_ID) {
-    return { label: "Local user", avatarUrl: null };
+    return { label: "本地用户", avatarUrl: null };
   }
   if (!directoryLoaded) return null;
-  return { label: "Former member", avatarUrl: null, isFormerMember: true };
+  return { label: "前成员", avatarUrl: null, isFormerMember: true };
 }

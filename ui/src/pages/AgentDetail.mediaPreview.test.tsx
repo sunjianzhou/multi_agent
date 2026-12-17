@@ -135,7 +135,7 @@ describe("PromptsTab media previews", () => {
       expect(img?.getAttribute("src")).toContain("v=hash-svg-v1");
     });
 
-    const editButton = container.querySelector('button[aria-label="Edit assets/logo.svg"]') as HTMLButtonElement | null;
+    const editButton = container.querySelector('button[aria-label="编辑 assets/logo.svg"]') as HTMLButtonElement | null;
     expect(editButton).toBeTruthy();
     await act(async () => {
       editButton!.click();
@@ -166,7 +166,7 @@ describe("PromptsTab media previews", () => {
     });
 
     const stopEditingButton = container.querySelector(
-      'button[aria-label="Stop editing assets/logo.svg"]',
+      'button[aria-label="停止编辑 assets/logo.svg"]',
     ) as HTMLButtonElement | null;
     expect(stopEditingButton).toBeTruthy();
     await act(async () => {

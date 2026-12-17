@@ -47,6 +47,17 @@ export function StatusBadge({ status, label, className }: { status: string; labe
  * `--status-agent-*` base hue via the `.status-chip` color-mix helper. `active`
  * renders as "idle" (alias for dead code).
  */
+const AGENT_STATUS_LABELS: Record<string, string> = {
+  active: "空闲",
+  idle: "空闲",
+  running: "运行中",
+  paused: "已暂停",
+  error: "错误",
+  terminated: "已终止",
+  pending_approval: "待审批",
+  archived: "已归档",
+};
+
 export function AgentStatusBadge({ status }: { status: string }) {
   const cssVar = agentStatusVar[status] ?? agentStatusVarDefault;
   const label = status === "active" ? "idle" : status;
@@ -55,7 +66,7 @@ export function AgentStatusBadge({ status }: { status: string }) {
       className="status-chip inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium leading-none whitespace-nowrap shrink-0"
       style={scStyle(cssVar)}
     >
-      {label.replace(/_/g, " ")}
+      {AGENT_STATUS_LABELS[label] ?? label.replace(/_/g, " ")}
     </span>
   );
 }

@@ -108,10 +108,10 @@ async function click(element: Element | null) {
 
 async function openOverflowAndClickTerminate(host: HTMLElement) {
   const trigger = host.querySelector<HTMLButtonElement>(
-    `[aria-label="Open actions for ${agent.name}"]`,
+    `[aria-label="打开 ${agent.name} 的操作"]`,
   );
   await click(trigger);
-  await click(findButton("Terminate"));
+  await click(findButton("终止"));
 }
 
 afterEach(() => {
@@ -131,7 +131,7 @@ describe.each([{ workActionsInMenu: false }, { workActionsInMenu: true }])(
       await openOverflowAndClickTerminate(host);
 
       expect(agentsApiMocks.terminate).not.toHaveBeenCalled();
-      expect(document.body.textContent).toContain(`Terminate ${agent.name}?`);
+      expect(document.body.textContent).toContain(`终止 ${agent.name}？`);
     });
 
     it("calls terminate after the user confirms", async () => {
@@ -139,7 +139,7 @@ describe.each([{ workActionsInMenu: false }, { workActionsInMenu: true }])(
       const host = renderButtons({ workActionsInMenu });
 
       await openOverflowAndClickTerminate(host);
-      await click(findButton("Terminate agent"));
+      await click(findButton("终止 Agent"));
 
       expect(agentsApiMocks.terminate).toHaveBeenCalledTimes(1);
       expect(agentsApiMocks.terminate).toHaveBeenCalledWith(agent.id, agent.companyId);
@@ -149,7 +149,7 @@ describe.each([{ workActionsInMenu: false }, { workActionsInMenu: true }])(
       const host = renderButtons({ workActionsInMenu });
 
       await openOverflowAndClickTerminate(host);
-      await click(findButton("Cancel"));
+      await click(findButton("取消"));
 
       expect(agentsApiMocks.terminate).not.toHaveBeenCalled();
     });
@@ -162,7 +162,7 @@ describe.each([{ workActionsInMenu: false }, { workActionsInMenu: true }])(
       });
 
       await openOverflowAndClickTerminate(host);
-      await click(findButton("Terminate agent"));
+      await click(findButton("终止 Agent"));
 
       expect(agentsApiMocks.terminate).not.toHaveBeenCalled();
     });

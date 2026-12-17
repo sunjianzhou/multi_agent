@@ -1,9 +1,9 @@
 export const agentRosterColumns = [
-  { id: "status", label: "Status" },
+  { id: "status", label: "状态" },
   { id: "harness", label: "Harness" },
-  { id: "model", label: "Default model" },
-  { id: "connection", label: "Connection" },
-  { id: "createdBy", label: "Created by" },
+  { id: "model", label: "默认模型" },
+  { id: "connection", label: "连接" },
+  { id: "createdBy", label: "创建者" },
 ] as const;
 
 export type AgentRosterColumnId = (typeof agentRosterColumns)[number]["id"];

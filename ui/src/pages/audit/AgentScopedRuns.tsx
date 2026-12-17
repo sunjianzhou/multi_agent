@@ -44,7 +44,7 @@ function TaskBatchError({ failures }: { failures: UseQueryResult<CompactIssue[]>
     if (status !== "online") connectivity.probeNow();
     void Promise.all(failures.map(result => result.refetch()));
   };
-  return <QueryErrorState error={failure.error} action="load run tasks" onRetry={retry} retrying={failure.isFetching} size="inline" />;
+  return <QueryErrorState error={failure.error} action="加载运行记录" onRetry={retry} retrying={failure.isFetching} size="inline" />;
 }
 
 function AgentRunRow({ run, task, taskId, loadingTask }: {
@@ -58,10 +58,10 @@ function AgentRunRow({ run, task, taskId, loadingTask }: {
   const taskHref = task ? issueUrl(task) : null;
   const routineId = issueOriginRoutineId(task);
   const sourceHref = source === "automation" && routineId ? routinePath(routineId) : source === "assignment" ? taskHref : null;
-  const runLabel = `Run ${run.id.slice(0, 8)}`;
+  const runLabel = `运行 ${run.id.slice(0, 8)}`;
   const when = run.startedAt ?? run.createdAt;
   const duration = formatRunDuration(run);
-  const title = task?.title ?? (loadingTask ? "Loading task…" : run.redacted || taskId ? "Task unavailable" : "Agent run");
+  const title = task?.title ?? (loadingTask ? "正在加载任务…" : run.redacted || taskId ? "任务不可用" : "Agent 运行");
 
   return (
     <li className="flex flex-col gap-3 px-1 py-3 sm:px-3 @2xl:flex-row @2xl:items-center @2xl:justify-between">
@@ -85,11 +85,11 @@ function AgentRunRow({ run, task, taskId, loadingTask }: {
       </div>
       <dl className={columnsClass}>
         <div>
-          <dt className="text-xs text-muted-foreground @2xl:sr-only">Runtime</dt>
+          <dt className="text-xs text-muted-foreground @2xl:sr-only">耗时</dt>
           <dd className="font-mono text-xs">{duration ?? "—"}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground @2xl:sr-only">When</dt>
+          <dt className="text-xs text-muted-foreground @2xl:sr-only">时间</dt>
           <dd className="font-mono text-xs">
             <time dateTime={new Date(when).toISOString()} title={formatDateTime(when, { includeTimeZone: true })}>
               {relativeTime(when)}
@@ -97,7 +97,7 @@ function AgentRunRow({ run, task, taskId, loadingTask }: {
           </dd>
         </div>
         <div className="@2xl:text-right">
-          <dt className="text-xs text-muted-foreground @2xl:sr-only">Source</dt>
+          <dt className="text-xs text-muted-foreground @2xl:sr-only">来源</dt>
           <dd className="text-xs capitalize">
             {sourceHref ? <Link to={sourceHref} className={linkClass} disableIssueQuicklook>{sourceLabel}</Link> : sourceLabel}
           </dd>
@@ -152,9 +152,9 @@ export function AgentScopedRuns({ companyId, runs }: { companyId: string; runs: 
       <div aria-hidden className="hidden items-center justify-between border-b border-border px-3 pb-2 text-xs font-medium text-muted-foreground @2xl:flex">
         <span>Task / run</span>
         <div className={columnsClass}>
-          <span>Runtime</span>
-          <span>When</span>
-          <span className="text-right">Source</span>
+          <span>耗时</span>
+          <span>时间</span>
+          <span className="text-right">来源</span>
         </div>
       </div>
       <ul className="divide-y divide-border border-b border-border" aria-label="Recent runs">

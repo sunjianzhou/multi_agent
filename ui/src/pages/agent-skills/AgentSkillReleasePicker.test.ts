@@ -47,7 +47,7 @@ describe("formatReleaseDate", () => {
 
 describe("releaseOptionLabel", () => {
   it("renders name and released date", () => {
-    expect(releaseOptionLabel(makeRelease())).toBe("V7 — Roster champion · released 2026-07-21");
+    expect(releaseOptionLabel(makeRelease())).toBe("V7 — Roster champion · 发布于 2026-07-21");
   });
 
   it("falls back gracefully without a date", () => {

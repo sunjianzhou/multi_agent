@@ -220,23 +220,23 @@ describe("AgentBasicsDialog single-modal New Agent flow", () => {
       );
     });
 
-    const nameInput = document.body.querySelector<HTMLInputElement>('input[placeholder="e.g. Darnold"]')!;
+    const nameInput = document.body.querySelector<HTMLInputElement>('input[placeholder="例如：小助手"]')!;
     flushSync(() => setInputValue(nameInput, "Nova"));
-    flushSync(() => findButton("Choose adapter")!.click());
+    flushSync(() => findButton("选择适配器")!.click());
 
     await vi.waitFor(() =>
       expect(document.body.querySelector('input[type="radio"][value="claude_local"]')).not.toBeNull(),
     );
     const claudeRadio = document.body.querySelector<HTMLInputElement>('input[type="radio"][value="claude_local"]')!;
     flushSync(() => claudeRadio.click());
-    flushSync(() => findButton("Next")!.click());
+    flushSync(() => findButton("下一步")!.click());
 
-    await vi.waitFor(() => expect(findButton("Use API key instead")).toBeDefined());
-    flushSync(() => findButton("Use API key instead")!.click());
+    await vi.waitFor(() => expect(findButton("改用 API 密钥")).toBeDefined());
+    flushSync(() => findButton("改用 API 密钥")!.click());
 
-    const keyInput = document.body.querySelector<HTMLInputElement>('input[aria-label="API key"]')!;
+    const keyInput = document.body.querySelector<HTMLInputElement>('input[aria-label="API 密钥"]')!;
     flushSync(() => setInputValue(keyInput, "sk-ant-api03-new-agent-key"));
-    flushSync(() => findButton("Connect")!.click());
+    flushSync(() => findButton("连接")!.click());
 
     await vi.waitFor(() => expect(onComplete).toHaveBeenCalledOnce());
     expect(mocks.testEnvironment).not.toHaveBeenCalled();
@@ -263,16 +263,16 @@ describe("AgentBasicsDialog single-modal New Agent flow", () => {
       );
     });
 
-    const nameInput = document.body.querySelector<HTMLInputElement>('input[placeholder="e.g. Darnold"]')!;
+    const nameInput = document.body.querySelector<HTMLInputElement>('input[placeholder="例如：小助手"]')!;
     flushSync(() => setInputValue(nameInput, "OpenCoder"));
-    flushSync(() => findButton("Choose adapter")!.click());
+    flushSync(() => findButton("选择适配器")!.click());
 
     await vi.waitFor(() =>
       expect(document.body.querySelector('input[type="radio"][value="opencode_local"]')).not.toBeNull(),
     );
     const openCodeRadio = document.body.querySelector<HTMLInputElement>('input[type="radio"][value="opencode_local"]')!;
     flushSync(() => openCodeRadio.click());
-    flushSync(() => findButton("Configure agent")!.click());
+    flushSync(() => findButton("配置 Agent")!.click());
 
     await vi.waitFor(() => expect(onComplete).toHaveBeenCalledOnce());
     expect(mocks.hireAgent).not.toHaveBeenCalled();
@@ -301,13 +301,13 @@ describe("AgentBasicsDialog single-modal New Agent flow", () => {
       );
     });
 
-    await vi.waitFor(() => expect(findButton("Use API key instead")).toBeDefined());
-    flushSync(() => findButton("Use API key instead")!.click());
+    await vi.waitFor(() => expect(findButton("改用 API 密钥")).toBeDefined());
+    flushSync(() => findButton("改用 API 密钥")!.click());
 
-    const keyInput = document.body.querySelector<HTMLInputElement>('input[aria-label="API key"]')!;
+    const keyInput = document.body.querySelector<HTMLInputElement>('input[aria-label="API 密钥"]')!;
     flushSync(() => setInputValue(keyInput, "AIza-test-key"));
-    await vi.waitFor(() => expect(findButton("Connect")?.disabled).toBe(false));
-    flushSync(() => findButton("Connect")!.click());
+    await vi.waitFor(() => expect(findButton("连接")?.disabled).toBe(false));
+    flushSync(() => findButton("连接")!.click());
 
     await vi.waitFor(() => expect(onComplete).toHaveBeenCalledOnce());
     expect(mocks.hireAgent).toHaveBeenCalledWith(
@@ -370,13 +370,13 @@ describe("AgentBasicsDialog single-modal New Agent flow", () => {
       );
     });
 
-    await vi.waitFor(() => expect(findButton("Use API key instead")).toBeDefined());
-    flushSync(() => findButton("Use API key instead")!.click());
+    await vi.waitFor(() => expect(findButton("改用 API 密钥")).toBeDefined());
+    flushSync(() => findButton("改用 API 密钥")!.click());
 
-    const keyInput = document.body.querySelector<HTMLInputElement>('input[aria-label="API key"]')!;
+    const keyInput = document.body.querySelector<HTMLInputElement>('input[aria-label="API 密钥"]')!;
     flushSync(() => setInputValue(keyInput, "sk-ant-api03-resumed-key"));
-    await vi.waitFor(() => expect(findButton("Connect")?.disabled).toBe(false));
-    flushSync(() => findButton("Connect")!.click());
+    await vi.waitFor(() => expect(findButton("连接")?.disabled).toBe(false));
+    flushSync(() => findButton("连接")!.click());
 
     await vi.waitFor(() => expect(onComplete).toHaveBeenCalledOnce());
     const hireBody = mocks.hireAgent.mock.calls.at(-1)![1] as {

@@ -92,10 +92,10 @@ describe("agent roster filters", () => {
     const users = [member("user-alice", "Alice", "alice@example.com", "/avatars/alice.png")];
     const { byAgentId, options } = buildAgentRosterIndex(agents, undefined, users);
     expect(byAgentId.get("pending")?.harness.value).toBe("antigravity_runtime");
-    expect(byAgentId.get("pending")?.model.label).toBe("Not available yet");
-    expect(options.connection.map(c => c.label)).toEqual(["Connection pool", "Local credentials", "Managed externally", "Not configured", "Responsible user's default"]);
-    expect(options.model.map(m => m.label)).toEqual(["Harness default", "Not available yet"]);
-    expect(options.createdBy.map(c => c.label)).toEqual(["Alice", "Former member", "Local user", "Unknown"]);
+    expect(byAgentId.get("pending")?.model.label).toBe("暂不可用");
+    expect(options.connection.map(c => c.label)).toEqual(["本地凭证", "负责人默认值", "连接池", "外部管理", "未配置"]);
+    expect(options.model.map(m => m.label)).toEqual(["暂不可用", "Harness 默认"]);
+    expect(options.createdBy.map(c => c.label)).toEqual(["本地用户", "前成员", "未知", "Alice"]);
     expect(byAgentId.has("hidden")).toBe(false);
     expect(byAgentId.has("approval")).toBe(false);
     expect(options.status.map(s => s.value)).toEqual(["idle", "paused"]);
