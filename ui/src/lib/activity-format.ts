@@ -23,201 +23,201 @@ interface ActivityFormatOptions {
 }
 
 const ACTIVITY_ROW_VERBS: Record<string, string> = {
-  "issue.created": "created",
-  "issue.updated": "updated",
-  "issue.read_marked": "read",
-  "issue.read_unmarked": "marked unread",
-  "issue.checked_out": "checked out",
-  "issue.released": "released",
-  "issue.comment_added": "commented on",
-  "issue.comment_cancelled": "cancelled a queued comment on",
-  "issue.queued_comment_edited": "edited a queued comment on",
-  "issue.queued_comments_reordered": "reordered queued comments on",
-  "issue.queued_comment_discarded": "discarded a queued comment on",
-  "issue.comment_deleted": "deleted a comment on",
-  "issue.attachment_added": "attached file to",
-  "issue.attachment_removed": "removed attachment from",
-  "issue.document_created": "created document for",
-  "issue.document_updated": "updated document on",
-  "issue.document_locked": "locked document on",
-  "issue.document_unlocked": "unlocked document on",
-  "issue.document_deleted": "deleted document from",
-  "issue.monitor_scheduled": "scheduled monitor on",
-  "issue.monitor_triggered": "triggered monitor for",
-  "issue.monitor_cleared": "cleared monitor on",
-  "issue.monitor_skipped": "skipped monitor for",
-  "issue.monitor_exhausted": "exhausted monitor on",
-  "issue.monitor_recovery_wake_queued": "queued monitor recovery for",
-  "issue.monitor_recovery_issue_created": "created monitor recovery for",
-  "issue.monitor_escalated_to_board": "escalated monitor for",
-  "issue.commented": "commented on",
-  "issue.deleted": "deleted",
-  "issue.successful_run_handoff_required": "flagged missing next step on",
-  "issue.successful_run_handoff_resolved": "recorded next step chosen on",
-  "issue.successful_run_handoff_escalated": "escalated missing next step on",
-  "issue.accepted_plan_decomposition_updated": "updated accepted-plan decomposition on",
-  "issue.recovery_action_opened": "opened a recovery action on",
-  "issue.workspace_recovered": "recovered saved work for",
-  "issue.retry_continued_from_saved_work": "continued from saved work on",
-  "issue.workspace_recovery_requested": "requested workspace recovery for",
-  "issue.previous_run_files_waiting": "is still working to save the previous run's files on",
-  "issue.previous_run_files_lost": "continued from the last save on",
-  "issue.recovery_action_resolved": "resolved the recovery action on",
-  "issue.recovery_action_escalated": "escalated the recovery action on",
-  "agent.created": "created",
-  "agent.updated": "updated",
-  "agent.paused": "paused",
-  "agent.resumed": "resumed",
-  "agent.error_cleared": "cleared error on",
-  "agent.terminated": "terminated",
-  "agent.key_created": "created API key for",
-  "agent.budget_updated": "updated budget for",
-  "agent.runtime_session_reset": "reset session for",
-  "heartbeat.invoked": "invoked heartbeat for",
-  "heartbeat.cancelled": "cancelled heartbeat for",
-  "heartbeat.output_stale_source_resolved": "system-folded stale run on",
-  "heartbeat.output_stale_recovery_recursion_refused": "refused recovery-on-recovery for",
-  "approval.created": "requested approval",
-  "approval.approved": "approved",
-  "approval.rejected": "rejected",
+  "issue.created": "创建了",
+  "issue.updated": "更新了",
+  "issue.read_marked": "已读",
+  "issue.read_unmarked": "标为未读",
+  "issue.checked_out": "认领了",
+  "issue.released": "释放了",
+  "issue.comment_added": "评论了",
+  "issue.comment_cancelled": "取消了排队中的评论",
+  "issue.queued_comment_edited": "编辑了排队中的评论",
+  "issue.queued_comments_reordered": "调整了排队评论的顺序",
+  "issue.queued_comment_discarded": "丢弃了排队中的评论",
+  "issue.comment_deleted": "删除了一条评论",
+  "issue.attachment_added": "添加了附件",
+  "issue.attachment_removed": "移除了附件",
+  "issue.document_created": "创建了文档",
+  "issue.document_updated": "更新了文档",
+  "issue.document_locked": "锁定了文档",
+  "issue.document_unlocked": "解锁了文档",
+  "issue.document_deleted": "删除了文档",
+  "issue.monitor_scheduled": "安排了监控",
+  "issue.monitor_triggered": "触发了监控",
+  "issue.monitor_cleared": "清除了监控",
+  "issue.monitor_skipped": "跳过了监控",
+  "issue.monitor_exhausted": "耗尽了监控",
+  "issue.monitor_recovery_wake_queued": "排队了监控恢复",
+  "issue.monitor_recovery_issue_created": "创建了监控恢复任务",
+  "issue.monitor_escalated_to_board": "升级了监控",
+  "issue.commented": "评论了",
+  "issue.deleted": "删除了",
+  "issue.successful_run_handoff_required": "标记了缺少下一步",
+  "issue.successful_run_handoff_resolved": "记录了已选的下一步",
+  "issue.successful_run_handoff_escalated": "升级了缺少下一步",
+  "issue.accepted_plan_decomposition_updated": "更新了已接受计划的拆分",
+  "issue.recovery_action_opened": "发起了恢复操作",
+  "issue.workspace_recovered": "恢复了已保存的工作",
+  "issue.retry_continued_from_saved_work": "从已保存的工作继续",
+  "issue.workspace_recovery_requested": "请求了工作区恢复",
+  "issue.previous_run_files_waiting": "仍在保存上次运行的文件",
+  "issue.previous_run_files_lost": "从上次保存处继续",
+  "issue.recovery_action_resolved": "解决了恢复操作",
+  "issue.recovery_action_escalated": "升级了恢复操作",
+  "agent.created": "创建了",
+  "agent.updated": "更新了",
+  "agent.paused": "暂停了",
+  "agent.resumed": "恢复了",
+  "agent.error_cleared": "清除了错误",
+  "agent.terminated": "终止了",
+  "agent.key_created": "创建了 API key",
+  "agent.budget_updated": "更新了预算",
+  "agent.runtime_session_reset": "重置了会话",
+  "heartbeat.invoked": "触发了心跳",
+  "heartbeat.cancelled": "取消了心跳",
+  "heartbeat.output_stale_source_resolved": "系统折叠了过期运行",
+  "heartbeat.output_stale_recovery_recursion_refused": "拒绝了递归恢复",
+  "approval.created": "请求了审批",
+  "approval.approved": "批准了",
+  "approval.rejected": "拒绝了",
   // Interaction outcomes (PAP-16506). An agent may now resolve one — including a
   // review of its own work — so these must read as outcomes in the feed instead
   // of falling through to the raw "issue thread interaction accepted" action id.
   // `details.interactionKind` sharpens the wording; see INTERACTION_OUTCOME_LABELS.
-  "issue.thread_interaction_created": "asked for a decision on",
-  "issue.thread_interaction_accepted": "accepted the request on",
-  "issue.thread_interaction_rejected": "rejected the request on",
-  "issue.thread_interaction_answered": "answered the request on",
-  "issue.thread_interaction_withdrawn": "withdrew the request on",
-  "issue.thread_interaction_cancelled": "cancelled the request on",
-  "issue.thread_interaction_skipped": "skipped the request on",
-  "issue.thread_interaction_dismissed": "deferred the request on",
-  "issue.thread_interaction_expired": "expired the request on",
-  "issue.thread_interaction_item_verdicts_submitted": "submitted verdicts on",
-  "issue.stalled_review_decided": "recorded a review verdict on",
-  "project.created": "created",
-  "project.updated": "updated",
-  "project.deleted": "deleted",
-  "goal.created": "created",
-  "goal.updated": "updated",
-  "goal.deleted": "deleted",
-  "cost.reported": "reported cost for",
-  "cost.recorded": "recorded cost for",
-  "company.created": "created organization",
-  "company.updated": "updated organization",
-  "company.archived": "archived",
-  "company.reactivated": "reactivated",
-  "company.budget_updated": "updated budget for",
-  "audit.exported": "exported the agent audit log for",
-  "tool_app.connected": "connected",
-  "tool_app.oauth_connected": "connected credentials for",
-  "tool_app.oauth_failed": "failed to connect credentials for",
-  "tool_app.oauth_access_finalized": "finished credential access for",
-  "tool_app.finished": "finished setup for",
-  "tool_app.reconnected": "reconnected",
-  "tool_application.archived": "removed",
-  "tool_connection.created": "created",
-  "tool_connection.updated": "updated",
-  "tool_connection.archived": "removed",
-  "tool_connection.sign_in_cancelled": "cancelled sign-in for",
-  "tool_connection.catalog_refresh": "refreshed actions for",
-  "tool_connection.installs_synced": "changed agent installs for",
-  "tool_connection.install_access_extended": "extended agent access for",
-  "tool_connection.grant_audience_replaced": "changed human access for",
-  "tool_connection.grant_added": "added credentials to",
-  "tool_connection.grant_revoked": "revoked credentials from",
-  "tool_connection.google_access_ended": "confirmed Google access ended for",
-  "tool_connection.google_access_not_ended": "stopped trying to end Google access for",
-  "tool_connection.grant_delegated": "delegated credentials for",
-  "tool_connection.grant_delegation_revoked": "revoked credential delegation for",
-  "tool_connection.content_deletion_requested": "asked to delete stored content from",
-  "tool_connection.content_deletion_started": "started deleting stored content from",
-  "tool_connection.content_deleted": "deleted stored content from",
-  "issue.connection_content_deleted": "deleted connected app content from",
-  "issue.connection_content_deletion_incomplete": "partly deleted connected app content from",
+  "issue.thread_interaction_created": "请求了决策",
+  "issue.thread_interaction_accepted": "接受了请求",
+  "issue.thread_interaction_rejected": "拒绝了请求",
+  "issue.thread_interaction_answered": "回答了请求",
+  "issue.thread_interaction_withdrawn": "撤回了请求",
+  "issue.thread_interaction_cancelled": "取消了请求",
+  "issue.thread_interaction_skipped": "跳过了请求",
+  "issue.thread_interaction_dismissed": "暂缓了请求",
+  "issue.thread_interaction_expired": "请求已过期",
+  "issue.thread_interaction_item_verdicts_submitted": "提交了裁决",
+  "issue.stalled_review_decided": "记录了评审结论",
+  "project.created": "创建了",
+  "project.updated": "更新了",
+  "project.deleted": "删除了",
+  "goal.created": "创建了",
+  "goal.updated": "更新了",
+  "goal.deleted": "删除了",
+  "cost.reported": "上报了成本",
+  "cost.recorded": "记录了成本",
+  "company.created": "创建了组织",
+  "company.updated": "更新了组织",
+  "company.archived": "归档了",
+  "company.reactivated": "重新激活了",
+  "company.budget_updated": "更新了预算",
+  "audit.exported": "导出了 Agent 审计日志",
+  "tool_app.connected": "连接了",
+  "tool_app.oauth_connected": "连接了凭据",
+  "tool_app.oauth_failed": "连接凭据失败",
+  "tool_app.oauth_access_finalized": "完成了凭据授权",
+  "tool_app.finished": "完成了设置",
+  "tool_app.reconnected": "重新连接了",
+  "tool_application.archived": "移除了",
+  "tool_connection.created": "创建了",
+  "tool_connection.updated": "更新了",
+  "tool_connection.archived": "移除了",
+  "tool_connection.sign_in_cancelled": "取消了登录",
+  "tool_connection.catalog_refresh": "刷新了操作",
+  "tool_connection.installs_synced": "变更了 Agent 安装",
+  "tool_connection.install_access_extended": "扩展了 Agent 访问",
+  "tool_connection.grant_audience_replaced": "变更了人工访问",
+  "tool_connection.grant_added": "添加了凭据",
+  "tool_connection.grant_revoked": "撤销了凭据",
+  "tool_connection.google_access_ended": "确认了 Google 访问已结束",
+  "tool_connection.google_access_not_ended": "停止尝试结束 Google 访问",
+  "tool_connection.grant_delegated": "委托了凭据",
+  "tool_connection.grant_delegation_revoked": "撤销了凭据委托",
+  "tool_connection.content_deletion_requested": "请求删除已存储的内容",
+  "tool_connection.content_deletion_started": "开始删除已存储的内容",
+  "tool_connection.content_deleted": "删除了已存储的内容",
+  "issue.connection_content_deleted": "删除了已连接应用的内容",
+  "issue.connection_content_deletion_incomplete": "部分删除了已连接应用的内容",
 };
 
 const ISSUE_ACTIVITY_LABELS: Record<string, string> = {
-  "issue.created": "created the issue",
-  "issue.updated": "updated the issue",
-  "issue.checked_out": "checked out the issue",
-  "issue.released": "released the issue",
-  "issue.comment_added": "added a comment",
-  "issue.comment_cancelled": "cancelled a queued comment",
-  "issue.queued_comment_edited": "edited a queued comment",
-  "issue.queued_comments_reordered": "reordered queued comments",
-  "issue.queued_comment_discarded": "discarded a queued comment",
-  "issue.comment_deleted": "deleted a comment",
-  "issue.feedback_vote_saved": "saved feedback on an AI output",
-  "issue.attachment_added": "added an attachment",
-  "issue.attachment_removed": "removed an attachment",
-  "issue.document_created": "created a document",
-  "issue.document_updated": "updated a document",
-  "issue.document_locked": "locked a document",
-  "issue.document_unlocked": "unlocked a document",
-  "issue.document_deleted": "deleted a document",
-  "issue.monitor_scheduled": "scheduled a monitor",
-  "issue.monitor_triggered": "triggered a monitor",
-  "issue.monitor_cleared": "cleared a monitor",
-  "issue.monitor_skipped": "skipped a monitor",
-  "issue.monitor_exhausted": "exhausted a monitor",
-  "issue.monitor_recovery_wake_queued": "queued a monitor recovery wake",
-  "issue.monitor_recovery_issue_created": "created a monitor recovery issue",
-  "issue.monitor_escalated_to_board": "requested user input on a monitor",
-  "issue.deleted": "deleted the issue",
-  "issue.successful_run_handoff_required": "Run finished without a clear next step",
-  "issue.successful_run_handoff_resolved": "Next step chosen",
-  "issue.successful_run_handoff_escalated": "Run finished without a next step - recovery escalated",
-  "issue.cross_issue_influence_cap_rejected": "hit the per-run cross-task write cap",
-  "issue.cross_issue_influence_observed": "made a cross-task write",
-  "issue.attribution_spoof_rejected": "tried to choose its own responsible user",
-  "issue.recovery_action_opened": "Opened a source-scoped recovery action",
-  "issue.workspace_recovered": "Saved work recovered.",
-  "issue.retry_continued_from_saved_work": "Retry continued from saved work.",
-  "issue.workspace_recovery_requested": "Requested workspace recovery",
-  "issue.previous_run_files_waiting": "Still working to save the previous run's unsaved files. New runs start once they are saved. Paperclip keeps trying on its own.",
-  "issue.previous_run_files_lost": "Could not save the previous run's unsaved files because they were already gone. This task continues from its last save.",
-  "issue.recovery_action_resolved": "Resolved the recovery action",
-  "issue.recovery_action_escalated": "Escalated the recovery action",
-  "issue.accepted_plan_decomposition_updated": "updated the accepted-plan decomposition",
-  "agent.created": "created an agent",
-  "agent.updated": "updated the agent",
-  "agent.paused": "paused the agent",
-  "agent.resumed": "resumed the agent",
-  "agent.error_cleared": "cleared the agent error",
-  "agent.terminated": "terminated the agent",
-  "heartbeat.invoked": "invoked a heartbeat",
-  "heartbeat.cancelled": "cancelled a heartbeat",
-  "heartbeat.output_stale_source_resolved": "System folded a stale run",
-  "heartbeat.output_stale_recovery_recursion_refused": "Refused recovery-on-recovery escalation",
-  "approval.created": "requested approval",
-  "approval.approved": "approved",
-  "approval.rejected": "rejected",
-  "issue.thread_interaction_created": "asked for a decision",
-  "issue.thread_interaction_accepted": "accepted the request",
-  "issue.thread_interaction_rejected": "rejected the request",
-  "issue.thread_interaction_answered": "answered the request",
-  "issue.thread_interaction_withdrawn": "withdrew the request",
-  "issue.thread_interaction_cancelled": "cancelled the request",
-  "issue.thread_interaction_skipped": "skipped the request",
-  "issue.thread_interaction_dismissed": "deferred the request",
-  "issue.thread_interaction_expired": "expired the request",
-  "issue.thread_interaction_item_verdicts_submitted": "submitted verdicts on the request",
-  "issue.stalled_review_decided": "recorded a review verdict",
-  "issue.connection_content_deleted": "deleted connected app content",
-  "issue.connection_content_deletion_incomplete": "partly deleted connected app content; some is still in use",
+  "issue.created": "创建了任务",
+  "issue.updated": "更新了任务",
+  "issue.checked_out": "认领了任务",
+  "issue.released": "释放了任务",
+  "issue.comment_added": "添加了评论",
+  "issue.comment_cancelled": "取消了排队中的评论",
+  "issue.queued_comment_edited": "编辑了排队中的评论",
+  "issue.queued_comments_reordered": "调整了排队评论的顺序",
+  "issue.queued_comment_discarded": "丢弃了排队中的评论",
+  "issue.comment_deleted": "删除了一条评论",
+  "issue.feedback_vote_saved": "保存了对 AI 输出的反馈",
+  "issue.attachment_added": "添加了附件",
+  "issue.attachment_removed": "移除了附件",
+  "issue.document_created": "创建了文档",
+  "issue.document_updated": "更新了文档",
+  "issue.document_locked": "锁定了文档",
+  "issue.document_unlocked": "解锁了文档",
+  "issue.document_deleted": "删除了文档",
+  "issue.monitor_scheduled": "安排了监控",
+  "issue.monitor_triggered": "触发了监控",
+  "issue.monitor_cleared": "清除了监控",
+  "issue.monitor_skipped": "跳过了监控",
+  "issue.monitor_exhausted": "耗尽了监控",
+  "issue.monitor_recovery_wake_queued": "排队了监控恢复唤醒",
+  "issue.monitor_recovery_issue_created": "创建了监控恢复任务",
+  "issue.monitor_escalated_to_board": "就监控请求用户输入",
+  "issue.deleted": "删除了任务",
+  "issue.successful_run_handoff_required": "运行已结束，但没有明确的下一步",
+  "issue.successful_run_handoff_resolved": "已选择下一步",
+  "issue.successful_run_handoff_escalated": "运行已结束但没有下一步 - 已升级为恢复处理",
+  "issue.cross_issue_influence_cap_rejected": "达到了单次运行的跨任务写入上限",
+  "issue.cross_issue_influence_observed": "执行了一次跨任务写入",
+  "issue.attribution_spoof_rejected": "试图自行指定负责人",
+  "issue.recovery_action_opened": "发起了限定范围的恢复操作",
+  "issue.workspace_recovered": "已恢复保存的工作。",
+  "issue.retry_continued_from_saved_work": "重试从已保存的工作继续。",
+  "issue.workspace_recovery_requested": "请求了工作区恢复",
+  "issue.previous_run_files_waiting": "仍在尝试保存上次运行未保存的文件。保存完成后才会启动新的运行。Paperclip 会持续自动尝试。",
+  "issue.previous_run_files_lost": "无法保存上次运行未保存的文件，因为它们已经不存在。此任务将从上次保存处继续。",
+  "issue.recovery_action_resolved": "解决了恢复操作",
+  "issue.recovery_action_escalated": "升级了恢复操作",
+  "issue.accepted_plan_decomposition_updated": "更新了已接受计划的拆分",
+  "agent.created": "创建了 Agent",
+  "agent.updated": "更新了 Agent",
+  "agent.paused": "暂停了 Agent",
+  "agent.resumed": "恢复了 Agent",
+  "agent.error_cleared": "清除了 Agent 错误",
+  "agent.terminated": "终止了 Agent",
+  "heartbeat.invoked": "触发了心跳",
+  "heartbeat.cancelled": "取消了心跳",
+  "heartbeat.output_stale_source_resolved": "系统折叠了过期运行",
+  "heartbeat.output_stale_recovery_recursion_refused": "拒绝了递归恢复升级",
+  "approval.created": "请求了审批",
+  "approval.approved": "批准了审批",
+  "approval.rejected": "拒绝了审批",
+  "issue.thread_interaction_created": "请求了决策",
+  "issue.thread_interaction_accepted": "接受了请求",
+  "issue.thread_interaction_rejected": "拒绝了请求",
+  "issue.thread_interaction_answered": "回答了请求",
+  "issue.thread_interaction_withdrawn": "撤回了请求",
+  "issue.thread_interaction_cancelled": "取消了请求",
+  "issue.thread_interaction_skipped": "跳过了请求",
+  "issue.thread_interaction_dismissed": "暂缓了请求",
+  "issue.thread_interaction_expired": "请求已过期",
+  "issue.thread_interaction_item_verdicts_submitted": "提交了对请求的裁决",
+  "issue.stalled_review_decided": "记录了评审结论",
+  "issue.connection_content_deleted": "删除了已连接应用的内容",
+  "issue.connection_content_deletion_incomplete": "部分删除了已连接应用的内容；部分仍在使用中",
 };
 
 const ENTITY_LABELS: Record<string, string> = {
-  company: "the organization",
-  agent: "an agent",
-  goal: "a goal",
-  project: "a project",
-  routine: "a routine",
-  heartbeat_run: "a run",
-  approval: "an approval",
-  tool_connection: "the connection",
-  tool_application: "the app",
+  company: "该组织",
+  agent: "一个 Agent",
+  goal: "一个目标",
+  project: "一个项目",
+  routine: "一个例行任务",
+  heartbeat_run: "一次运行",
+  approval: "一项审批",
+  tool_connection: "该连接",
+  tool_application: "该应用",
 };
 
 function readText(value: unknown): string | null {
@@ -233,20 +233,20 @@ function formatToolLabel(details: ActivityDetails): string {
   const name = readText(details?.upstreamToolName)
     ?? readText(details?.tool)?.replace(/^(?:mcp|app)\.[^:]*:|^(?:mcp|app)\.[a-z0-9-]*-[0-9a-f]{8}\./, "").replace(/-[0-9a-f]{16}$/, "");
   const title = readText(details?.toolTitle);
-  if (!name) return title ?? "an app action";
+  if (!name) return title ?? "一个应用操作";
   return googleWorkspaceToolTitle(name, title) ?? name.replace(/[._-]+/g, " ");
 }
 
 export function formatActivityEntityLabel(entityType: string, details?: Record<string, unknown> | null): string {
   const name = readText(details?.name);
   if (entityType === "tool_application" && name) return name;
-  if (entityType === "tool_connection" && googleProviderAccessResult(details)) return "the Google Workspace connection";
+  if (entityType === "tool_connection" && googleProviderAccessResult(details)) return "Google Workspace 连接";
   return ENTITY_LABELS[entityType] ?? entityType.replace(/[._]+/g, " ");
 }
 
 export function formatActivityOutcome(action: string, details?: Record<string, unknown> | null): string | null {
   if (action === "tool_application.archived" && details?.reason === "last_connection_removed") {
-    return "Its last connection was removed.";
+    return "它的最后一个连接已被移除。";
   }
   return null;
 }
@@ -257,9 +257,9 @@ export function formatActivityOutcome(action: string, details?: Record<string, u
  * Mirrors `StalledReviewDecisionAction` in shared.
  */
 const STALLED_REVIEW_DECISION_LABELS: Record<string, string> = {
-  approve: "approved the review",
-  request_changes: "requested changes on the review",
-  send_back: "sent the review back to work",
+  approve: "批准了评审",
+  request_changes: "要求修改评审",
+  send_back: "将评审退回处理",
 };
 
 /**
@@ -270,17 +270,17 @@ const STALLED_REVIEW_DECISION_LABELS: Record<string, string> = {
  * is also the fallback for an event that carries no kind.
  */
 const INTERACTION_ACCEPTED_LABELS: Record<string, string> = {
-  request_confirmation: "approved the request",
-  request_checkbox_confirmation: "approved the request",
-  suggest_tasks: "accepted the task suggestions",
-  ask_user_questions: "accepted the answers",
+  request_confirmation: "批准了请求",
+  request_checkbox_confirmation: "批准了请求",
+  suggest_tasks: "接受了任务建议",
+  ask_user_questions: "接受了回答",
 };
 
 const INTERACTION_REJECTED_LABELS: Record<string, string> = {
-  request_confirmation: "rejected the request",
-  request_checkbox_confirmation: "rejected the request",
-  suggest_tasks: "declined the task suggestions",
-  ask_user_questions: "declined the questions",
+  request_confirmation: "拒绝了请求",
+  request_checkbox_confirmation: "拒绝了请求",
+  suggest_tasks: "拒绝了任务建议",
+  ask_user_questions: "拒绝了问题",
 };
 
 /**
@@ -331,18 +331,18 @@ function readIssueReferences(details: ActivityDetails, key: string): ActivityIss
 }
 
 function formatUserLabel(userId: string | null | undefined, options: ActivityFormatOptions = {}): string {
-  if (!userId) return "User";
-  if (userId === "local-board") return options.userProfileMap?.get(userId)?.label ?? "Local user";
-  if (options.currentUserId && userId === options.currentUserId) return "You";
+  if (!userId) return "用户";
+  if (userId === "local-board") return options.userProfileMap?.get(userId)?.label ?? "本地用户";
+  if (options.currentUserId && userId === options.currentUserId) return "你";
   const profile = options.userProfileMap?.get(userId);
   if (profile) return profile.label;
-  return `user ${userId.slice(0, 5)}`;
+  return `用户 ${userId.slice(0, 5)}`;
 }
 
 function formatParticipantLabel(participant: ActivityParticipant, options: ActivityFormatOptions): string {
   if (participant.type === "agent") {
     const agentId = participant.agentId ?? "";
-    return options.agentMap?.get(agentId)?.name ?? "agent";
+    return options.agentMap?.get(agentId)?.name ?? "Agent";
   }
   return formatUserLabel(participant.userId, options);
 }
@@ -351,7 +351,7 @@ function formatIssueReferenceLabel(reference: ActivityIssueReference): string {
   if (reference.identifier) return reference.identifier;
   if (reference.title) return reference.title;
   if (reference.id) return reference.id.slice(0, 8);
-  return "task";
+  return "任务";
 }
 
 function formatChangedEntityLabel(
@@ -361,7 +361,7 @@ function formatChangedEntityLabel(
 ): string {
   if (labels.length <= 0) return plural;
   if (labels.length === 1) return `${singular} ${labels[0]}`;
-  return `${labels.length} ${plural}`;
+  return `${labels.length} 个${plural}`;
 }
 
 function readNumber(value: unknown): number | null {
@@ -382,13 +382,13 @@ function formatAcceptedPlanDecompositionDetail(details: ActivityDetails): string
   const newlyCreated = readStringArrayLength(details.newlyCreatedChildIssueIds);
   const reused = Math.max(0, totalChildren - newlyCreated);
   const parts: string[] = [];
-  if (newlyCreated > 0) parts.push(`created ${newlyCreated} new`);
-  if (reused > 0) parts.push(`reused ${reused} existing`);
-  if (parts.length === 0 && requested !== null) parts.push(`${requested} requested`);
+  if (newlyCreated > 0) parts.push(`新建了 ${newlyCreated} 个`);
+  if (reused > 0) parts.push(`复用了 ${reused} 个已有`);
+  if (parts.length === 0 && requested !== null) parts.push(`请求了 ${requested} 个`);
   const summary = parts.length > 0 ? parts.join(", ") : null;
-  if (status === "completed" && summary) return `decomposition completed (${summary})`;
-  if (status === "completed") return "decomposition completed";
-  if (status === "in_flight" && summary) return `decomposition in flight (${summary})`;
+  if (status === "completed" && summary) return `拆分已完成（${summary}）`;
+  if (status === "completed") return "拆分已完成";
+  if (status === "in_flight" && summary) return `拆分进行中（${summary}）`;
   return summary;
 }
 
@@ -399,14 +399,14 @@ function formatIssueUpdatedVerb(details: ActivityDetails): string | null {
     const from = previous.status;
     const to = humanizeValue(details.status === "in_review" && details.externalConversationState === "waiting" ? "idle" : details.status);
     return from
-      ? `changed status from ${humanizeValue(from)} to ${to} on`
-      : `changed status to ${to} on`;
+      ? `将状态从 ${humanizeValue(from)} 改为 ${to}`
+      : `将状态改为 ${to}`;
   }
   if (details.priority !== undefined) {
     const from = previous.priority;
     return from
-      ? `changed priority from ${humanizeValue(from)} to ${humanizeValue(details.priority)} on`
-      : `changed priority to ${humanizeValue(details.priority)} on`;
+      ? `将优先级从 ${humanizeValue(from)} 改为 ${humanizeValue(details.priority)}`
+      : `将优先级改为 ${humanizeValue(details.priority)}`;
   }
   return null;
 }
@@ -416,7 +416,7 @@ function formatAssigneeName(details: ActivityDetails, options: ActivityFormatOpt
   const agentId = details.assigneeAgentId;
   const userId = details.assigneeUserId;
   if (typeof agentId === "string" && agentId) {
-    return options.agentMap?.get(agentId)?.name ?? "agent";
+    return options.agentMap?.get(agentId)?.name ?? "Agent";
   }
   if (typeof userId === "string" && userId) {
     return formatUserLabel(userId, options);
@@ -434,29 +434,29 @@ function formatIssueUpdatedAction(details: ActivityDetails, options: ActivityFor
     const to = humanizeValue(details.status === "in_review" && details.externalConversationState === "waiting" ? "idle" : details.status);
     parts.push(
       from
-        ? `changed the status from ${humanizeValue(from)} to ${to}`
-        : `changed the status to ${to}`,
+        ? `将状态从 ${humanizeValue(from)} 改为 ${to}`
+        : `将状态改为 ${to}`,
     );
   }
   if (details.priority !== undefined) {
     const from = previous.priority;
     parts.push(
       from
-        ? `changed the priority from ${humanizeValue(from)} to ${humanizeValue(details.priority)}`
-        : `changed the priority to ${humanizeValue(details.priority)}`,
+        ? `将优先级从 ${humanizeValue(from)} 改为 ${humanizeValue(details.priority)}`
+        : `将优先级改为 ${humanizeValue(details.priority)}`,
     );
   }
   if (details.assigneeAgentId !== undefined || details.assigneeUserId !== undefined) {
     const assigneeName = formatAssigneeName(details, options);
-    parts.push(assigneeName ? `made ${assigneeName} responsible for the task` : "cleared the responsible");
+    parts.push(assigneeName ? `将负责人设为 ${assigneeName}` : "清除了负责人");
   }
   if (details.reviewPolicy !== undefined) {
     // `null` is the default ("anyone can approve"), so it must not read as
     // "changed the review policy to none" (PAP-16506).
-    parts.push(`changed who can approve to ${formatReviewPolicyValue(details.reviewPolicy)}`);
+    parts.push(`将可审批人改为 ${formatReviewPolicyValue(details.reviewPolicy)}`);
   }
-  if (details.title !== undefined) parts.push("updated the title");
-  if (details.description !== undefined) parts.push("updated the description");
+  if (details.title !== undefined) parts.push("更新了标题");
+  if (details.description !== undefined) parts.push("更新了描述");
 
   return parts.length > 0 ? parts.join(", ") : null;
 }
@@ -474,30 +474,30 @@ function formatStructuredIssueChange(input: {
     const added = readIssueReferences(details, "addedBlockedByIssues").map(formatIssueReferenceLabel);
     const removed = readIssueReferences(details, "removedBlockedByIssues").map(formatIssueReferenceLabel);
     if (added.length > 0 && removed.length === 0) {
-      const changed = formatChangedEntityLabel("blocker", "blockers", added);
-      return input.forIssueDetail ? `added ${changed}` : `added ${changed} to`;
+      const changed = formatChangedEntityLabel("阻塞项", "阻塞项", added);
+      return `添加了${changed}`;
     }
     if (removed.length > 0 && added.length === 0) {
-      const changed = formatChangedEntityLabel("blocker", "blockers", removed);
-      return input.forIssueDetail ? `removed ${changed}` : `removed ${changed} from`;
+      const changed = formatChangedEntityLabel("阻塞项", "阻塞项", removed);
+      return `移除了${changed}`;
     }
-    return input.forIssueDetail ? "updated blockers" : "updated blockers on";
+    return "更新了阻塞项";
   }
 
   if (input.action === "issue.reviewers_updated" || input.action === "issue.approvers_updated") {
     const added = readParticipants(details, "addedParticipants").map((participant) => formatParticipantLabel(participant, input.options));
     const removed = readParticipants(details, "removedParticipants").map((participant) => formatParticipantLabel(participant, input.options));
-    const singular = input.action === "issue.reviewers_updated" ? "reviewer" : "approver";
-    const plural = input.action === "issue.reviewers_updated" ? "reviewers" : "approvers";
+    const singular = input.action === "issue.reviewers_updated" ? "评审人" : "审批人";
+    const plural = singular;
     if (added.length > 0 && removed.length === 0) {
       const changed = formatChangedEntityLabel(singular, plural, added);
-      return input.forIssueDetail ? `added ${changed}` : `added ${changed} to`;
+      return `添加了${changed}`;
     }
     if (removed.length > 0 && added.length === 0) {
       const changed = formatChangedEntityLabel(singular, plural, removed);
-      return input.forIssueDetail ? `removed ${changed}` : `removed ${changed} from`;
+      return `移除了${changed}`;
     }
-    return input.forIssueDetail ? `updated ${plural}` : `updated ${plural} on`;
+    return `更新了${plural}`;
   }
 
   return null;
@@ -511,15 +511,15 @@ export function formatActivityVerb(
   if (action.startsWith("tool_gateway.")) {
     const tool = formatToolLabel(details);
     const isTest = details?.source === "test";
-    if (action === "tool_gateway.call_completed") return `${isTest ? "tested" : "used"} ${tool} on`;
-    if (action === "tool_gateway.call_allowed") return `${isTest ? "started a test of" : "was allowed to use"} ${tool} on`;
-    if (action === "tool_gateway.call_denied") return `was blocked from using ${tool} on`;
-    if (action === "tool_gateway.approval_requested") return `asked to use ${tool} on`;
-    if (action === "tool_gateway.call_failed") return `could not ${isTest ? "test" : "use"} ${tool} on`;
-    if (action === "tool_gateway.call_deferred") return `could not finish ${isTest ? "testing" : "using"} ${tool} on`;
-    if (action === "tool_gateway.session_created") return "opened an app session for";
-    if (action === "tool_gateway.session_rejected") return "was blocked from opening an app session for";
-    if (action === "tool_gateway.discovery") return "discovered app actions for";
+    if (action === "tool_gateway.call_completed") return `${isTest ? "测试了" : "使用了"} ${tool}`;
+    if (action === "tool_gateway.call_allowed") return `${isTest ? "开始测试" : "获准使用"} ${tool}`;
+    if (action === "tool_gateway.call_denied") return `被阻止使用 ${tool}`;
+    if (action === "tool_gateway.approval_requested") return `请求使用 ${tool}`;
+    if (action === "tool_gateway.call_failed") return `无法${isTest ? "测试" : "使用"} ${tool}`;
+    if (action === "tool_gateway.call_deferred") return `未能完成${isTest ? "测试" : "使用"} ${tool}`;
+    if (action === "tool_gateway.session_created") return "打开了一个应用会话";
+    if (action === "tool_gateway.session_rejected") return "被阻止打开应用会话";
+    if (action === "tool_gateway.discovery") return "发现了应用操作";
   }
 
   if (action === "issue.updated") {
@@ -530,11 +530,11 @@ export function formatActivityVerb(
   if (action === "issue.stalled_review_decided") {
     const decision = typeof details?.action === "string" ? details.action : null;
     const label = decision ? STALLED_REVIEW_DECISION_LABELS[decision] : null;
-    if (label) return `${label} on`;
+    if (label) return label;
   }
 
   const outcomeLabel = formatInteractionOutcomeLabel(action, details);
-  if (outcomeLabel) return `${outcomeLabel} on`;
+  if (outcomeLabel) return outcomeLabel;
 
   const structuredChange = formatStructuredIssueChange({
     action,
@@ -584,7 +584,7 @@ export function formatIssueActivityAction(
       ? details.serviceName.trim()
       : null;
     const base = ISSUE_ACTIVITY_LABELS[action] ?? action.replace(/[._]/g, " ");
-    return serviceName ? `${base} for ${serviceName}` : base;
+    return serviceName ? `${base}（${serviceName}）` : base;
   }
 
   if (
@@ -597,7 +597,7 @@ export function formatIssueActivityAction(
     ) &&
     details
   ) {
-    const key = typeof details.key === "string" ? details.key : "document";
+    const key = typeof details.key === "string" ? details.key : "文档";
     const title = typeof details.title === "string" && details.title ? ` (${details.title})` : "";
     return `${ISSUE_ACTIVITY_LABELS[action] ?? action} ${key}${title}`;
   }

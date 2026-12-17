@@ -12,7 +12,7 @@ it.each(["in_review", "in_progress"])("animates only the current in-progress gly
     const trigger = host.querySelector("button")!;
     await act(async () => trigger.click());
 
-    const option = document.querySelector('[role="dialog"] svg[aria-label="In Progress"]');
+    const option = document.querySelector('[role="dialog"] svg[aria-label="进行中"]');
     expect(option).toBeTruthy();
     const isInProgress = status === "in_progress";
     expect(option!.classList.contains("motion-safe:animate-spin")).toBe(isInProgress);

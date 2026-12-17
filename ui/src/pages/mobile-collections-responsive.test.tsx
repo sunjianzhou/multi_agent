@@ -399,16 +399,16 @@ describe("mobile collections, tables, popovers, and settings polish", () => {
   it("stacks Dashboard charts into 1 column on mobile and aligns summary cards to uniform height", async () => {
     renderWithClient(<Dashboard />);
     await vi.waitFor(() => {
-      const metricLabel = Array.from(container.querySelectorAll("p")).find((el) => el.textContent === "Agents Enabled");
+      const metricLabel = Array.from(container.querySelectorAll("p")).find((el) => el.textContent === "已启用 Agent");
       expect(metricLabel).toBeDefined();
     });
 
-    const metricLabel = Array.from(container.querySelectorAll("p")).find((el) => el.textContent === "Agents Enabled");
+    const metricLabel = Array.from(container.querySelectorAll("p")).find((el) => el.textContent === "已启用 Agent");
     const metricGrid = metricLabel?.closest(".grid");
     expect(metricGrid?.className).toContain("auto-rows-fr");
     expect(metricGrid?.className).toContain("items-stretch");
 
-    const chartHeading = Array.from(container.querySelectorAll("*")).find((el) => el.textContent === "Run Activity");
+    const chartHeading = Array.from(container.querySelectorAll("*")).find((el) => el.textContent === "运行活动");
     const chartGrid = chartHeading?.closest(".grid");
     expect(chartGrid?.className).toContain("grid-cols-1");
     expect(chartGrid?.className).toContain("sm:grid-cols-2");

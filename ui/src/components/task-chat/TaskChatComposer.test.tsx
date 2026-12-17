@@ -887,7 +887,7 @@ describe("TaskChatComposer", () => {
     render(<TaskChatComposer onAdd={vi.fn()} workMode="standard" onAttachImage={onAttachImage} />);
     pasteFiles([new File(["bytes"], "notes.txt", { type: "text/plain" })]);
     await flushAsync();
-    expect(container.textContent).toContain("Paperclip is restarting or updating");
+    expect(container.textContent).toContain("Paperclip 正在重启或更新");
     expect(container.textContent).not.toContain("tenant_app_unavailable");
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(onAttachImage).toHaveBeenCalledTimes(1);
@@ -896,7 +896,7 @@ describe("TaskChatComposer", () => {
     await flushAsync();
     expect(onAttachImage).toHaveBeenCalledTimes(2);
     expect(container.querySelector('button[aria-label="Retry notes.txt"]')).toBeNull();
-    expect(container.textContent).not.toContain("Paperclip is restarting or updating");
+    expect(container.textContent).not.toContain("Paperclip 正在重启或更新");
     expect(sendButton().disabled).toBe(false);
   });
 
@@ -3224,7 +3224,7 @@ describe("TaskChatComposer", () => {
         const alert = container.querySelector('[data-testid="task-chat-queued-edit-error"]');
         expect(alert?.getAttribute("role")).toBe("alert");
         expect(alert?.textContent).toBe(
-          "The queue changed in another session. Your edit is still here; save again to apply it to the latest queue.",
+          "队列在另一个会话中发生了变化。你的编辑内容仍然保留；请再次保存以应用到最新队列。",
         );
         expect(editable().textContent).toBe("Make the website blue");
         expect(container.textContent).toContain("Editing queued message");

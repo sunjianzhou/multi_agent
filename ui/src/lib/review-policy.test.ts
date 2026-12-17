@@ -15,13 +15,13 @@ describe("issueReviewPolicyBadge", () => {
   });
 
   it("badges each opt-in constraint in the board's words", () => {
-    expect(issueReviewPolicyBadge("not_creator")?.label).toBe("Anyone else");
-    expect(issueReviewPolicyBadge("human_only")?.label).toBe("Human only");
+    expect(issueReviewPolicyBadge("not_creator")?.label).toBe("其他人");
+    expect(issueReviewPolicyBadge("human_only")?.label).toBe("仅限人工");
   });
 
   it("spells the rule out in the tooltip so the badge is recoverable", () => {
-    expect(issueReviewPolicyBadge("not_creator")?.description).toContain("asked for the review");
-    expect(issueReviewPolicyBadge("human_only")?.description).toContain("Agents cannot");
+    expect(issueReviewPolicyBadge("not_creator")?.description).toContain("发起评审");
+    expect(issueReviewPolicyBadge("human_only")?.description).toContain("Agent");
   });
 
   it("shows nothing for a policy this build does not know", () => {
@@ -31,14 +31,14 @@ describe("issueReviewPolicyBadge", () => {
 
 describe("formatReviewPolicyValue", () => {
   it("reads a cleared policy as 'anyone', never as 'none'", () => {
-    expect(formatReviewPolicyValue(null)).toBe("anyone");
-    expect(formatReviewPolicyValue(undefined)).toBe("anyone");
-    expect(formatReviewPolicyValue("anyone")).toBe("anyone");
+    expect(formatReviewPolicyValue(null)).toBe("任何人");
+    expect(formatReviewPolicyValue(undefined)).toBe("任何人");
+    expect(formatReviewPolicyValue("anyone")).toBe("任何人");
   });
 
   it("uses the badge wording mid-sentence so a receipt matches the badge", () => {
-    expect(formatReviewPolicyValue("not_creator")).toBe("anyone else");
-    expect(formatReviewPolicyValue("human_only")).toBe("human only");
+    expect(formatReviewPolicyValue("not_creator")).toBe("其他人");
+    expect(formatReviewPolicyValue("human_only")).toBe("仅限人工");
   });
 
   it("humanizes an unknown policy rather than hiding it", () => {

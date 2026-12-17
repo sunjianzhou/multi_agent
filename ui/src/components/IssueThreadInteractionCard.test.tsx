@@ -1086,7 +1086,7 @@ describe("IssueThreadInteractionCard", () => {
 
     expect(
       host.querySelector('[data-testid="interaction-action-error"]')?.textContent,
-    ).toBe("Paperclip is temporarily unavailable. Please try again in a moment.");
+    ).toBe("Paperclip 暂时不可用，请稍后再试。");
   });
 
   it("surfaces a denied suggested-task acceptance instead of failing silently", async () => {

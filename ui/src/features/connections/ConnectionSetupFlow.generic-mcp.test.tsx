@@ -241,7 +241,7 @@ describe("ConnectionSetupFlow — generic MCP OAuth recovery and draft resume", 
 
     expect(fixture.startOAuth).toHaveBeenCalledTimes(1);
     expect(container.textContent).toContain("This server didn't allow Paperclip's callback URL");
-    expect(container.textContent).not.toContain("Paperclip is temporarily unavailable");
+    expect(container.textContent).not.toContain("Paperclip 暂时不可用");
     expect(container.textContent).toContain(CALLBACK_URL);
 
     const clientIdInput = container.querySelector<HTMLInputElement>("#generic-mcp-client-id");

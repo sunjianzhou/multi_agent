@@ -4,7 +4,7 @@ import { ActivityRow, type ActivityRowProps } from "./ActivityRow";
 /** Caller-ordered events, with the same row tokens and responsive metadata
  * priorities as task summaries. Event destinations and task hover cards remain
  * owned by ActivityRow and the shared Link; non-task events never get task IDs. */
-export function ActivityList({ events, label = "Recent activity", density = "comfortable", rowClassName, ...directories }: {
+export function ActivityList({ events, label = "最近活动", density = "comfortable", rowClassName, ...directories }: {
   events: readonly ActivityEvent[];
   label?: string;
   density?: "comfortable" | "compact";

@@ -216,7 +216,7 @@ describe("useUpdateIssueMutation", () => {
     expect(statusIn(queryKeys.issues.listByProject("company-1", "project-1"))).toBe("todo");
     expect(mockPushToast).toHaveBeenCalledWith({
       title: "Couldn't update the task",
-      body: "You don’t have permission to do that.",
+      body: "你没有执行该操作的权限。",
       tone: "error",
     });
   });
@@ -345,7 +345,7 @@ describe("useUpdateIssueMutation", () => {
     expect(dialog.querySelectorAll("li")).toHaveLength(5);
     expect(dialog.querySelectorAll("a")).toHaveLength(0);
     expect(Array.from(dialog.querySelectorAll('li [role="img"]'), icon => icon.getAttribute("aria-label")))
-      .toEqual(["Backlog", "Todo", "In Progress", "In Review", "Blocked"]);
+      .toEqual(["待规划", "待办", "进行中", "评审中", "已阻塞"]);
     for (const task of children) {
       expect(dialog.textContent).toContain(task.title);
       expect(dialog.textContent).not.toContain(task.identifier);
@@ -372,7 +372,7 @@ describe("useUpdateIssueMutation", () => {
     await act(async () => current.mutate({ id: "PAP-1", data: { status: "cancelled" } }));
     const dialog = document.querySelector('[role="dialog"]')!;
     expect(Array.from(dialog.querySelectorAll('li [role="img"]'), icon => icon.getAttribute("aria-label")))
-      .toEqual(["Idle", "Monitoring", "Blocked · waiting on 1 active sub-task"]);
+      .toEqual(["空闲", "监控中", "已阻塞 · 等待 1 个进行中的子任务"]);
     expect(dialog.querySelector('li:last-child svg')?.getAttribute("style")).toContain("--status-task-icon-in_queue");
     expect(dialog.querySelectorAll("li button, li a")).toHaveLength(0);
     expect(dialog.textContent).not.toContain("TEST-");
@@ -391,13 +391,13 @@ describe("useUpdateIssueMutation", () => {
 
   it.each([
     { name: "active child", reason: "active_child", state: "covered", stalledIdentifier: null,
-      label: "Blocked · waiting on 1 active sub-task", glyph: "in_queue" },
+      label: "已阻塞 · 等待 1 个进行中的子任务", glyph: "in_queue" },
     { name: "active dependency", reason: "active_dependency", state: "covered", stalledIdentifier: null,
-      label: "Blocked · covered by 1 active dependency", glyph: "in_queue" },
+      label: "已阻塞 · 被 1 个进行中的依赖项覆盖", glyph: "in_queue" },
     { name: "stalled review", reason: "stalled_review", state: "stalled", stalledIdentifier: "TEST-998",
-      label: "Blocked · review stalled with no clear next step", glyph: "blocked" },
+      label: "已阻塞 · 评审停滞且没有明确的下一步", glyph: "blocked" },
     { name: "stalled review with fallback", reason: "stalled_review", state: "stalled", stalledIdentifier: null,
-      label: "Blocked · review stalled with no clear next step", glyph: "blocked" },
+      label: "已阻塞 · 评审停滞且没有明确的下一步", glyph: "blocked" },
   ] as const)("omits blocker task IDs from $name icon labels and hover titles", async ({ reason, state, stalledIdentifier, label, glyph }) => {
     const blockerAttention = Object.freeze({
       reason, state, unresolvedBlockerCount: 1, coveredBlockerCount: state === "covered" ? 1 : 0,

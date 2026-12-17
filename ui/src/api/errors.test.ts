@@ -159,12 +159,12 @@ describe("describeError", () => {
 
   it("uses the shared transient copy for outages", () => {
     expect(describeError(new ApiUnavailableError(502))).toEqual({
-      title: "Connection interrupted",
-      body: "Paperclip is temporarily unavailable. Please try again in a moment.",
+      title: "连接中断",
+      body: "Paperclip 暂时不可用，请稍后再试。",
       retryable: true,
     });
     expect(describeError(apiError(503, { error: "tenant_app_unavailable" }))).toMatchObject({
-      title: "Reconnecting to Paperclip",
+      title: "正在重新连接 Paperclip",
       retryable: true,
     });
   });
@@ -238,7 +238,7 @@ describe("describeError", () => {
 
   it("keeps a readable server message for client errors", () => {
     expect(describeError(apiError(400, { error: "Title is required" }))).toEqual({
-      title: "Check your input",
+      title: "请检查输入",
       body: "Title is required",
       retryable: false,
     });
@@ -254,10 +254,10 @@ describe("describeError", () => {
   });
 
   it("falls back to the kind's copy when the server sent a code or nothing", () => {
-    expect(describeError(apiError(404, { error: "issue_not_found" })).body).toBe("This item doesn’t exist or was moved.");
-    expect(describeError(apiError(403, null))).toMatchObject({ title: "Not allowed", retryable: false });
+    expect(describeError(apiError(404, { error: "issue_not_found" })).body).toBe("该项目不存在或已被移动。");
+    expect(describeError(apiError(403, null))).toMatchObject({ title: "无权操作", retryable: false });
     expect(describeError(new Error("Something odd"))).toMatchObject({ body: "Something odd", retryable: true });
-    expect(describeError(undefined)).toMatchObject({ title: "Something went wrong", retryable: true });
+    expect(describeError(undefined)).toMatchObject({ title: "出错了", retryable: true });
   });
 
   it("names the action in the title for real failures, not outages", () => {
@@ -266,7 +266,8 @@ describe("describeError", () => {
       body: "Document is locked",
       retryable: false,
     });
-    expect(describeError(apiError(503), { action: "save the document" }).title).toBe("Connection interrupted");
+    expect(describeError(apiError(503), { action: "save the document" }).title).toBe("连接中断");
+    expect(describeError(apiError(409, { error: "Document is locked" }), { action: "加载仪表盘" }).title).toBe("无法加载仪表盘");
   });
 });
 
@@ -274,7 +275,7 @@ describe("ApiError", () => {
   it("keeps the raw body.error as code and a readable message", () => {
     const error = apiError(503, { error: "tenant_app_unavailable" });
     expect(error.code).toBe("tenant_app_unavailable");
-    expect(error.message).toBe("Paperclip is restarting or updating. Please try again in a moment.");
+    expect(error.message).toBe("Paperclip 正在重启或更新，请稍后再试。");
   });
 
   it("passes a readable server message through unchanged", () => {
@@ -284,7 +285,7 @@ describe("ApiError", () => {
   });
 
   it("replaces the generic status line with readable copy", () => {
-    expect(apiError(404).message).toBe("This item doesn’t exist or was moved.");
+    expect(apiError(404).message).toBe("该项目不存在或已被移动。");
     expect(apiError(404).code).toBeNull();
   });
 

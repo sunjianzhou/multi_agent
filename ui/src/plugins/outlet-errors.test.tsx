@@ -89,8 +89,8 @@ it("reports a readable message, never a raw code, for a real failure", async () 
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   expect(container.textContent).not.toContain("access_denied");
   expect(container.querySelector(".text-destructive")).toBeNull();
-  expect(probeText()).toContain("slots:settled:You don’t have permission to do that.");
-  expect(probeText()).toContain("launchers:settled:You don’t have permission to do that.");
+  expect(probeText()).toContain("slots:settled:你没有执行该操作的权限。");
+  expect(probeText()).toContain("launchers:settled:你没有执行该操作的权限。");
 });
 
 it("keeps the last loaded slots and launchers when a refetch fails", async () => {

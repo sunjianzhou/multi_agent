@@ -5,7 +5,7 @@ import { IssueRow } from "./IssueRow";
 /** Flat, read-style summary of caller-ordered tasks. Reuses the canonical row's
  * navigation, status tooltip, hover, focus and cell-local marquee. Rendering a
  * summary never changes the task's actual read state. */
-export function TaskSummaryList({ issues, label = "Recent tasks", showIdentifier = true, showUpdated = true, issueLinkState }: {
+export function TaskSummaryList({ issues, label = "最近任务", showIdentifier = true, showUpdated = true, issueLinkState }: {
   issues: readonly Issue[];
   label?: string;
   showIdentifier?: boolean;

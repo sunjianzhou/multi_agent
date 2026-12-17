@@ -261,7 +261,7 @@ describe("createAppQueryClient", () => {
       meta: { errorToast: true },
     });
     await observer.mutate().catch(() => undefined);
-    expect(notifyMutationError).toHaveBeenCalledWith({ title: "Check your input", body: "Title is required" });
+    expect(notifyMutationError).toHaveBeenCalledWith({ title: "请检查输入", body: "Title is required" });
   });
 
   it("toasts a transient failure the banner does not cover", async () => {
@@ -273,8 +273,8 @@ describe("createAppQueryClient", () => {
     });
     await observer.mutate().catch(() => undefined);
     expect(notifyMutationError).toHaveBeenCalledWith({
-      title: "Connection interrupted",
-      body: "Paperclip is temporarily unavailable. Please try again in a moment.",
+      title: "连接中断",
+      body: "Paperclip 暂时不可用，请稍后再试。",
     });
   });
 

@@ -23,50 +23,64 @@ export interface TaskStatusPresentation {
   ariaLabel: string;
 }
 
+const TASK_STATUS_LABELS: Record<string, string> = {
+  backlog: "待规划",
+  todo: "待办",
+  in_progress: "进行中",
+  in_review: "评审中",
+  done: "已完成",
+  blocked: "已阻塞",
+  cancelled: "已取消",
+  idle: "空闲",
+  monitoring: "监控中",
+};
+
 export function taskStatusLabel(status: string): string {
+  const known = TASK_STATUS_LABELS[status];
+  if (known) return known;
   return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function blockedAttentionLabel(blockerAttention: IssueBlockerAttention | null | undefined) {
-  if (!blockerAttention || blockerAttention.state === "none") return "Blocked";
+  if (!blockerAttention || blockerAttention.state === "none") return "已阻塞";
 
   if (blockerAttention.reason === "active_child") {
     const count = blockerAttention.coveredBlockerCount;
     if (count === 1 && blockerAttention.sampleBlockerIdentifier) {
-      return `Blocked · waiting on active sub-task ${blockerAttention.sampleBlockerIdentifier}`;
+      return `已阻塞 · 等待进行中的子任务 ${blockerAttention.sampleBlockerIdentifier}`;
     }
-    if (count === 1) return "Blocked · waiting on 1 active sub-task";
-    return `Blocked · waiting on ${count} active sub-tasks`;
+    if (count === 1) return "已阻塞 · 等待 1 个进行中的子任务";
+    return `已阻塞 · 等待 ${count} 个进行中的子任务`;
   }
 
   if (blockerAttention.reason === "active_dependency") {
     const count = blockerAttention.coveredBlockerCount;
     if (count === 1 && blockerAttention.sampleBlockerIdentifier) {
-      return `Blocked · covered by active dependency ${blockerAttention.sampleBlockerIdentifier}`;
+      return `已阻塞 · 被进行中的依赖项 ${blockerAttention.sampleBlockerIdentifier} 覆盖`;
     }
-    if (count === 1) return "Blocked · covered by 1 active dependency";
-    return `Blocked · covered by ${count} active dependencies`;
+    if (count === 1) return "已阻塞 · 被 1 个进行中的依赖项覆盖";
+    return `已阻塞 · 被 ${count} 个进行中的依赖项覆盖`;
   }
 
   if (blockerAttention.reason === "stalled_review") {
     const count = blockerAttention.stalledBlockerCount;
     const leaf = blockerAttention.sampleStalledBlockerIdentifier ?? blockerAttention.sampleBlockerIdentifier;
-    if (count === 1 && leaf) return `Blocked · review stalled on ${leaf}`;
-    if (count === 1) return "Blocked · review stalled with no clear next step";
-    return `Blocked · ${count} reviews stalled with no clear next step`;
+    if (count === 1 && leaf) return `已阻塞 · ${leaf} 的评审停滞`;
+    if (count === 1) return "已阻塞 · 评审停滞且没有明确的下一步";
+    return `已阻塞 · ${count} 个评审停滞且没有明确的下一步`;
   }
 
   if (blockerAttention.reason === "attention_required") {
     const count = blockerAttention.attentionBlockerCount || blockerAttention.unresolvedBlockerCount;
-    const attentionCopy = `${count} ${count === 1 ? "blocker needs" : "blockers need"} attention`;
+    const attentionCopy = `${count} 个阻塞项需要处理`;
     const coveredCount = blockerAttention.coveredBlockerCount;
     if (coveredCount > 0) {
-      return `Blocked · ${attentionCopy}; ${coveredCount} covered by active work`;
+      return `已阻塞 · ${attentionCopy}；其中 ${coveredCount} 个已被进行中的工作覆盖`;
     }
-    return `Blocked · ${attentionCopy}`;
+    return `已阻塞 · ${attentionCopy}`;
   }
 
-  return "Blocked";
+  return "已阻塞";
 }
 
 /**

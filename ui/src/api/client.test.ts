@@ -97,7 +97,7 @@ describe("tenant-session recovery", () => {
       name: "ApiError",
       status: 401,
       code: "unauthorized",
-      message: "Your session has ended. Sign in again to continue.",
+      message: "你的会话已结束，请重新登录后继续。",
     });
 
     fetchMock.mockResolvedValue(jsonResponse({ recovered: true }));

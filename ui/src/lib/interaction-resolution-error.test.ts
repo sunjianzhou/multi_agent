@@ -134,7 +134,7 @@ describe("describeInteractionResolutionFailure", () => {
   it("restates the refusal without claiming an audience cause when a 403 says nothing", () => {
     const failure = describeInteractionResolutionFailure(new ApiError("", 403, null), null);
 
-    expect(failure.message).toBe("You do not have permission to respond to this card.");
+    expect(failure.message).toBe("你没有回应此卡片的权限。");
     expect(failure.message).not.toMatch(/resolver audience/i);
   });
 
@@ -154,7 +154,7 @@ describe("describeInteractionResolutionFailure", () => {
       describeInteractionResolutionFailure(new ApiError("Request failed: 503", 503, null), humanOnlyAudience),
     ).toMatchObject({
       kind: "transient",
-      message: "Paperclip is temporarily unavailable. Please try again in a moment.",
+      message: "Paperclip 暂时不可用，请稍后再试。",
     });
   });
 
@@ -166,19 +166,19 @@ describe("describeInteractionResolutionFailure", () => {
     expect(failure.kind).toBe("transient");
     expect(failure.code).toBeNull();
     expect(failure.message).not.toMatch(/tenant_app_unavailable/);
-    expect(failure.message).toMatch(/try again/i);
+    expect(failure.message).toMatch(/请稍后再试/);
   });
 
   it("does not echo a raw code for a non-transient failure", () => {
     expect(
       interactionResolutionErrorMessage(new ApiError("internal_error", 500, { error: "internal_error" }), null),
-    ).toBe("Couldn't submit. Try again.");
+    ).toBe("提交失败，请重试。");
   });
 
   it("falls back to generic copy when nothing explains the failure", () => {
     expect(describeInteractionResolutionFailure(undefined, null)).toMatchObject({
       kind: "transient",
-      message: "Couldn't submit. Try again.",
+      message: "提交失败，请重试。",
     });
   });
 

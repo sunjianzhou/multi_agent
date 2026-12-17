@@ -614,7 +614,7 @@ describe("useDurableAutosave", () => {
     await expect(current.run("Text")).resolves.toMatchObject({ kind: "failed" });
     await advance(0);
     expect(current.status).toBe("error");
-    expect(current.label).toBe("Couldn't save (You don’t have permission to do that)");
+    expect(current.label).toBe("Couldn't save (你没有执行该操作的权限。)");
     await advance(60_000);
     expect(save).toHaveBeenCalledTimes(1);
   });
