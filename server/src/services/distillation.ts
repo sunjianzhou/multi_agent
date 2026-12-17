@@ -277,3 +277,31 @@ export function deriveReviewApprovalConclusion(
     finalConclusion: item.lastReviewNote ?? "Approved",
   };
 }
+
+export async function recordReviewApprovalConclusion(
+  db: Db,
+  companyId: string,
+  item: {
+    id: string;
+    reviewPhase: string | null;
+    lastReviewedByUserId: string | null;
+    requirement: { title: string };
+    lastReviewNote: string | null;
+  },
+  deps?: DistillationDeps,
+): Promise<DistilledConclusion | null> {
+  if (item.reviewPhase !== "approved") return null;
+  const isHuman = item.lastReviewedByUserId != null;
+  return recordConclusion(
+    db,
+    companyId,
+    deriveReviewApprovalConclusion(item),
+    {
+      source: "review_approval",
+      sourceRecordRequirementId: item.id,
+      autoPublish: isHuman,
+      confirmedByUserId: isHuman ? item.lastReviewedByUserId : null,
+    },
+    deps,
+  );
+}

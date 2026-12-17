@@ -16,6 +16,7 @@ import {
 } from "@paperclipai/shared";
 import { z } from "zod";
 import { forbidden, notFound, unauthorized } from "../errors.js";
+import { recordReviewApprovalConclusion } from "../services/distillation.js";
 import {
   accessService,
   heartbeatService,
@@ -357,6 +358,7 @@ export function coordinationRoutes(
         actor,
         { heartbeat, checkIssueReady },
       );
+      await recordReviewApprovalConclusion(db, companyId, item);
       await logCoordActivity(
         req,
         companyId,

@@ -17,6 +17,7 @@ import {
   confirmAndPublishConclusion,
   findMainAgent,
   recordConclusion,
+  recordReviewApprovalConclusion,
 } from "../services/distillation.js";
 
 const support = await getEmbeddedPostgresTestSupport();
@@ -160,5 +161,53 @@ describePg("distillation service", () => {
     await expect(
       recordConclusion(db, companyId, { topic: "t", finalConclusion: "  " }, { source: "manual" }),
     ).rejects.toThrow();
+  });
+
+  it("recordReviewApprovalConclusion publishes a human-approved review conclusion", async () => {
+    const item = {
+      id: randomUUID(),
+      reviewPhase: "approved",
+      lastReviewedByUserId: "user-1",
+      requirement: { title: "Quality gate" },
+      lastReviewNote: "Looks good",
+    };
+    const woken: Array<Record<string, unknown>> = [];
+    const c = await recordReviewApprovalConclusion(db, companyId, item, {
+      wakeMainAgent: async (args: Record<string, unknown>) => { woken.push(args); },
+    });
+    expect(c).not.toBeNull();
+    expect(c!.source).toBe("review_approval");
+    expect(c!.status).toBe("published");
+    expect(c!.humanDecision).toBe("approved");
+    expect(c!.topic).toBe("Quality gate");
+    expect(c!.finalConclusion).toBe("Looks good");
+    expect(c!.confirmedByUserId).toBe("user-1");
+    expect(c!.sourceRecordRequirementId).toBe(item.id);
+    expect(woken).toHaveLength(1);
+  });
+
+  it("recordReviewApprovalConclusion leaves an agent-approved review as a draft", async () => {
+    const item = {
+      id: randomUUID(),
+      reviewPhase: "approved",
+      lastReviewedByUserId: null,
+      requirement: { title: "Quality gate" },
+      lastReviewNote: null,
+    };
+    const c = await recordReviewApprovalConclusion(db, companyId, item);
+    expect(c!.status).toBe("draft");
+    expect(c!.confirmedByUserId).toBeNull();
+    expect(c!.humanDecision).toBe("approved");
+  });
+
+  it("recordReviewApprovalConclusion skips a non-approved review", async () => {
+    const c = await recordReviewApprovalConclusion(db, companyId, {
+      id: randomUUID(),
+      reviewPhase: "changes_requested",
+      lastReviewedByUserId: null,
+      requirement: { title: "Quality gate" },
+      lastReviewNote: null,
+    });
+    expect(c).toBeNull();
   });
 });
