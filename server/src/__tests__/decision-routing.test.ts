@@ -7,6 +7,7 @@ import {
   createDb,
   decisionRoutingPolicies,
   decisions,
+  distilledConclusions,
   documentRevisions,
   documents,
   frozenSpecApprovals,
@@ -46,6 +47,7 @@ describeEmbeddedPostgres("decision routing service", () => {
   }, 30_000);
 
   afterEach(async () => {
+    await db.delete(distilledConclusions);
     await db.delete(frozenSpecApprovals);
     await db.delete(decisionRoutingPolicies);
     await db.delete(issueDocuments);
@@ -273,7 +275,7 @@ describeEmbeddedPostgres("decision routing service", () => {
       originRunId: runId,
       title: "Escalation",
       body: "conflict",
-      options: [],
+      options: [{ id: "use_click", label: "Use click", effects: [] }],
       expiresAt: new Date(Date.now() + 86_400_000),
       signedSpec: "{}",
       targetSnapshots: {},
@@ -330,6 +332,20 @@ describeEmbeddedPostgres("decision routing service", () => {
     expect(released?.status).toBe("todo");
     expect(released?.assigneeAgentId).toBe(implementerAgentId);
     expect(woken).toEqual([{ companyId, issueId, implementerAgentId }]);
+
+    // The human's escalation decision is distilled into a published conclusion.
+    const [conclusion] = await db
+      .select()
+      .from(distilledConclusions)
+      .where(eq(distilledConclusions.sourceDecisionId, decisionId));
+    expect(conclusion).toBeDefined();
+    expect(conclusion?.source).toBe("escalation_decision");
+    expect(conclusion?.status).toBe("published");
+    expect(conclusion?.topic).toBe("Escalation");
+    expect(conclusion?.humanDecision).toBe("Use click");
+    expect(conclusion?.finalConclusion).toBe("click spec");
+    expect(conclusion?.sourceDecisionId).toBe(decisionId);
+    expect(conclusion?.issueId).toBe(issueId);
   });
 
   it("decideEscalation rejects a non-open decision without writing a frozen spec", async () => {

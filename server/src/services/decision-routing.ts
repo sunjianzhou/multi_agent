@@ -20,6 +20,7 @@ import type {
 } from "@paperclipai/shared";
 import { forbidden, notFound, unprocessable } from "../errors.js";
 import type { AuthorizationActor } from "./authorization.js";
+import { deriveEscalationConclusion, recordConclusion } from "./distillation.js";
 
 function toPolicy(row: DecisionRoutingPolicyRow): DecisionRoutingPolicy {
   return {
@@ -415,6 +416,25 @@ export async function decideEscalation(
 
   if (issueId && implementerAgentId) {
     await wakeImplementer({ companyId, issueId, implementerAgentId });
+  }
+
+  // Distill the human's escalation decision into a structured conclusion and
+  // push it to the main agent.
+  if (issueId) {
+    await recordConclusion(
+      db,
+      companyId,
+      {
+        ...deriveEscalationConclusion(decision, input.optionId, optionSpec.specText),
+        issueId,
+      },
+      {
+        source: "escalation_decision",
+        sourceDecisionId: input.decisionId,
+        autoPublish: true,
+        confirmedByUserId: approvedByUserId,
+      },
+    );
   }
 
   return {
