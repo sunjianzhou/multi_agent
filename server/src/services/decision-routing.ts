@@ -20,7 +20,7 @@ import type {
 } from "@paperclipai/shared";
 import { forbidden, notFound, unprocessable } from "../errors.js";
 import type { AuthorizationActor } from "./authorization.js";
-import { deriveEscalationConclusion, recordConclusion } from "./distillation.js";
+import { deriveEscalationConclusion, recordConclusion, type DistillationDeps } from "./distillation.js";
 
 function toPolicy(row: DecisionRoutingPolicyRow): DecisionRoutingPolicy {
   return {
@@ -260,6 +260,7 @@ export type WakeImplementerArgs = {
 export type DecideEscalationDeps = {
   decideDecision?: (args: DecideDecisionArgs) => Promise<unknown>;
   wakeImplementer?: (args: WakeImplementerArgs) => Promise<unknown>;
+  distillation?: DistillationDeps;
 };
 
 export async function decideEscalation(
@@ -434,6 +435,7 @@ export async function decideEscalation(
         autoPublish: true,
         confirmedByUserId: approvedByUserId,
       },
+      deps?.distillation,
     );
   }
 

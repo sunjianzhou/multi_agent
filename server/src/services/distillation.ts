@@ -16,6 +16,7 @@ import {
   type RecordConclusionInput,
 } from "@paperclipai/shared";
 import { notFound } from "../errors.js";
+import { logger } from "../middleware/logger.js";
 
 export type WakeMainAgentArgs = {
   companyId: string;
@@ -151,18 +152,28 @@ async function publish(
     deps?.wakeMainAgent ??
     (async (args: WakeMainAgentArgs) => {
       const { heartbeatService } = await import("./heartbeat.js");
-      await heartbeatService(db).wakeup(args.mainAgentId, {
-        source: "on_demand",
-        triggerDetail: "system",
-        reason: "distilled_conclusion",
-        payload: {
-          conclusionId: args.conclusion.id,
-          topic: args.conclusion.topic,
-          humanDecision: args.conclusion.humanDecision,
-          finalConclusion: args.conclusion.finalConclusion,
-        },
-        contextSnapshot: { source: "distilled_conclusion" },
-      });
+      try {
+        await heartbeatService(db).wakeup(args.mainAgentId, {
+          source: "on_demand",
+          triggerDetail: "system",
+          reason: "distilled_conclusion",
+          payload: {
+            conclusionId: args.conclusion.id,
+            topic: args.conclusion.topic,
+            humanDecision: args.conclusion.humanDecision,
+            finalConclusion: args.conclusion.finalConclusion,
+          },
+          contextSnapshot: { source: "distilled_conclusion" },
+        });
+      } catch (err) {
+        // Best-effort: the conclusion is already published; a failed main-agent
+        // wake must not roll back the conclusion or fail the caller.
+        logger.warn(
+          { err, conclusionId: args.conclusion.id, mainAgentId: args.mainAgentId },
+          "failed to wake the main agent on a distilled conclusion",
+        );
+        return null;
+      }
     });
   await wake({ companyId, mainAgentId: mainAgent.id, conclusion: view });
   return view;
