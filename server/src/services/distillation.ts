@@ -1,0 +1,261 @@
+import { randomUUID } from "node:crypto";
+import { and, eq, sql } from "drizzle-orm";
+import {
+  agents,
+  distilledConclusions,
+  type Db,
+  type DistilledConclusionRow,
+} from "@paperclipai/db";
+import {
+  confirmConclusionInputSchema,
+  recordConclusionInputSchema,
+  type ConfirmConclusionInput,
+  type DistilledConclusion,
+  type DistilledConclusionSource,
+  type RecordConclusionInput,
+} from "@paperclipai/shared";
+import { notFound } from "../errors.js";
+
+export type WakeMainAgentArgs = {
+  companyId: string;
+  mainAgentId: string;
+  conclusion: DistilledConclusion;
+};
+
+export type DistillationDeps = {
+  wakeMainAgent?: (args: WakeMainAgentArgs) => Promise<unknown>;
+};
+
+export type RecordConclusionOptions = {
+  source: DistilledConclusionSource;
+  projectId?: string | null;
+  sourceAgentId?: string | null;
+  sourceDecisionId?: string | null;
+  sourceRecordRequirementId?: string | null;
+  autoPublish?: boolean;
+  confirmedByUserId?: string | null;
+};
+
+function toView(row: DistilledConclusionRow): DistilledConclusion {
+  return {
+    id: row.id,
+    companyId: row.companyId,
+    issueId: row.issueId,
+    projectId: row.projectId,
+    topic: row.topic,
+    disagreement: row.disagreement,
+    humanDecision: row.humanDecision,
+    finalConclusion: row.finalConclusion,
+    source: row.source,
+    sourceAgentId: row.sourceAgentId,
+    sourceDecisionId: row.sourceDecisionId,
+    sourceRecordRequirementId: row.sourceRecordRequirementId,
+    status: row.status,
+    confirmedByUserId: row.confirmedByUserId,
+    confirmedAt: row.confirmedAt?.toISOString() ?? null,
+    publishedAt: row.publishedAt?.toISOString() ?? null,
+    mainAgentNotifiedAt: row.mainAgentNotifiedAt?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+export async function findMainAgent(
+  db: Db,
+  companyId: string,
+): Promise<{ id: string } | null> {
+  const [agent] = await db
+    .select({ id: agents.id })
+    .from(agents)
+    .where(
+      and(
+        eq(agents.companyId, companyId),
+        sql`${agents.metadata}->>'isMainCoordinator' = 'true'`,
+      ),
+    )
+    .limit(1);
+  return agent ?? null;
+}
+
+async function findExistingSourceConclusion(
+  db: Db,
+  companyId: string,
+  opts: RecordConclusionOptions,
+): Promise<DistilledConclusionRow | null> {
+  if (opts.source === "escalation_decision" && opts.sourceDecisionId) {
+    const [row] = await db
+      .select()
+      .from(distilledConclusions)
+      .where(
+        and(
+          eq(distilledConclusions.companyId, companyId),
+          eq(distilledConclusions.source, "escalation_decision"),
+          eq(distilledConclusions.sourceDecisionId, opts.sourceDecisionId),
+        ),
+      )
+      .limit(1);
+    return row ?? null;
+  }
+  if (opts.source === "review_approval" && opts.sourceRecordRequirementId) {
+    const [row] = await db
+      .select()
+      .from(distilledConclusions)
+      .where(
+        and(
+          eq(distilledConclusions.companyId, companyId),
+          eq(distilledConclusions.source, "review_approval"),
+          eq(distilledConclusions.sourceRecordRequirementId, opts.sourceRecordRequirementId),
+        ),
+      )
+      .limit(1);
+    return row ?? null;
+  }
+  return null;
+}
+
+async function publish(
+  db: Db,
+  companyId: string,
+  conclusion: DistilledConclusion,
+  deps?: DistillationDeps,
+): Promise<DistilledConclusion> {
+  const mainAgent = await findMainAgent(db, companyId);
+  if (!mainAgent) return conclusion;
+
+  const notifiedAt = new Date();
+  await db
+    .update(distilledConclusions)
+    .set({ mainAgentNotifiedAt: notifiedAt, updatedAt: notifiedAt })
+    .where(eq(distilledConclusions.id, conclusion.id));
+
+  const view: DistilledConclusion = { ...conclusion, mainAgentNotifiedAt: notifiedAt.toISOString() };
+  const wake =
+    deps?.wakeMainAgent ??
+    (async (args: WakeMainAgentArgs) => {
+      const { heartbeatService } = await import("./heartbeat.js");
+      await heartbeatService(db).wakeup(args.mainAgentId, {
+        source: "on_demand",
+        triggerDetail: "system",
+        reason: "distilled_conclusion",
+        payload: {
+          conclusionId: args.conclusion.id,
+          topic: args.conclusion.topic,
+          humanDecision: args.conclusion.humanDecision,
+          finalConclusion: args.conclusion.finalConclusion,
+        },
+        contextSnapshot: { source: "distilled_conclusion" },
+      });
+    });
+  await wake({ companyId, mainAgentId: mainAgent.id, conclusion: view });
+  return view;
+}
+
+export async function recordConclusion(
+  db: Db,
+  companyId: string,
+  input: RecordConclusionInput,
+  opts: RecordConclusionOptions,
+  deps?: DistillationDeps,
+): Promise<DistilledConclusion> {
+  const parsed = recordConclusionInputSchema.parse(input);
+
+  const existing = await findExistingSourceConclusion(db, companyId, opts);
+  if (existing) return toView(existing);
+
+  const now = new Date();
+  const [row] = await db
+    .insert(distilledConclusions)
+    .values({
+      id: randomUUID(),
+      companyId,
+      issueId: parsed.issueId ?? null,
+      projectId: opts.projectId ?? null,
+      topic: parsed.topic,
+      disagreement: parsed.disagreement ?? null,
+      humanDecision: parsed.humanDecision ?? null,
+      finalConclusion: parsed.finalConclusion,
+      source: opts.source,
+      sourceAgentId: opts.sourceAgentId ?? null,
+      sourceDecisionId: opts.sourceDecisionId ?? null,
+      sourceRecordRequirementId: opts.sourceRecordRequirementId ?? null,
+      status: opts.autoPublish ? "published" : "draft",
+      confirmedByUserId: opts.autoPublish ? opts.confirmedByUserId ?? null : null,
+      confirmedAt: opts.autoPublish ? now : null,
+      publishedAt: opts.autoPublish ? now : null,
+    })
+    .returning();
+
+  const view = toView(row!);
+  if (opts.autoPublish) {
+    return publish(db, companyId, view, deps);
+  }
+  return view;
+}
+
+export async function confirmAndPublishConclusion(
+  db: Db,
+  companyId: string,
+  conclusionId: string,
+  input: ConfirmConclusionInput,
+  actor: { userId: string },
+  deps?: DistillationDeps,
+): Promise<DistilledConclusion> {
+  const parsed = confirmConclusionInputSchema.parse(input);
+
+  const [existing] = await db
+    .select()
+    .from(distilledConclusions)
+    .where(
+      and(
+        eq(distilledConclusions.companyId, companyId),
+        eq(distilledConclusions.id, conclusionId),
+      ),
+    )
+    .limit(1);
+  if (!existing) throw notFound("Conclusion not found");
+  if (existing.status === "published") return toView(existing);
+
+  const now = new Date();
+  const [updated] = await db
+    .update(distilledConclusions)
+    .set({
+      topic: parsed.topic ?? existing.topic,
+      disagreement: parsed.disagreement !== undefined ? parsed.disagreement : existing.disagreement,
+      humanDecision: parsed.humanDecision !== undefined ? parsed.humanDecision : existing.humanDecision,
+      finalConclusion: parsed.finalConclusion ?? existing.finalConclusion,
+      status: "published",
+      confirmedByUserId: actor.userId,
+      confirmedAt: now,
+      publishedAt: now,
+      updatedAt: now,
+    })
+    .where(eq(distilledConclusions.id, conclusionId))
+    .returning();
+
+  return publish(db, companyId, toView(updated!), deps);
+}
+
+export function deriveEscalationConclusion(
+  decision: { title: string; body: string; options: Array<{ id: string; label: string }> },
+  optionId: string,
+  specBody: string,
+): RecordConclusionInput {
+  const chosen = decision.options.find((option) => option.id === optionId);
+  return {
+    topic: decision.title,
+    disagreement: decision.body || null,
+    humanDecision: chosen?.label ?? optionId,
+    finalConclusion: specBody,
+  };
+}
+
+export function deriveReviewApprovalConclusion(
+  item: { requirement: { title: string }; lastReviewNote: string | null },
+): RecordConclusionInput {
+  return {
+    topic: item.requirement.title,
+    disagreement: null,
+    humanDecision: "approved",
+    finalConclusion: item.lastReviewNote ?? "Approved",
+  };
+}
