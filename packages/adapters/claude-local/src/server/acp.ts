@@ -140,7 +140,7 @@ export function buildClaudeAcpConfig(
   inheritedEnv: Record<string, unknown> = {},
 ): Record<string, unknown> {
   const env = parseObject(config.env);
-  const model = resolveClaudeModel(config.model, { ...inheritedEnv, ...env });
+  const model = resolveClaudeModel(config.model, { ...inheritedEnv, ...env }, config.followLocalRouting === true);
   const agentCommand = firstNonEmptyString(config.agentCommand, config.acpAgentCommand);
   const stateDir = firstNonEmptyString(config.stateDir, config.acpStateDir);
   const mode = firstNonEmptyString(config.mode, config.acpMode) ?? DEFAULT_ACP_ENGINE_MODE;

@@ -41,6 +41,7 @@ export function buildClaudeLocalConfig(v: CreateConfigValues): Record<string, un
   if (v.chrome) ac.chrome = true;
   ac.timeoutSec = 0;
   ac.graceSec = 15;
+  if (v.adapterSchemaValues?.followLocalRouting) ac.followLocalRouting = true;
   const env = buildAdapterEnvConfig(v.envBindings, v.envVars);
   if (Object.keys(env).length > 0) ac.env = env;
   const nativeSelected = v.runner === "paperclip"

@@ -23,6 +23,13 @@ export function getConfigSchema(): AdapterConfigSchema {
         hint: "Default uses ACP. If ACP is unavailable, the run fails with a setup error. Choose CLI explicitly to use it.",
       },
       {
+        key: "followLocalRouting",
+        label: "Follow local Claude Code routing (ccSwitch)",
+        type: "toggle",
+        default: false,
+        hint: "Do not inject a model; let Claude Code read its own ~/.claude/settings.json (e.g. ccSwitch's current routing).",
+      },
+      {
         key: "agentCommand",
         label: "ACP server command",
         type: "text",

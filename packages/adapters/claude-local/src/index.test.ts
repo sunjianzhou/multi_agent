@@ -88,4 +88,11 @@ describe("Claude model defaults", () => {
     expect(resolveClaudeModel(undefined, env)).toBe("");
     expect(resolveClaudeModel("provider-model", env)).toBe("provider-model");
   });
+
+  it("followLocalRouting returns empty model, overriding default and explicit", () => {
+    expect(resolveClaudeModel(undefined, {}, true)).toBe("");
+    expect(resolveClaudeModel("claude-sonnet-5-5", {}, true)).toBe("");
+    expect(resolveClaudeModel(undefined, { ANTHROPIC_MODEL: "deepseek-chat" }, true)).toBe("");
+    expect(resolveClaudeModel(undefined, { CLAUDE_CODE_USE_BEDROCK: "1" }, true)).toBe("");
+  });
 });

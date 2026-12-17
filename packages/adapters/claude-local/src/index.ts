@@ -6,7 +6,11 @@ export const LEGACY_CLAUDE_CLI_VERSION_ERROR_MARKER = " on the CLI lane;";
 export function resolveClaudeModel(
   model: unknown,
   env: Record<string, unknown> = {},
+  followLocalRouting = false,
 ): string {
+  // When following local Claude Code routing (e.g. ccSwitch), defer entirely to
+  // the Claude Code config (~/.claude/settings.json) — do not inject any model.
+  if (followLocalRouting) return "";
   const configured = typeof model === "string" ? model.trim() : "";
   if (configured) return configured;
   const environmentModel = typeof env.ANTHROPIC_MODEL === "string" ? env.ANTHROPIC_MODEL.trim() : "";

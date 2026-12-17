@@ -91,4 +91,13 @@ describe("buildClaudeLocalConfig", () => {
       FLAG: { type: "plain", value: "on" },
     });
   });
+
+  it("carries followLocalRouting passthrough to creation", () => {
+    expect(
+      buildClaudeLocalConfig(makeValues({ adapterSchemaValues: { followLocalRouting: true } })).followLocalRouting,
+    ).toBe(true);
+    expect(buildClaudeLocalConfig(makeValues({ adapterSchemaValues: {} }))).not.toHaveProperty(
+      "followLocalRouting",
+    );
+  });
 });
