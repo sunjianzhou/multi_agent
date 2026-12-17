@@ -579,8 +579,8 @@ importers:
         specifier: 1.0.88
         version: 1.0.88
       '@github/copilot-darwin-x64':
-        specifier: 1.0.88
-        version: 1.0.88
+        specifier: 1.0.125
+        version: 1.0.125
       '@github/copilot-linux-x64':
         specifier: 1.0.88
         version: 1.0.88
@@ -1170,8 +1170,8 @@ importers:
         specifier: 1.0.88
         version: 1.0.88
       '@github/copilot-darwin-x64':
-        specifier: 1.0.88
-        version: 1.0.88
+        specifier: 1.0.125
+        version: 1.0.125
       '@github/copilot-linux-x64':
         specifier: 1.0.88
         version: 1.0.88
@@ -2862,8 +2862,8 @@ packages:
     os: [darwin]
     hasBin: true
 
-  '@github/copilot-darwin-x64@1.0.88':
-    resolution: {integrity: sha512-GO5KwVR5vD1vNRe0jDDXFdpOHpS780ytVSRklk0DT6bK6HIpWXqbfnOasP9OZpPClaAYO4CShkGMhHv6vKRxaA==}
+  '@github/copilot-darwin-x64@1.0.125':
+    resolution: {integrity: sha512-obxk9jvsnubFkc1nIPIRDlBKnsYYajSMKe5wU5tdy1+A2rfhnIr5MmaVgspWXEu+Hr9kBPKjT/8rTXN31IYHgQ==}
     cpu: [x64]
     os: [darwin]
     hasBin: true
@@ -11251,7 +11251,7 @@ snapshots:
   '@github/copilot-darwin-arm64@1.0.88':
     optional: true
 
-  '@github/copilot-darwin-x64@1.0.88':
+  '@github/copilot-darwin-x64@1.0.125':
     optional: true
 
   '@github/copilot-linux-x64@1.0.88':
