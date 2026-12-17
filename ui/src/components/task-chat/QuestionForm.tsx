@@ -86,27 +86,27 @@ function answerError(
   answer: Answer | undefined,
 ): string | null {
   if (question.required && !answerHasValue(answer))
-    return "This question is required.";
+    return "此问题为必填项。";
   if (
     question.answerMode !== "text" &&
     answer?.customText !== undefined &&
     !answer.customText.trim()
   ) {
-    return "Enter a custom answer.";
+    return "请输入自定义回答。";
   }
   const value =
     question.answerMode === "text" ? answer?.text : answer?.customText;
   if (value == null || value.length === 0) return null;
   const validation = question.textValidation;
   if (validation?.minLength != null && value.length < validation.minLength)
-    return `Enter at least ${validation.minLength} characters.`;
+    return `至少输入 ${validation.minLength} 个字符。`;
   if (validation?.maxLength != null && value.length > validation.maxLength)
-    return `Enter no more than ${validation.maxLength} characters.`;
+    return `最多输入 ${validation.maxLength} 个字符。`;
   if (validation?.pattern) {
     const result = matchSafeQuestionValidationPattern(validation.pattern, value);
     if (result === "unsupported")
-      return "This question has an unsupported validation pattern.";
-    if (result === "no_match") return "Use the requested format.";
+      return "此问题包含不支持的校验格式。";
+    if (result === "no_match") return "请按要求的格式填写。";
   }
   if (
     validation?.inputType === "number" ||
@@ -117,12 +117,12 @@ function answerError(
       !Number.isFinite(numeric) ||
       (validation.inputType === "integer" && !Number.isInteger(numeric))
     ) {
-      return `Enter a valid ${validation.inputType}.`;
+      return `请输入有效的${validation.inputType === "integer" ? "整数" : "数字"}。`;
     }
     if (validation.minimum != null && numeric < validation.minimum)
-      return `Enter a value of at least ${validation.minimum}.`;
+      return `请输入不小于 ${validation.minimum} 的数值。`;
     if (validation.maximum != null && numeric > validation.maximum)
-      return `Enter a value no greater than ${validation.maximum}.`;
+      return `请输入不大于 ${validation.maximum} 的数值。`;
   }
   return null;
 }
@@ -188,7 +188,7 @@ function SelectOption({
           <span>{label}</span>
           {recommended ? (
             <span className="rounded-sm bg-background/70 px-1.5 py-0.5 text-(length:--text-micro) font-medium text-muted-foreground">
-              Recommended
+              推荐
             </span>
           ) : null}
         </span>
@@ -298,7 +298,7 @@ function QuestionFormForRequest({
   if (!question)
     return (
       <p className="text-sm text-muted-foreground">
-        No answerable questions were provided.
+        未提供可回答的问题。
       </p>
     );
   const answer = answers[question.id] ?? {};
@@ -380,7 +380,7 @@ function QuestionFormForRequest({
       // question and say so rather than dropping the send.
       setPage(invalidIndex);
       setError({
-        message: `Question ${invalidIndex + 1} needs an answer before you can send.`,
+        message: `第 ${invalidIndex + 1} 题需要回答后才能发送。`,
         fromMissingAnswer: true,
       });
       return;
@@ -404,7 +404,7 @@ function QuestionFormForRequest({
         message:
           cause instanceof Error
             ? cause.message
-            : "The answers could not be submitted.",
+            : "无法提交回答。",
       });
     } finally {
       setWorking(null);
@@ -424,7 +424,7 @@ function QuestionFormForRequest({
         message:
           cause instanceof Error
             ? cause.message
-            : "The questions could not be cancelled.",
+            : "无法取消此问题。",
       });
     } finally {
       setWorking(null);
@@ -461,26 +461,26 @@ function QuestionFormForRequest({
     questionSet.questions.length > 1 ? (
       <nav
         className="flex shrink-0 items-center gap-1"
-        aria-label="Question pagination"
+        aria-label="问题分页"
       >
         <Button
           type="button"
           size="icon-xs"
           variant="ghost"
-          aria-label="Previous question"
+          aria-label="上一题"
           disabled={busy || page === 0}
           onClick={() => setPage(page - 1)}
         >
           <ChevronLeft aria-hidden />
         </Button>
         <span className="min-w-10 text-center tabular-nums">
-          {page + 1} of {questionSet.questions.length}
+          第 {page + 1} 题，共 {questionSet.questions.length} 题
         </span>
         <Button
           type="button"
           size="icon-xs"
           variant="ghost"
-          aria-label="Next question"
+          aria-label="下一题"
           // The arrows browse; they do not validate. A send that finds an
           // earlier answer missing returns to that question (see submit).
           disabled={busy || isLastPage}
@@ -510,7 +510,7 @@ function QuestionFormForRequest({
       {questionSet.description ? (
         <div
           role="region"
-          aria-label="Question context"
+          aria-label="问题背景"
           tabIndex={0}
           className={cn("max-h-96 overflow-auto text-muted-foreground", decision ? "text-xs" : "mb-3 text-sm")}
         >
@@ -519,7 +519,7 @@ function QuestionFormForRequest({
       ) : null}
       {question.answerMode === "text" && !decision ? (
         <div className="mb-2 flex items-center gap-3 text-xs text-muted-foreground">
-          {question.answerMode === "text" ? <span>Write an answer</span> : null}
+          {question.answerMode === "text" ? <span>填写回答</span> : null}
         </div>
       ) : null}
       {pagination ? (
@@ -544,7 +544,7 @@ function QuestionFormForRequest({
             {decision && questionSet.questions.length > 1 ? <span>{page + 1}.</span> : null}
             <MarkdownBody mediaMode="reference" linkIssueReferences={false} className={cn("min-w-0", decision && "text-(length:--text-compact)")}>{question.prompt}</MarkdownBody>
           </div>
-          {decision ? <span aria-hidden className="text-muted-foreground"> · {question.required ? "Required" : "Optional"}</span> : null}
+          {decision ? <span aria-hidden className="text-muted-foreground"> · {question.required ? "必填" : "可选"}</span> : null}
         </div>
         {question.helpText ? (
           <p className="mt-1 text-xs leading-4 text-muted-foreground">
@@ -562,7 +562,7 @@ function QuestionFormForRequest({
             value={answer.text ?? ""}
             disabled={disabled || working != null}
             onChange={(value) => updateAnswer({ text: value })}
-            placeholder={decision ? "Add context for the agent…" : "Write your answer"}
+            placeholder={decision ? "为 Agent 补充背景…" : "填写你的回答"}
             imageUploadHandler={imageUploadHandler && images.stage}
             imagePreviewHandler={images.preview}
             mentions={mentions}
@@ -571,7 +571,7 @@ function QuestionFormForRequest({
             onSubmit={() => {
               progressOrSubmit();
             }}
-            attachAriaLabel={`Attach image to answer for ${question.prompt}`}
+            attachAriaLabel={`为回答附加图片：${question.prompt}`}
           />
         </div>
       ) : (
@@ -594,8 +594,8 @@ function QuestionFormForRequest({
                     [question.id]: event.target.value,
                   }))
                 }
-                placeholder="Filter choices"
-                aria-label={`Filter choices for ${question.prompt}`}
+                placeholder="筛选选项"
+                aria-label={`筛选选项：${question.prompt}`}
                 className="pl-8"
               />
             </label>
@@ -629,14 +629,14 @@ function QuestionFormForRequest({
               mentions={mentions}
               onUploadingChange={setInputUploading}
               onSubmit={progressOrSubmit}
-              attachAriaLabel={`Attach image to answer for ${inlineField.prompt}`}
+              attachAriaLabel={`为回答附加图片：${inlineField.prompt}`}
             />
           ) : null}
           {allowsCustom ? (
             <div className="space-y-1.5">
               <SelectOption
                 id={`${id}-${question.id}-custom`}
-                label={question.customAnswer?.label ?? "Other"}
+                label={question.customAnswer?.label ?? "其他"}
                 selected={isCustomActive}
                 multiple={multiple}
                 disabled={disabled || working != null}
@@ -650,7 +650,7 @@ function QuestionFormForRequest({
                   testId="question-other-answer-composer"
                   value={answer.customText ?? ""}
                   placeholder={
-                    question.customAnswer?.placeholder ?? "Type your answer"
+                    question.customAnswer?.placeholder ?? "输入你的回答"
                   }
                   disabled={disabled || working != null}
                   onChange={(value) =>
@@ -664,7 +664,7 @@ function QuestionFormForRequest({
                   onSubmit={() => {
                     progressOrSubmit();
                   }}
-                  attachAriaLabel={`Attach image to other answer for ${question.prompt}`}
+                  attachAriaLabel={`为“其他”回答附加图片：${question.prompt}`}
                 />
               ) : null}
             </div>
@@ -720,7 +720,7 @@ function QuestionFormForRequest({
               {working === "cancel" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
               ) : null}{" "}
-              Cancel
+              取消
             </Button>
           ) : null}
           {!question.required ? (
@@ -731,7 +731,7 @@ function QuestionFormForRequest({
               disabled={busy}
               onClick={skipQuestion}
             >
-              Skip
+              跳过
             </Button>
           ) : null}
           <Button
@@ -744,7 +744,7 @@ function QuestionFormForRequest({
             {working === "submit" ? (
               <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
             ) : null}
-            {isLastPage ? (questionSet.submitLabel ?? "Submit answers") : "Next"}
+            {isLastPage ? (questionSet.submitLabel ?? "提交回答") : "下一题"}
           </Button>
         </div>
       </DecisionCardFooter>

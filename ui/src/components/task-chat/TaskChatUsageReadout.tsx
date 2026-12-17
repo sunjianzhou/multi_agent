@@ -18,7 +18,7 @@ export function TaskChatUsageReadout({ item }: { item: TaskChatUsageItem }) {
         {item.label ? <span className="font-medium">{item.label}</span> : null}
         {contextWindowSize ? (
           <span>
-            {used.toLocaleString()}/{contextWindowSize.toLocaleString()} ctx ({pct}%)
+            {used.toLocaleString()}/{contextWindowSize.toLocaleString()} 上下文 ({pct}%)
           </span>
         ) : null}
         {inputTokens != null || outputTokens != null ? (

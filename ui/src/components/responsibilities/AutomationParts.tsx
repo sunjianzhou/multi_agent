@@ -43,12 +43,12 @@ function CopyField({ label, value }: { label: string; value: string }) {
       <span className="text-xs text-muted-foreground">{label}</span>
       <div className="flex min-w-0 items-center gap-2">
         <Input aria-label={label} value={value} readOnly className="h-8 min-w-0 flex-1 font-mono text-xs" onFocus={(event) => event.currentTarget.select()} />
-        <Button type="button" variant="outline" size="sm" onClick={copy} aria-label={`Copy ${label.toLowerCase()}`}>
+        <Button type="button" variant="outline" size="sm" onClick={copy} aria-label={`复制${label}`}>
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-          {copied ? "Copied" : "Copy"}
+          {copied ? "已复制" : "复制"}
         </Button>
       </div>
-      {failed ? <span role="alert" className="text-xs text-destructive">Couldn’t copy; select the text and copy it.</span> : null}
+      {failed ? <span role="alert" className="text-xs text-destructive">复制失败；请选中文本后手动复制。</span> : null}
     </div>
   );
 }
@@ -59,11 +59,11 @@ export function webhookSecuredWords(signingMode: string | null | undefined): str
     case "bearer":
     case null:
     case undefined:
-      return "Each call sends the secret as a bearer token: Authorization: Bearer <secret>.";
+      return "每次调用都会以 Bearer Token 发送密钥：Authorization: Bearer <secret>。";
     case "none":
-      return "Calls are not signed: the address itself is the secret.";
+      return "调用未签名：地址本身就是密钥。";
     default:
-      return "Calls are signed with the secret.";
+      return "调用使用密钥签名。";
   }
 }
 
@@ -89,20 +89,20 @@ export function WebhookDetails({
   return (
     <div className={cn("flex min-w-0 flex-col gap-3 rounded-md border border-border bg-muted/30 p-3", className)} data-webhook-details="">
       <p className="text-sm text-foreground">
-        Give the other system this address. Each call (POST) starts one run.
+        将此地址提供给另一个系统。每次调用（POST）都会启动一次运行。
       </p>
-      <CopyField label="Address to call" value={url} />
+      <CopyField label="调用地址" value={url} />
       {secret ? (
         <>
-          <CopyField label="Secret" value={secret} />
+          <CopyField label="密钥" value={secret} />
           <p className="text-xs text-muted-foreground">
-            Save the secret now: it is shown only this once. {webhookSecuredWords(signingMode)}
+            请立即保存密钥：它只会显示这一次。{webhookSecuredWords(signingMode)}
           </p>
         </>
       ) : (
         <p className="text-xs text-muted-foreground">
-          {webhookSecuredWords(signingMode)} The secret was shown once, when it was set up.
-          {routineHref ? <> You can make a new one from <Link to={routineHref} className="underline underline-offset-4 hover:text-foreground">the automation’s page</Link>.</> : null}
+          {webhookSecuredWords(signingMode)} 密钥已在设置时显示过一次。
+          {routineHref ? <> 你可以在 <Link to={routineHref} className="underline underline-offset-4 hover:text-foreground">该自动化页面</Link>重新生成密钥。</> : null}
         </p>
       )}
     </div>

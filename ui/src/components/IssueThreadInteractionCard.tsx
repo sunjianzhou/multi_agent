@@ -181,9 +181,9 @@ function resolveActorLabel(args: {
     return agentMap?.get(agentId)?.name ?? agentId.slice(0, 8);
   }
   if (userId) {
-    return formatAssigneeUserLabel(userId, currentUserId, userLabelMap) ?? "User";
+    return formatAssigneeUserLabel(userId, currentUserId, userLabelMap) ?? "用户";
   }
-  return "Unknown";
+  return "未知";
 }
 
 /**
@@ -215,19 +215,19 @@ function getAdministrativeReason(interaction: IssueThreadInteraction): string | 
 function statusLabel(status: IssueThreadInteraction["status"]) {
   switch (status) {
     case "pending":
-      return "Pending";
+      return "待处理";
     case "accepted":
-      return "Accepted";
+      return "已接受";
     case "rejected":
-      return "Rejected";
+      return "已拒绝";
     case "answered":
-      return "Answered";
+      return "已回答";
     case "cancelled":
-      return "Cancelled";
+      return "已取消";
     case "expired":
-      return "Expired";
+      return "已过期";
     case "failed":
-      return "Failed";
+      return "失败";
     default:
       return status;
   }
@@ -290,17 +290,17 @@ function DecisionPanelMarkdown({ markdown, lead = true, externalReferences }: {
 function interactionKindLabel(kind: IssueThreadInteraction["kind"]) {
   switch (kind) {
     case "suggest_tasks":
-      return "Suggested tasks";
+      return "建议的任务";
     case "ask_user_questions":
-      return "Ask user questions";
+      return "向用户提问";
     case "request_confirmation":
-      return "Confirmation";
+      return "确认";
     case "request_checkbox_confirmation":
-      return "Checkbox confirmation";
+      return "多选确认";
     case "request_item_verdicts":
-      return "Item verdicts";
+      return "条目裁决";
     case "connection_intent":
-      return "Connection request";
+      return "连接请求";
     default:
       return kind;
   }
@@ -379,14 +379,14 @@ function planStatusClasses(
         return {
           shell: "border-2 border-amber-500/70 bg-transparent",
           badge: "border-amber-500/60 bg-amber-500/10 text-amber-900 dark:bg-amber-500/15 dark:text-amber-100",
-          label: "Approved — agent resume failed",
+          label: "已批准 — Agent 恢复失败",
           Icon: AlertTriangle,
         };
       }
       return {
         shell: "border-2 border-green-500/80 bg-transparent",
         badge: "border-green-500/60 bg-green-500/10 text-green-900 dark:bg-green-500/15 dark:text-green-100",
-        label: "Approved",
+        label: "已批准",
         Icon: CheckCircle2,
       };
     case "rejected":
@@ -394,7 +394,7 @@ function planStatusClasses(
       return {
         shell: "border-2 border-red-500/80 bg-transparent",
         badge: "border-red-500/60 bg-red-500/10 text-red-900 dark:bg-red-500/15 dark:text-red-100",
-        label: outcome === "withdrawn" ? "Withdrawn" : "Changes requested",
+        label: outcome === "withdrawn" ? "已撤回" : "已要求修改",
         Icon: XCircle,
       };
     case "failed":
@@ -402,14 +402,14 @@ function planStatusClasses(
       return {
         shell: "border-2 border-amber-500/70 bg-transparent",
         badge: "border-amber-500/60 bg-amber-500/10 text-amber-900 dark:bg-amber-500/15 dark:text-amber-100",
-        label: "Expired",
+        label: "已过期",
         Icon: AlertTriangle,
       };
     default:
       return {
         shell: "border-2 border-violet-500/80 bg-transparent",
         badge: "border-violet-500/60 bg-violet-500/10 text-violet-900 dark:bg-violet-500/15 dark:text-violet-100",
-        label: "In review",
+        label: "审核中",
         Icon: FileText,
       };
   }
@@ -571,12 +571,12 @@ function toolActionStatusClasses(state: ToolActionCardState): {
   switch (state) {
     case "waiting_connection":
       return { shell: "border-2 border-border bg-transparent", badge: "border-border bg-muted text-muted-foreground",
-        label: "Sign-in needed", Icon: Clock };
+        label: "需要重新登录", Icon: Clock };
     case "running":
       return {
         shell: "border-2 border-amber-500/70 bg-transparent",
         badge: "border-amber-500/60 bg-amber-500/10 text-amber-900 dark:bg-amber-500/15 dark:text-amber-100",
-        label: "Running…",
+        label: "运行中…",
         Icon: Loader2,
         spin: true,
       };
@@ -584,31 +584,31 @@ function toolActionStatusClasses(state: ToolActionCardState): {
       return {
         shell: "border-2 border-green-500/80 bg-transparent",
         badge: "border-green-500/60 bg-green-500/10 text-green-900 dark:bg-green-500/15 dark:text-green-100",
-        label: "Executed",
+        label: "已执行",
         Icon: CheckCircle2,
       };
     case "failed":
       return {
         shell: "border-2 border-amber-500/70 bg-transparent",
         badge: "border-amber-500/60 bg-amber-500/10 text-amber-900 dark:bg-amber-500/15 dark:text-amber-100",
-        label: "Failed",
+        label: "失败",
         Icon: XCircle,
       };
     case "declined":
       return {
         shell: "border-2 border-red-500/80 bg-transparent",
         badge: "border-red-500/60 bg-red-500/10 text-red-900 dark:bg-red-500/15 dark:text-red-100",
-        label: "Declined",
+        label: "已拒绝",
         Icon: XCircle,
         dimmed: true,
       };
     case "cancelled":
-      return { shell: "border-2 border-border bg-transparent", badge: "border-border bg-muted text-muted-foreground", label: "Cancelled", Icon: XCircle, dimmed: true };
+      return { shell: "border-2 border-border bg-transparent", badge: "border-border bg-muted text-muted-foreground", label: "已取消", Icon: XCircle, dimmed: true };
     case "expired":
       return {
         shell: "border-2 border-border bg-transparent",
         badge: "border-border bg-muted/60 text-muted-foreground",
-        label: "Expired",
+        label: "已过期",
         Icon: Clock,
         dimmed: true,
       };
@@ -616,7 +616,7 @@ function toolActionStatusClasses(state: ToolActionCardState): {
       return {
         shell: "border-2 border-violet-500/80 bg-transparent",
         badge: "border-violet-500/60 bg-violet-500/10 text-violet-900 dark:bg-violet-500/15 dark:text-violet-100",
-        label: "Awaiting approval",
+        label: "等待审批",
         Icon: ShieldAlert,
       };
   }
@@ -715,7 +715,7 @@ function TaskTreeNode({
                 <Checkbox
                   checked={isSelected}
                   onCheckedChange={(checked) => onToggleSelection?.(node, checked === true)}
-                  aria-label={`Include ${node.task.title}`}
+                  aria-label={`包含 ${node.task.title}`}
                   className="mt-0.5"
                 />
               ) : null}
@@ -734,7 +734,7 @@ function TaskTreeNode({
                 </div>
                 {depth > 0 ? (
                   <div className="mt-0.5 text-(length:--text-nano) font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-                    Child task
+                    子任务
                   </div>
                 ) : null}
                 {node.task.description ? (
@@ -756,7 +756,7 @@ function TaskTreeNode({
             </Link>
           ) : isSkipped ? (
             <span className="inline-flex shrink-0 items-center rounded-sm border border-amber-500/60 bg-amber-500/10 px-2.5 py-1 text-(length:--text-micro) font-medium text-amber-900 dark:text-amber-100">
-              Skipped
+              已跳过
             </span>
           ) : null}
         </div>
@@ -764,16 +764,16 @@ function TaskTreeNode({
         {hasMetadata ? (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {hasExplicitAssignee ? (
-              <TaskField label="Responsible" value={assigneeLabel} />
+              <TaskField label="负责人" value={assigneeLabel} />
             ) : null}
             {node.task.billingCode ? (
-              <TaskField label="Billing" value={node.task.billingCode} />
+              <TaskField label="计费" value={node.task.billingCode} />
             ) : null}
             {node.task.projectId ? (
-              <TaskField label="Project" value={node.task.projectId} tone="subtle" />
+              <TaskField label="项目" value={node.task.projectId} tone="subtle" />
             ) : null}
             {labels.map((label) => (
-              <TaskField key={label} label="Label" value={label} tone="subtle" />
+              <TaskField key={label} label="标签" value={label} tone="subtle" />
             ))}
           </div>
         ) : null}
@@ -783,8 +783,8 @@ function TaskTreeNode({
             <GitBranch className="h-3.5 w-3.5 shrink-0" />
             <span>
               {hiddenChildCount === 1
-                ? "1 follow-on task hidden in preview"
-                : `${hiddenChildCount} follow-on tasks hidden in preview`}
+                ? "预览中隐藏了 1 个后续任务"
+                : `预览中隐藏了 ${hiddenChildCount} 个后续任务`}
             </span>
           </div>
         ) : null}
@@ -954,7 +954,7 @@ function SuggestTasksCard({
     return (
       <div className="space-y-4">
         <DecisionPanel>
-          <div role="group" aria-label="Suggested tasks" className="flex flex-col gap-2">
+          <div role="group" aria-label="建议的任务" className="flex flex-col gap-2">
             {rows.map(({ node, depth }) => {
               const task = node.task;
               const owner = task.assigneeAgentId || task.assigneeUserId
@@ -967,7 +967,7 @@ function SuggestTasksCard({
                     checked={selectedClientKeys.has(task.clientKey)}
                     onCheckedChange={(checked) => handleToggleSelection(node, checked === true)}
                     disabled={working !== null}
-                    aria-label={`Include ${task.title}`}
+                    aria-label={`包含 ${task.title}`}
                     className="mt-0.5"
                   />
                   <span className="flex min-w-0 flex-col gap-0.5">
@@ -979,17 +979,17 @@ function SuggestTasksCard({
             })}
           </div>
           <NeedsYouPanelNote>
-            {selectedCount} of {totalTasks} selected
-            {hiddenCount > 0 ? ` · ${hiddenCount} follow-on ${hiddenCount === 1 ? "task" : "tasks"} not shown` : ""}
-            {ownersShown ? " · Creates tasks with the owners shown" : ""}
+            已选择 {selectedCount} / {totalTasks}
+            {hiddenCount > 0 ? ` · 另有 ${hiddenCount} 个后续任务未显示` : ""}
+            {ownersShown ? " · 将按显示的负责人创建任务" : ""}
           </NeedsYouPanelNote>
         </DecisionPanel>
         <DecisionCardFooter leading={footerSlot}>
           <Button size="sm" variant="ghost" disabled={!onRejectInteraction || working !== null} onClick={() => void handleReject()}>
-            {working === "reject" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Declining…</> : "Decline all"}
+            {working === "reject" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />拒绝中…</> : "全部拒绝"}
           </Button>
           <Button size="sm" disabled={!onAcceptInteraction || working !== null || selectedCount === 0} onClick={() => void handleAccept()}>
-            {working === "accept" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Creating…</> : `Create ${selectedCount} ${selectedCount === 1 ? "task" : "tasks"}`}
+            {working === "accept" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />创建中…</> : `创建 ${selectedCount} 个任务`}
           </Button>
         </DecisionCardFooter>
         <InteractionActionError message={actionError} />
@@ -1000,9 +1000,9 @@ function SuggestTasksCard({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span>{totalTasks === 1 ? "1 draft issue" : `${totalTasks} draft issues`}</span>
+        <span>{totalTasks === 1 ? "1 个草稿任务" : `${totalTasks} 个草稿任务`}</span>
         {interaction.payload.defaultParentId ? (
-          <TaskField label="Default parent" value={interaction.payload.defaultParentId} tone="subtle" />
+          <TaskField label="默认父任务" value={interaction.payload.defaultParentId} tone="subtle" />
         ) : null}
       </div>
 
@@ -1026,12 +1026,12 @@ function SuggestTasksCard({
       {interaction.status === "accepted" ? (
         <div className="rounded-sm border border-emerald-500/60 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-900 dark:text-emerald-100">
           <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-emerald-700">
-            Resolution summary
+            处理结果
           </div>
           <p className="mt-1 leading-6">
             {skippedCount > 0
-              ? `Created ${createdCount} draft ${createdCount === 1 ? "issue" : "issues"} and skipped ${skippedCount} during review.`
-              : `Created all ${createdCount} draft ${createdCount === 1 ? "issue" : "issues"}.`}
+              ? `已创建 ${createdCount} 个草稿任务，并在审核时跳过 ${skippedCount} 个。`
+              : `已创建全部 ${createdCount} 个草稿任务。`}
           </p>
         </div>
       ) : null}
@@ -1039,13 +1039,13 @@ function SuggestTasksCard({
       {interaction.status === "rejected" ? (
         <div className="rounded-sm border border-rose-500/60 bg-rose-500/10 px-4 py-3 text-sm text-rose-900 dark:text-rose-100">
           <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-rose-700">
-            Rejection reason
+            拒绝原因
           </div>
           <p className={cn(
             "mt-1 leading-6",
             !interaction.result?.rejectionReason && "text-rose-900/75",
           )}>
-            {interaction.result?.rejectionReason || "No reason provided."}
+            {interaction.result?.rejectionReason || "未提供原因。"}
           </p>
         </div>
       ) : null}
@@ -1056,12 +1056,12 @@ function SuggestTasksCard({
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span>
                 {selectedCount === totalTasks
-                  ? `All ${totalTasks} draft ${totalTasks === 1 ? "issue" : "issues"} selected`
-                  : `${selectedCount} of ${totalTasks} draft ${totalTasks === 1 ? "issue" : "issues"} selected`}
+                  ? `已选择全部 ${totalTasks} 个草稿任务`
+                  : `已选择 ${selectedCount} / ${totalTasks} 个草稿任务`}
               </span>
               {selectedCount < totalTasks ? (
                 <span>
-                  {totalTasks - selectedCount} will be skipped if you accept this interaction.
+                  接受后，将跳过 {totalTasks - selectedCount} 个。
                 </span>
               ) : null}
             </div>
@@ -1076,7 +1076,7 @@ function SuggestTasksCard({
                     disabled={working !== null}
                     onClick={() => setSelectedClientKeys(new Set(interaction.payload.tasks.map((task) => task.clientKey)))}
                   >
-                    Reset selection
+                    重置选择
                   </Button>
                 ) : null}
                 <Button
@@ -1085,7 +1085,7 @@ function SuggestTasksCard({
                   disabled={!onRejectInteraction || working !== null}
                   onClick={() => setRejecting((current) => !current)}
                 >
-                  Reject
+                  拒绝
                 </Button>
                 <Button
                   size="sm"
@@ -1095,10 +1095,10 @@ function SuggestTasksCard({
                   {working === "accept" ? (
                     <>
                       <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                      Accepting...
+                      接受中…
                     </>
                   ) : (
-                    selectedCount === totalTasks ? "Accept drafts" : "Accept selected drafts"
+                    selectedCount === totalTasks ? "接受草稿" : "接受所选草稿"
                   )}
                 </Button>
               </div>
@@ -1110,7 +1110,7 @@ function SuggestTasksCard({
               <Textarea
                 value={rejectReason}
                 onChange={(event) => setRejectReason(event.target.value)}
-                placeholder="Add a short reason for rejecting this suggestion"
+                placeholder="填写拒绝此建议的简短原因"
                 className="min-h-24 bg-background text-sm"
               />
               <div className="flex justify-end">
@@ -1123,10 +1123,10 @@ function SuggestTasksCard({
                   {working === "reject" ? (
                     <>
                       <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                      Saving...
+                      保存中…
                     </>
                   ) : (
-                    "Save rejection"
+                    "保存拒绝原因"
                   )}
                 </Button>
               </div>
@@ -1270,7 +1270,7 @@ function AskUserQuestionsCard({
       questionAnswer
       ariaLabelledBy={`${interaction.id}-${question.id}-prompt`}
       value={draft.answers[question.id]?.customText ?? ""}
-      placeholder="Type your answer"
+      placeholder="输入你的回答"
       disabled={!onSubmitInteractionAnswers || working || cancelling}
       onChange={value => editOther(question.id, value)}
       imageUploadHandler={uploadImage && images.stage}
@@ -1367,7 +1367,7 @@ function AskUserQuestionsCard({
   const onlyPrompt = (questionSet ? questionSet.questions : questions).length === 1
     ? (questionSet ? questionSet.questions[0]?.prompt : questions[0]?.prompt) ?? null
     : null;
-  const compactAsk = questionSet?.title ?? interaction.payload.title ?? interaction.title ?? onlyPrompt ?? "Answer these questions";
+  const compactAsk = questionSet?.title ?? interaction.payload.title ?? interaction.title ?? onlyPrompt ?? "回答这些问题";
   const promptStated = compactAsk === onlyPrompt;
 
   return (
@@ -1375,12 +1375,12 @@ function AskUserQuestionsCard({
       {!compact ? <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <Badge variant="outline" className="border-border/70 bg-background/70 px-2.5 py-1 uppercase tracking-(--tracking-eyebrow) text-foreground/70">
           <MessageSquareQuote className="h-3 w-3" />
-          Ask user questions
+          向用户提问
         </Badge>
         <span>
           {questions.length === 1
-            ? "1 question"
-            : `${questions.length} questions`}
+            ? "1 个问题"
+            : `${questions.length} 个问题`}
         </span>
       </div> : interaction.status === "pending" ? <div className="space-y-3">
         <CompactDecisionAsk><PromptText>{compactAsk}</PromptText></CompactDecisionAsk>
@@ -1408,11 +1408,11 @@ function AskUserQuestionsCard({
                 <div id={`${interaction.id}-${question.id}-prompt`} className="font-medium text-foreground">
                   {questions.length > 1 ? `${index + 1}. ` : ""}<PromptText>{question.prompt}</PromptText>
                 </div>
-                <span aria-hidden className="text-muted-foreground"> · {question.required ? "Required" : "Optional"}</span>
+                <span aria-hidden className="text-muted-foreground"> · {question.required ? "必填" : "选填"}</span>
               </div>
               {question.helpText ? <span className="text-xs leading-4.5 text-muted-foreground">{question.helpText}</span> : null}
               <span className="sr-only" id={`${interaction.id}-${question.id}-requirements`}>
-                {question.selectionMode === "single" ? "Choose one answer." : "Choose one or more answers."} {question.required ? "Required." : "Optional."}
+                {question.selectionMode === "single" ? "单选。" : "可多选。"} {question.required ? "必填。" : "选填。"}
               </span>
               <div
                 className="flex flex-col"
@@ -1443,7 +1443,7 @@ function AskUserQuestionsCard({
                   <QuestionOptionButton
                     compact
                     id={`${interaction.id}-${question.id}-other`}
-                    label="Other"
+                    label="其他"
                     selected={otherActiveQuestions[question.id] === true}
                     selectionMode={question.selectionMode}
                     onClick={() => toggleOption(question.id, OTHER_ANSWER_ID, question.selectionMode)}
@@ -1465,7 +1465,7 @@ function AskUserQuestionsCard({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1 basis-40">
                   <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-                    Question {index + 1}
+                    问题 {index + 1}
                   </div>
                   <div
                     id={`${interaction.id}-${question.id}-prompt`}
@@ -1480,8 +1480,8 @@ function AskUserQuestionsCard({
                   ) : null}
                 </div>
                 <TaskField
-                  label={question.selectionMode === "single" ? "Pick" : "Pick many"}
-                  value={question.required ? "Required" : "Optional"}
+                  label={question.selectionMode === "single" ? "单选" : "多选"}
+                  value={question.required ? "必填" : "选填"}
                   tone="subtle"
                 />
               </div>
@@ -1523,7 +1523,7 @@ function AskUserQuestionsCard({
                   <div className="space-y-2">
                     <QuestionOptionButton
                       id={`${interaction.id}-${question.id}-other`}
-                      label="Other"
+                      label="其他"
                       selected={otherActiveQuestions[question.id] === true}
                       selectionMode={question.selectionMode}
                       onClick={() =>
@@ -1541,7 +1541,7 @@ function AskUserQuestionsCard({
           <DecisionCardFooter leading={footerSlot}>
             <div className={compact ? "flex flex-wrap items-center justify-end gap-3" : "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background/75 p-4"}>
               {!compact ? <div className="text-sm text-muted-foreground">
-                Submit once after you finish the full form.
+                填完整张表单后统一提交。
               </div> : null}
               <div className="flex flex-wrap items-center gap-2">
                 {onCancelInteraction ? (
@@ -1554,10 +1554,10 @@ function AskUserQuestionsCard({
                     {cancelling ? (
                       <>
                         <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                        Cancelling...
+                        取消中…
                       </>
                     ) : (
-                      "Cancel question"
+                      "取消提问"
                     )}
                     </Button>
                   ) : null}
@@ -1570,10 +1570,10 @@ function AskUserQuestionsCard({
                   {working ? (
                     <>
                       <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                      Submitting...
+                      提交中…
                     </>
                   ) : (
-                    interaction.payload.submitLabel ?? "Submit answers"
+                    interaction.payload.submitLabel ?? "提交回答"
                   )}
                 </Button>
               </div>
@@ -1586,15 +1586,15 @@ function AskUserQuestionsCard({
         <div className="rounded-2xl border border-rose-300/60 bg-rose-50/85 p-4 text-sm leading-6 text-rose-950 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-100">
           <div className="font-semibold">
             {interaction.result?.outcome === "withdrawn"
-              ? questions.length === 1 ? "Question withdrawn" : "Questions withdrawn"
-              : "Question cancelled"}
+              ? "问题已撤回"
+              : "问题已取消"}
           </div>
           {interaction.result?.cancellationReason ? (
             <p className="mt-1">{interaction.result.cancellationReason}</p>
           ) : interaction.result?.reason ? (
             <p className="mt-1">{interaction.result.reason}</p>
           ) : (
-            <p className="mt-1">No answer was recorded.</p>
+            <p className="mt-1">未记录回答。</p>
           )}
         </div>
       ) : interaction.status === "expired" ? (
@@ -1602,24 +1602,20 @@ function AskUserQuestionsCard({
           <div className="flex items-center gap-2 font-semibold">
             <AlertTriangle className="h-4 w-4" />
             {interaction.result?.outcome === "issue_closed"
-              ? questions.length === 1
-                ? "Question expired when the issue closed"
-                : "Questions expired when the issue closed"
-              : questions.length === 1
-                ? "Question expired by comment"
-                : "Questions expired by comment"}
+              ? "任务已关闭，问题已过期"
+              : "评论后问题已过期"}
           </div>
           <p className="mt-1">
             {interaction.result?.outcome === "issue_closed"
-              ? "This question request expired automatically when the issue reached a terminal state."
-              : "A later user comment superseded this question request. Create a fresh request if answers are still needed."}
+              ? "任务结束后，此提问已自动过期。"
+              : "后续的用户评论使此提问失效。如果仍需要回答，请重新发起。"}
           </p>
           {interaction.result?.commentId ? (
             <a
               href={`#comment-${interaction.result.commentId}`}
               className="mt-3 inline-flex text-sm font-medium underline underline-offset-4"
             >
-              Jump to comment
+              跳转到评论
             </a>
           ) : null}
         </div>
@@ -1647,7 +1643,7 @@ function AskUserQuestionsCard({
           {interaction.result?.summaryMarkdown ? (
             <div className="rounded-2xl border border-emerald-300/60 bg-emerald-50/85 p-4">
               <div className="mb-2 text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-emerald-700">
-                Submitted summary
+                提交的摘要
               </div>
               <MarkdownBody externalReferences={externalReferences}>{interaction.result.summaryMarkdown}</MarkdownBody>
             </div>
@@ -1669,10 +1665,10 @@ function isDisplayableRequestConfirmationTarget(
 
 function requestConfirmationTargetLabel(target: RequestConfirmationTarget) {
   if (target.label) return target.label;
-  if (target.type === "issue_attachment") return "Attachment";
+  if (target.type === "issue_attachment") return "附件";
   const revision = target.revisionNumber ? ` v${target.revisionNumber}` : "";
   if (target.type === "issue_document" && target.key === "plan") {
-    return `Plan${revision}`;
+    return `计划${revision}`;
   }
   return `${target.key}${revision}`;
 }
@@ -1755,21 +1751,21 @@ function RequestConfirmationResolution({
       return (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2 text-sm leading-6 text-foreground">
-            <span className="font-medium">Confirmed</span>
+            <span className="font-medium">已确认</span>
             <RequestConfirmationTargetChip interaction={interaction} target={target} />
           </div>
           <div className="rounded-sm border border-amber-500/60 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
             <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-amber-700">
-              Agent resume failed
+              Agent 恢复失败
             </div>
             <p className="mt-1 leading-6">
               {resumeFailure.status === "retrying"
-                ? `Paperclip is retrying the agent resume after approval (attempt ${resumeFailure.attempt}/${resumeFailure.maxAttempts}).`
-                : "Paperclip needs attention before the agent can resume this approved work."}
+                ? `Paperclip 正在重试批准后的 Agent 恢复（第 ${resumeFailure.attempt} 次，共 ${resumeFailure.maxAttempts} 次）。`
+                : "Paperclip 需要处理一些问题，之后才能恢复这项已批准的工作。"}
             </p>
             {resumeFailure.errorCode ? (
               <p className="mt-1 leading-6">
-                Latest cause: <code className="font-mono text-(length:--text-micro)">{resumeFailure.errorCode}</code>
+                最近原因：<code className="font-mono text-(length:--text-micro)">{resumeFailure.errorCode}</code>
               </p>
             ) : null}
           </div>
@@ -1778,7 +1774,7 @@ function RequestConfirmationResolution({
     }
     return (
       <div className="flex flex-wrap items-center gap-2 text-sm leading-6 text-foreground">
-        <span className="font-medium">Confirmed</span>
+        <span className="font-medium">已确认</span>
         <RequestConfirmationTargetChip interaction={interaction} target={target} />
       </div>
     );
@@ -1788,7 +1784,7 @@ function RequestConfirmationResolution({
     return (
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2 text-sm leading-6 text-foreground">
-          <span className="font-medium">Declined</span>
+          <span className="font-medium">已拒绝</span>
           <RequestConfirmationTargetChip interaction={interaction} target={target} />
         </div>
         {interaction.result?.reason ? (
@@ -1807,7 +1803,7 @@ function RequestConfirmationResolution({
     // and no duplicated reason text.
     return (
       <div className="flex flex-wrap items-center gap-2 text-sm leading-6 text-foreground">
-        <span className="font-medium">Withdrawn</span>
+        <span className="font-medium">已撤回</span>
         <RequestConfirmationTargetChip interaction={interaction} target={target} />
       </div>
     );
@@ -1827,19 +1823,19 @@ function RequestConfirmationResolution({
          */}
         {expiredByIssueClosed ? null : (
           <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-amber-700">
-            {expiredByComment ? "Expired by comment" : "Expired by target change"}
+            {expiredByComment ? "评论使确认过期" : "目标变更使确认过期"}
           </div>
         )}
         <p className="leading-6">
           {expiredByComment
-            ? "A user comment superseded this confirmation before it was resolved."
+            ? "评论使此确认在解决前失效。"
             : expiredByIssueClosed
-              ? "This confirmation expired automatically when the issue reached a terminal state."
-              : "The requested target changed before this confirmation was resolved."}
+              ? "此确认在任务结束后自动过期。"
+              : "请求的目标在确认解决前发生了变化。"}
         </p>
         {expiredByComment && interaction.result?.commentId ? (
           <Button asChild size="sm" variant="ghost" className="h-7 px-2 text-amber-950 hover:bg-amber-500/15 dark:text-amber-50">
-            <a href={`#comment-${interaction.result.commentId}`}>Jump to comment</a>
+            <a href={`#comment-${interaction.result.commentId}`}>跳转到评论</a>
           </Button>
         ) : null}
         {expiredByTargetChange ? (
@@ -1863,7 +1859,7 @@ function RequestConfirmationResolution({
   if (interaction.status === "failed") {
     return (
       <p className="text-sm leading-6 text-muted-foreground">
-        This request could not be resolved. Try again or create a new request.
+        无法处理此请求。请重试或重新发起请求。
       </p>
     );
   }
@@ -1886,64 +1882,64 @@ function ToolActionResolution({
     try { formattedOutput = JSON.stringify(JSON.parse(output), null, 2); } catch { /* Plain-text results remain readable. */ }
   }
   const labels = {
-    pending: "Waiting for approval",
-    waiting_connection: "Approved · Sign-in needed",
-    running: "Approved · Running…",
-    executed: "Succeeded",
-    failed: "Execution failed",
-    declined: "Declined",
-    expired: "Expired",
-    cancelled: "Cancelled",
+    pending: "等待审批",
+    waiting_connection: "已批准 · 需要重新登录",
+    running: "已批准 · 运行中…",
+    executed: "已成功",
+    failed: "执行失败",
+    declined: "已拒绝",
+    expired: "已过期",
+    cancelled: "已取消",
   };
   const Icon = state === "running" ? Loader2 : state === "executed" ? CheckCircle2 : state === "failed" ? AlertTriangle : state === "expired" ? Clock : MinusCircle;
-  const detail = state === "failed" ? result?.errorMessage?.trim() || "The action could not complete."
+  const detail = state === "failed" ? result?.errorMessage?.trim() || "操作未能完成。"
     : state === "declined" ? interaction.result?.reason?.trim()
     : null;
   if (state === "waiting_connection") {
     const connectionId = interaction.payload.toolAction?.connectionId;
-    const appName = interaction.payload.toolAction?.appDisplayName || "app";
+    const appName = interaction.payload.toolAction?.appDisplayName || "应用";
     return <div role="status" className="space-y-2 text-sm text-muted-foreground">
-      <p className="font-medium text-foreground">Approved · Sign-in needed</p>
-      <p>Your approval is saved. Reconnect the app to continue. Paperclip will check the account and action again before it runs.</p>
-      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>Reconnect {appName}</Link></Button> : null}
+      <p className="font-medium text-foreground">已批准 · 需要重新登录</p>
+      <p>你的批准已保存。请重新连接应用后继续。Paperclip 会在运行前再次检查账号和操作。</p>
+      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>重新连接 {appName}</Link></Button> : null}
     </div>;
   }
   if (state === "failed" && result?.errorCode === "github_access_denied") {
     const connectionId = interaction.payload.toolAction?.connectionId;
     return <div role="alert" className="space-y-2 rounded-lg bg-destructive/10 p-3 text-sm text-foreground">
-      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />GitHub access needed</p>
-      <p>This GitHub connection cannot access the requested account or repository. Check the connected account and Paperclip’s repository access, then ask the agent to continue.</p>
-      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>Manage GitHub access</Link></Button> : null}
-      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Error details</summary><p className="mt-2 break-words">{detail}</p></details> : null}
+      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />需要 GitHub 访问权限</p>
+      <p>此 GitHub 连接无法访问所请求的账号或仓库。请检查已连接的账号和 Paperclip 的仓库访问权限，然后让 Agent 继续。</p>
+      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>管理 GitHub 访问权限</Link></Button> : null}
+      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">错误详情</summary><p className="mt-2 break-words">{detail}</p></details> : null}
     </div>;
   }
   if (state === "failed" && result?.errorCode === "github_app_installation_suspended") {
     const connectionId = interaction.payload.toolAction?.connectionId;
     return <div role="alert" className="space-y-2 rounded-lg bg-destructive/10 p-3 text-sm text-foreground">
-      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />GitHub App installation suspended</p>
-      <p>The Paperclip GitHub App installation for this account or organization is suspended. Ask an administrator to unsuspend it on GitHub, refresh access on the Permissions page, then ask the agent to continue.</p>
-      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>Manage GitHub access</Link></Button> : null}
-      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Error details</summary><p className="mt-2 break-words">{detail}</p></details> : null}
+      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />GitHub App 安装已暂停</p>
+      <p>此账号或组织的 Paperclip GitHub App 安装已暂停。请让管理员在 GitHub 上恢复它，在「权限」页面刷新访问权限，然后让 Agent 继续。</p>
+      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>管理 GitHub 访问权限</Link></Button> : null}
+      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">错误详情</summary><p className="mt-2 break-words">{detail}</p></details> : null}
     </div>;
   }
   if (state === "failed" && result?.errorCode === "github_repo_outside_app_installations") {
     return <div role="alert" className="space-y-2 rounded-lg bg-destructive/10 p-3 text-sm text-foreground">
-      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />Repository outside GitHub App access</p>
-      <p>The Paperclip GitHub App is not installed on this repository’s organization or account, so refreshing access cannot grant write permission here. Post on GitHub directly, use a personal access token connection, or have an administrator of that organization install the Paperclip GitHub App.</p>
-      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Error details</summary><p className="mt-2 break-words">{detail}</p></details> : null}
+      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />仓库不在 GitHub App 访问范围内</p>
+      <p>此仓库所属的组织或账号未安装 Paperclip GitHub App，因此刷新访问权限也无法在这里授予写入权限。请直接在 GitHub 上发布，使用个人访问 Token 连接，或让该组织的管理员安装 Paperclip GitHub App。</p>
+      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">错误详情</summary><p className="mt-2 break-words">{detail}</p></details> : null}
     </div>;
   }
   const status = <>
     <Icon className={cn("h-3.5 w-3.5 shrink-0", state === "running" && "animate-spin", state === "failed" && "text-destructive")} />
     {labels[state]}
-    {result?.rememberedAction ? " · Always allowed" : ""}
+    {result?.rememberedAction ? " · 始终允许" : ""}
   </>;
   return (
     <div className="space-y-1 text-sm text-muted-foreground" aria-live="polite">
       {output ? (
         <Collapsible open={resultOpen} onOpenChange={setResultOpen}>
           <CollapsibleTrigger asChild>
-            <button type="button" className="flex items-center gap-1.5 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={resultOpen ? "Hide result details" : "Show result details"}>
+            <button type="button" className="flex items-center gap-1.5 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={resultOpen ? "隐藏结果详情" : "显示结果详情"}>
               {status}<ChevronDown className={cn("h-3 w-3", resultOpen && "rotate-180")} />
             </button>
           </CollapsibleTrigger>
@@ -1954,7 +1950,7 @@ function ToolActionResolution({
       ) : <p className="flex items-center gap-1.5">{status}</p>}
       {detail ? <p className={cn("break-words", state === "failed" && "text-destructive")}>{detail}</p> : null}
       {state === "executed" && safeNavigableUrl(result?.resultHref) ? (
-        <a className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-foreground" href={safeNavigableUrl(result?.resultHref) ?? undefined} target="_blank" rel="noreferrer">View result<ExternalLink className="h-3 w-3" /></a>
+        <a className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-foreground" href={safeNavigableUrl(result?.resultHref) ?? undefined} target="_blank" rel="noreferrer">查看结果<ExternalLink className="h-3 w-3" /></a>
       ) : null}
     </div>
   );
@@ -2026,7 +2022,7 @@ function RequestToolActionCard({
     // Paper "Approve tool or secret access": the tool and its target in the
     // panel, Deny and Allow once in the footer.
     const appName = payload.appDisplayName || null;
-    const ask = interaction.title ?? `Allow ${appName ? `${appName} · ` : ""}${payload.toolDisplayName}?`;
+    const ask = interaction.title ?? `允许 ${appName ? `${appName} · ` : ""}${payload.toolDisplayName}？`;
     // A one-line preview names the target, so it is the row's meta.
     const preview = payload.previewMarkdown?.trim() ?? "";
     const previewIsLine = Boolean(preview) && !preview.includes("\n") && preview.length <= 120;
@@ -2039,13 +2035,13 @@ function RequestToolActionCard({
             <NeedsYouPanelRow icon={<Lock />} title={appName ? `${appName} · ${payload.toolDisplayName}` : payload.toolDisplayName} meta={previewIsLine ? preview.replace(/[*_`]/g, "") : toolArgumentsLine(payload.argumentsSummaryJson)} />
             {preview && !previewIsLine ? <DecisionPanelMarkdown markdown={preview} lead={false} externalReferences={externalReferences} /> : null}
             {isPending ? inspectableArguments ? <details>
-              <summary className="cursor-pointer text-xs font-medium text-muted-foreground">Arguments</summary>
+              <summary className="cursor-pointer text-xs font-medium text-muted-foreground">参数</summary>
               <pre className={cn("mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>{payload.argumentsSummaryJson}</pre>
               <ToolActionAuditHashCopy hash={payload.argumentsHash} />
-            </details> : <p className="text-xs text-muted-foreground">Request arguments are unavailable.</p> : null}
+            </details> : <p className="text-xs text-muted-foreground">请求参数不可用。</p> : null}
             {isPending ? (
               <NeedsYouPanelNote>
-                {payload.risk === "destructive" ? "Destructive action. " : ""}Runs once when you allow it · {payload.expiresAt ? <>Expires {formatShortDate(payload.expiresAt)}</> : null}
+                {payload.risk === "destructive" ? "破坏性操作。" : ""}允许后仅运行一次 · {payload.expiresAt ? <>到期时间 {formatShortDate(payload.expiresAt)}</> : null}
               </NeedsYouPanelNote>
             ) : null}
           </DecisionPanel>
@@ -2053,22 +2049,22 @@ function RequestToolActionCard({
         {isPending ? (
           <DecisionCardFooter leading={footerSlot}>
             <Button size="sm" variant="ghost" disabled={!onRejectInteraction || working !== null} onClick={() => void decide("reject")}>
-              {working === "reject" ? "Denying…" : "Deny"}
+              {working === "reject" ? "拒绝中…" : "拒绝"}
             </Button>
-            <div className="inline-flex" role="group" aria-label="Approve request">
+            <div className="inline-flex" role="group" aria-label="批准请求">
               <Button size="sm" variant={payload.risk === "destructive" ? "destructive" : "default"} className={payload.rememberActionScope ? "rounded-r-none" : undefined} disabled={!onAcceptInteraction || working !== null} onClick={() => void decide("accept")}>
-                {working === "accept" || working === "always" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{working === "always" ? "Saving…" : "Allowing…"}</> : "Allow once"}
+                {working === "accept" || working === "always" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{working === "always" ? "保存中…" : "允许中…"}</> : "仅允许一次"}
               </Button>
               {payload.rememberActionScope ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button size="icon-sm" variant={payload.risk === "destructive" ? "destructive" : "default"} className="rounded-l-none border-l border-background/30" aria-label="Approval options" disabled={!onAcceptInteraction || working !== null}>
+                    <Button size="icon-sm" variant={payload.risk === "destructive" ? "destructive" : "default"} className="rounded-l-none border-l border-background/30" aria-label="审批选项" disabled={!onAcceptInteraction || working !== null}>
                       <ChevronDown className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onSelect={() => void decide("always")} title={payload.rememberActionScope} aria-description={payload.rememberActionScope}>
-                      Always allow
+                      始终允许
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -2095,34 +2091,34 @@ function RequestToolActionCard({
       {isPending ? inspectableArguments ? (
         <details className="mt-3">
           <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
-            Arguments
+            参数
           </summary>
           <pre className={cn("mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>
             {payload.argumentsSummaryJson}
           </pre>
           <ToolActionAuditHashCopy hash={payload.argumentsHash} />
         </details>
-      ) : <p className="mt-3 text-xs text-muted-foreground">Request arguments are unavailable.</p> : null}
+      ) : <p className="mt-3 text-xs text-muted-foreground">请求参数不可用。</p> : null}
       {isPending ? (
         <DecisionCardFooter leading={footerSlot} className="mt-3">
           <div className={cn(!footerSlot && "mt-3", "flex flex-wrap items-center justify-end gap-2")}>
           <Button size="sm" variant="ghost" disabled={!onRejectInteraction || working !== null} onClick={() => void decide("reject")}>
-            {working === "reject" ? "Declining…" : "Decline"}
+            {working === "reject" ? "拒绝中…" : "拒绝"}
           </Button>
-          <div className="inline-flex" role="group" aria-label="Approve request">
+          <div className="inline-flex" role="group" aria-label="批准请求">
             <Button size="sm" variant={variant} className={payload.rememberActionScope ? "rounded-r-none" : undefined} disabled={!onAcceptInteraction || working !== null} onClick={() => void decide("accept")}>
-              {working === "accept" || working === "always" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{working === "always" ? "Saving…" : "Approving…"}</> : "Approve & run"}
+              {working === "accept" || working === "always" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{working === "always" ? "保存中…" : "批准中…"}</> : "批准并运行"}
             </Button>
             {payload.rememberActionScope ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button size="icon-sm" variant={variant} className="rounded-l-none border-l border-background/30" aria-label="Approval options" disabled={!onAcceptInteraction || working !== null}>
+                  <Button size="icon-sm" variant={variant} className="rounded-l-none border-l border-background/30" aria-label="审批选项" disabled={!onAcceptInteraction || working !== null}>
                     <ChevronDown className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onSelect={() => void decide("always")} title={payload.rememberActionScope} aria-description={payload.rememberActionScope}>
-                    Always allow
+                    始终允许
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -2162,7 +2158,7 @@ function secretProposalStatusClasses(state: SecretProposalCardState) {
     return {
       shell: "border-2 border-red-500/80 bg-transparent",
       badge: "border-red-500/60 bg-red-500/10 text-red-900 dark:bg-red-500/15 dark:text-red-100",
-      label: "FAILED",
+      label: "失败",
       Icon: XCircle,
     };
   }
@@ -2185,7 +2181,7 @@ function SecretProposalIdentityHeader({
       </div>
       <div className="min-w-0 flex-1">
         <div className="text-base font-bold leading-tight text-foreground">
-          Bind an existing secret
+          绑定已有密钥
         </div>
       </div>
     </div>
@@ -2201,19 +2197,19 @@ function SecretProposalDetails({
     <dl className="grid gap-3 rounded-sm border border-border/70 bg-muted/30 p-3 sm:grid-cols-2">
       <div className="min-w-0 space-y-1">
         <dt className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-          Source secret
+          来源密钥
         </dt>
         <dd className="truncate text-sm font-medium text-foreground">{payload.sourceSecretLabel}</dd>
       </div>
       <div className="min-w-0 space-y-1">
         <dt className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-          Target agent
+          目标 Agent
         </dt>
         <dd className="truncate text-sm font-medium text-foreground">{payload.targetAgentName}</dd>
       </div>
       <div className="min-w-0 space-y-1 sm:col-span-2">
         <dt className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-          New config path
+          新配置路径
         </dt>
         <dd className="break-all font-mono text-sm text-foreground">{payload.configPath}</dd>
       </div>
@@ -2231,7 +2227,7 @@ function SecretProposalResolution({
   resolvedByLabel: string | null;
 }) {
   const result = interaction.result?.secretProposal ?? null;
-  const who = resolvedByLabel ?? "a user";
+  const who = resolvedByLabel ?? "用户";
   const when = interaction.resolvedAt
     ? formatDateTime(interaction.resolvedAt)
     : result?.updatedAt
@@ -2243,9 +2239,9 @@ function SecretProposalResolution({
       <div aria-live="polite" className="flex items-start gap-2 rounded-sm border border-amber-500/50 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
         <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
         <div>
-          <div className="font-medium">Approved by {who} — creating the binding</div>
+          <div className="font-medium">批准人：{who} — 正在创建绑定</div>
           <p className="mt-1 text-amber-900/80 dark:text-amber-100/80">
-            Paperclip is re-checking authority and the proposal snapshot before writing.
+            Paperclip 正在写入前重新检查权限和提案快照。
           </p>
         </div>
       </div>
@@ -2257,9 +2253,9 @@ function SecretProposalResolution({
       <div aria-live="polite" className="flex items-start gap-2 rounded-sm border border-green-500/50 bg-green-500/10 px-4 py-3 text-sm text-green-900 dark:text-green-100">
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
         <div>
-          <div className="font-medium">Binding created · approved by {who}</div>
+          <div className="font-medium">绑定已创建 · 批准人：{who}</div>
           <p className="mt-1 text-green-900/80 dark:text-green-100/80">
-            The target agent can now use the proposed config path{when ? ` · ${when}` : ""}.
+            目标 Agent 现在可以使用提议的配置路径{when ? ` · ${when}` : ""}。
           </p>
         </div>
       </div>
@@ -2274,17 +2270,17 @@ function SecretProposalResolution({
           <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             <div className="font-semibold uppercase tracking-(--tracking-eyebrow)">
-              FAILED · binding was not created
+              失败 · 未创建绑定
             </div>
             <p className="mt-1 text-red-900/80 dark:text-red-100/80">
-              The request was accepted, but execution failed closed. No secret value was exposed.
+              请求已被接受，但执行失败并按安全策略中止。未暴露任何密钥值。
             </p>
           </div>
         </div>
         {errorCode ? (
           <div className="rounded-sm border border-red-500/50 bg-background/60 px-3 py-2">
             <span className="text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow)">
-              Error code
+              错误代码
             </span>{" "}
             <code className="font-mono text-foreground">{errorCode}</code>
           </div>
@@ -2300,8 +2296,8 @@ function SecretProposalResolution({
         <div className="flex items-start gap-2">
           <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
-            <div className="font-medium">Rejected by {who}</div>
-            <p className="mt-1 text-red-900/80 dark:text-red-100/80">The binding was not created.</p>
+            <div className="font-medium">批准人：{who} 已拒绝</div>
+            <p className="mt-1 text-red-900/80 dark:text-red-100/80">未创建绑定。</p>
           </div>
         </div>
         {reason ? (
@@ -2317,8 +2313,8 @@ function SecretProposalResolution({
     <div className="flex items-start gap-2 rounded-sm border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
       <Clock className="mt-0.5 h-4 w-4 shrink-0" />
       <div>
-        <div className="font-medium text-foreground">Proposal expired{when ? ` · ${when}` : ""}</div>
-        <p className="mt-1">The binding was not created. A fresh proposal is required.</p>
+        <div className="font-medium text-foreground">提案已过期{when ? ` · ${when}` : ""}</div>
+        <p className="mt-1">未创建绑定。需要重新发起提案。</p>
       </div>
     </div>
   );
@@ -2382,27 +2378,27 @@ function RequestSecretProposalCard({
   }
 
   if (compact) {
-    const denyLabel = interaction.payload.rejectLabel ?? "Deny";
+    const denyLabel = interaction.payload.rejectLabel ?? "拒绝";
     return (
       <div className="space-y-4">
         <DecisionPanel>
-          <NeedsYouPanelRow icon={<Lock />} title={`Bind ${payload.sourceSecretLabel}`} meta={`${payload.targetAgentName} · ${payload.configPath}`} />
+          <NeedsYouPanelRow icon={<Lock />} title={`绑定 ${payload.sourceSecretLabel}`} meta={`${payload.targetAgentName} · ${payload.configPath}`} />
           <NeedsYouPanelNote>
-            Credential: {payload.sourceSecretLabel} (hidden). Reason given: “{payload.justification}” · {payload.expiresAt ? <>Expires {formatShortDate(payload.expiresAt)}</> : null}
+            凭证：{payload.sourceSecretLabel}（已隐藏）。提供的原因：“{payload.justification}” · {payload.expiresAt ? <>到期时间 {formatShortDate(payload.expiresAt)}</> : null}
           </NeedsYouPanelNote>
         </DecisionPanel>
         {isPending ? (
           <ConfirmationActionRow
             footerSlot={footerSlot}
             resetKey={`${interaction.id}:${interaction.status}`}
-            approveLabel={interaction.payload.acceptLabel ?? "Approve & bind"}
+            approveLabel={interaction.payload.acceptLabel ?? "批准并绑定"}
             rejectLabel={denyLabel}
             reviseLabel={`${denyLabel}…`}
             sendLabel={denyLabel}
             compact
             allowRevise={interaction.payload.rejectRequiresReason === true}
             rejectRequiresReason={interaction.payload.rejectRequiresReason === true}
-            reasonPlaceholder={interaction.payload.declineReasonPlaceholder ?? "Optional: explain why this binding should not be created."}
+            reasonPlaceholder={interaction.payload.declineReasonPlaceholder ?? "可选：说明为什么不应创建此绑定。"}
             working={working}
             actionError={actionError}
             preparingApproval={isInteractionPreparingApproval(interaction)}
@@ -2425,20 +2421,20 @@ function RequestSecretProposalCard({
       <ProposalJustification justification={payload.justification} />
       <div className="flex items-center gap-2 text-(length:--text-micro) text-muted-foreground">
         <Clock className="h-3.5 w-3.5" />
-        Expires {formatDateTime(payload.expiresAt)}
+        到期时间 {formatDateTime(payload.expiresAt)}
       </div>
 
       {isPending ? (
         <ConfirmationActionRow
           footerSlot={footerSlot}
           resetKey={`${interaction.id}:${interaction.status}`}
-          approveLabel={interaction.payload.acceptLabel ?? "Approve & bind"}
-          reviseLabel="Add reason…"
-          rejectLabel={interaction.payload.rejectLabel ?? "Reject"}
+          approveLabel={interaction.payload.acceptLabel ?? "批准并绑定"}
+          reviseLabel="添加原因…"
+          rejectLabel={interaction.payload.rejectLabel ?? "拒绝"}
           approveVariant="cta"
           allowRevise={interaction.payload.allowDeclineReason !== false}
           rejectRequiresReason={interaction.payload.rejectRequiresReason === true}
-          reasonPlaceholder={interaction.payload.declineReasonPlaceholder ?? "Optional: explain why this binding should not be created."}
+          reasonPlaceholder={interaction.payload.declineReasonPlaceholder ?? "可选：说明为什么不应创建此绑定。"}
           working={working}
           actionError={actionError}
           preparingApproval={isInteractionPreparingApproval(interaction)}
@@ -2467,9 +2463,9 @@ function RequestSecretProposalCard({
  * producers may still override the accept/reject labels for domain-specific
  * confirmations (e.g. "Delete selected"), but the shape stays consistent.
  */
-const CONFIRMATION_APPROVE_LABEL = "Approve";
-const CONFIRMATION_REVISE_LABEL = "Revise…";
-const CONFIRMATION_REJECT_LABEL = "Reject";
+const CONFIRMATION_APPROVE_LABEL = "批准";
+const CONFIRMATION_REVISE_LABEL = "修改…";
+const CONFIRMATION_REJECT_LABEL = "拒绝";
 
 /**
  * The one action control every confirmation card renders (PAP-418), collapsing
@@ -2505,7 +2501,7 @@ function ConfirmationActionRow({
   draftKey = null,
   compact = false,
   showReject = true,
-  sendLabel = "Send revision",
+  sendLabel = "发送修改",
 }: {
   footerSlot?: ReactNode;
   /** A Needs You card (PAP-775): ghost, outline, then the one primary on the right. */
@@ -2583,7 +2579,7 @@ function ConfirmationActionRow({
       {working === "accept" ? (
         <>
           <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-          Approving…
+          批准中…
         </>
       ) : (
         approveLabel
@@ -2615,7 +2611,7 @@ function ConfirmationActionRow({
       {working === "reject" && !revising ? (
         <>
           <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-          Rejecting…
+          拒绝中…
         </>
       ) : (
         rejectLabel
@@ -2657,7 +2653,7 @@ function ConfirmationActionRow({
             )}
           />
           {attempted && reasonMissing ? (
-            <p className="text-xs text-destructive">Add a note describing the changes you want.</p>
+            <p className="text-xs text-destructive">请填写你希望修改的内容。</p>
           ) : null}
           {revisePanelChildren}
           <DecisionCardFooter leading={footerSlot}>
@@ -2674,7 +2670,7 @@ function ConfirmationActionRow({
                   setAttempted(false);
                 }}
               >
-                Cancel
+                取消
               </Button>
               <Button
                 size="sm"
@@ -2685,7 +2681,7 @@ function ConfirmationActionRow({
                 {working === "reject" ? (
                   <>
                     <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                    Sending…
+                    发送中…
                   </>
                 ) : (
                   sendLabel
@@ -2715,7 +2711,7 @@ function connectionAuthorizationStatusClasses(
       return {
         shell: "border-2 border-sky-500/70 bg-transparent",
         badge: "border-sky-500/60 bg-sky-500/10 text-sky-900 dark:bg-sky-500/15 dark:text-sky-100",
-        label: "Action required",
+        label: "需要操作",
         Icon: KeyRound,
       };
     case "waiting":
@@ -2724,21 +2720,21 @@ function connectionAuthorizationStatusClasses(
       return {
         shell: "border-border bg-transparent",
         badge: "border-border bg-muted/60 text-muted-foreground",
-        label: `Waiting for ${copy.addresseeLabel}`,
+        label: `正在等待 ${copy.addresseeLabel}`,
         Icon: Clock,
       };
     case "connected":
       return {
         shell: "border-2 border-green-500/80 bg-transparent",
         badge: "border-green-500/60 bg-green-500/10 text-green-900 dark:bg-green-500/15 dark:text-green-100",
-        label: `${copy.providerName} connected`,
+        label: `${copy.providerName} 已连接`,
         Icon: CheckCircle2,
       };
     case "declined":
       return {
         shell: "border-border bg-transparent",
         badge: "border-border bg-muted/60 text-muted-foreground",
-        label: "Not connected",
+        label: "未连接",
         Icon: MinusCircle,
       };
     case "expired":
@@ -2746,7 +2742,7 @@ function connectionAuthorizationStatusClasses(
       return {
         shell: "border-border bg-transparent",
         badge: "border-border bg-muted/60 text-muted-foreground",
-        label: "Authorization expired",
+        label: "授权已过期",
         Icon: CircleDashed,
       };
   }
@@ -2834,14 +2830,14 @@ function RequestConnectionAuthorizationCard({
   // person. Shown to a teammate it names the wrong account, so a reader who is
   // not the addressee gets the same fact stated about them. Caught by rendering
   // the card, not by reading it.
-  const agentLabel = requestingAgentLabel ?? "An agent";
+  const agentLabel = requestingAgentLabel ?? "某个 Agent";
   const lead = isAddressee
     ? interaction.summary?.trim()
-      || `${agentLabel} needs your ${providerName} identity for work running as you.`
-    : `${agentLabel} ${state === "connected" ? "needed" : "needs"} ${addresseeLabel}'s ${providerName} identity for work running as them.`;
+      || `${agentLabel} 需要你的 ${providerName} 身份来执行以你身份运行的工作。`
+    : `${agentLabel} ${state === "connected" ? "使用了" : "需要"} ${addresseeLabel} 的 ${providerName} 身份来执行以其身份运行的工作。`;
   // Only the actionable state needs the consent boundary spelled out; the other
   // states carry it in their own status line.
-  const consentSentence = state === "actionable" ? "No one else can complete this step." : null;
+  const consentSentence = state === "actionable" ? "只有你能完成此步骤。" : null;
 
   if (compact && state === "actionable") {
     // Paper "Connect a service": only the addressed person ever sees this state.
@@ -2851,7 +2847,7 @@ function RequestConnectionAuthorizationCard({
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground" data-testid="connection-authorization-body">{lead}</p>
           <DecisionPanel>
-            <NeedsYouPanelRow icon={<Lock />} title={connectionName && connectionName !== providerName ? <>{providerName} · <span className={ANALYTICS_MASK_CLASS}>{connectionName}</span></> : providerName} meta="Not connected" />
+            <NeedsYouPanelRow icon={<Lock />} title={connectionName && connectionName !== providerName ? <>{providerName} · <span className={ANALYTICS_MASK_CLASS}>{connectionName}</span></> : providerName} meta="未连接" />
             <NeedsYouPanelNote>{consentSentence}</NeedsYouPanelNote>
           </DecisionPanel>
         </div>
@@ -2859,10 +2855,10 @@ function RequestConnectionAuthorizationCard({
           <DecisionCardFooter leading={footerSlot}>
             <div data-testid="connection-authorization-actions" className="flex flex-wrap items-center justify-end gap-1.5">
               <Button size="sm" variant="ghost" disabled={!onRejectInteraction || working} onClick={() => void handleNotNow()}>
-                {working ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Saving…</> : "Not now"}
+                {working ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />保存中…</> : "暂不"}
               </Button>
               <Button asChild size="sm">
-                <a href={href} target="_blank" rel="noreferrer">Connect {providerName}<ArrowUpRight className="h-3.5 w-3.5" /></a>
+                <a href={href} target="_blank" rel="noreferrer">连接 {providerName}<ArrowUpRight className="h-3.5 w-3.5" /></a>
               </Button>
             </div>
           </DecisionCardFooter>
@@ -2870,8 +2866,8 @@ function RequestConnectionAuthorizationCard({
           <ConnectionAuthorizationStatusLine
             Icon={TriangleAlert}
             testId="connection-authorization-no-target"
-            headline="This authorization link is unavailable"
-            detail={`Ask ${requestingAgentLabel ?? "the agent"} to send a fresh ${providerName} authorization link.`}
+            headline="此授权链接不可用"
+            detail={`请让 ${requestingAgentLabel ?? "Agent"} 重新发送一个 ${providerName} 授权链接。`}
           />
         )}
         <InteractionActionError message={actionError} />
@@ -2898,7 +2894,7 @@ function RequestConnectionAuthorizationCard({
               >
                 <Button asChild size="sm" variant="cta" className="w-full sm:w-auto">
                   <a href={href} target="_blank" rel="noreferrer">
-                    Connect {providerName}
+                    连接 {providerName}
                     <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
                   </a>
                 </Button>
@@ -2912,10 +2908,10 @@ function RequestConnectionAuthorizationCard({
                   {working ? (
                     <>
                       <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                      Saving…
+                      保存中…
                     </>
                   ) : (
-                    "Not now"
+                    "暂不"
                   )}
                 </Button>
               </div>
@@ -2926,8 +2922,8 @@ function RequestConnectionAuthorizationCard({
             <ConnectionAuthorizationStatusLine
               Icon={TriangleAlert}
               testId="connection-authorization-no-target"
-              headline="This authorization link is unavailable"
-              detail={`Ask ${requestingAgentLabel ?? "the agent"} to send a fresh ${providerName} authorization link.`}
+              headline="此授权链接不可用"
+              detail={`请让 ${requestingAgentLabel ?? "Agent"} 重新发送一个 ${providerName} 授权链接。`}
             />
           )}
           <InteractionActionError message={actionError} />
@@ -2936,23 +2932,23 @@ function RequestConnectionAuthorizationCard({
         <ConnectionAuthorizationStatusLine
           Icon={Clock}
           testId="connection-authorization-waiting"
-          headline={`Waiting for ${addresseeLabel}`}
-          detail={`Only ${addresseeLabel} can connect their own ${providerName} account.`}
+          headline={`正在等待 ${addresseeLabel}`}
+          detail={`只有 ${addresseeLabel} 可以连接自己的 ${providerName} 账号。`}
         />
       ) : state === "connected" ? (
         <ConnectionAuthorizationStatusLine
           Icon={CheckCircle2}
           testId="connection-authorization-connected"
-          headline={`${providerName} connected`}
+          headline={`${providerName} 已连接`}
           detail={
             <>
-              Connected by{" "}
+              连接者：
               <span className="font-medium text-foreground">
-                {/* "You" is display-cased for a badge; this is mid-sentence. */}
-                {(resolvedByLabel ?? addresseeLabel) === "You" ? "you" : resolvedByLabel ?? addresseeLabel}
+                {/* formatAssigneeUserLabel renders the current user as "我". */}
+                {(resolvedByLabel ?? addresseeLabel) === "我" ? "你" : resolvedByLabel ?? addresseeLabel}
               </span>
               {resolvedByAgent ? <ResolvedByAgentChip /> : null}
-              {interaction.resolvedAt ? ` on ${formatDateTime(interaction.resolvedAt)}` : ""}
+              {interaction.resolvedAt ? ` · ${formatDateTime(interaction.resolvedAt)}` : ""}
             </>
           }
         />
@@ -2963,10 +2959,10 @@ function RequestConnectionAuthorizationCard({
         <ConnectionAuthorizationStatusLine
           Icon={state === "declined" ? MinusCircle : CircleDashed}
           testId={state === "declined" ? "connection-authorization-declined" : "connection-authorization-expired"}
-          headline={state === "declined" ? `${providerName} was not connected` : "This authorization request expired"}
+          headline={state === "declined" ? `${providerName} 未连接` : "此授权请求已过期"}
           detail={
             declineReason
-              ?? `${requestingAgentLabel ?? "The agent"} can ask again with a new ${providerName} authorization link.`
+              ?? `${requestingAgentLabel ?? "Agent"} 可以重新发送一个新的 ${providerName} 授权链接。`
           }
         />
       )}
@@ -3052,8 +3048,8 @@ function RequestConfirmationCard({
   const reasonPlaceholder =
     interaction.payload.declineReasonPlaceholder
     ?? (interaction.payload.acceptLabel === "Approve plan"
-      ? "Optional: what would you like revised?"
-      : "Optional: tell the agent what you'd change.");
+      ? "可选：你希望修改哪些内容？"
+      : "可选：告诉 Agent 你希望修改什么。");
 
   useEffect(() => {
     setActionError(null);
@@ -3081,7 +3077,7 @@ function RequestConfirmationCard({
       }
       if (uploaded.length > 0) setShots((current) => [...current, ...uploaded]);
     } catch {
-      setUploadError("Couldn't upload that image. Try again.");
+      setUploadError("无法上传该图片，请重试。");
     } finally {
       setUploading(false);
     }
@@ -3131,14 +3127,14 @@ function RequestConfirmationCard({
   const artifactRow = useContext(CompactArtifactRowContext);
   const deliverable = !isPlan && (target?.type === "issue_attachment" || target?.type === "issue_document");
   const compactActions = isPlan
-    ? { approveLabel: interaction.payload.acceptLabel ?? "Approve plan", rejectLabel: CONFIRMATION_REJECT_LABEL, reviseLabel: CONFIRMATION_REVISE_LABEL, allowRevise, showReject: true, sendLabel: "Send revision" }
+    ? { approveLabel: interaction.payload.acceptLabel ?? "批准计划", rejectLabel: CONFIRMATION_REJECT_LABEL, reviseLabel: CONFIRMATION_REVISE_LABEL, allowRevise, showReject: true, sendLabel: "发送修改" }
     : deliverable
-      ? { approveLabel: interaction.payload.acceptLabel ?? CONFIRMATION_APPROVE_LABEL, rejectLabel: interaction.payload.rejectLabel ?? CONFIRMATION_REJECT_LABEL, reviseLabel: "Request changes", allowRevise, showReject: !allowRevise, sendLabel: "Request changes" }
-      : { approveLabel: interaction.payload.acceptLabel ?? "Confirm", rejectLabel: interaction.payload.rejectLabel ?? "Decline", reviseLabel: `${interaction.payload.rejectLabel ?? "Decline"}…`, allowRevise: rejectRequiresReason, showReject: true, sendLabel: interaction.payload.rejectLabel ?? "Decline" };
+      ? { approveLabel: interaction.payload.acceptLabel ?? CONFIRMATION_APPROVE_LABEL, rejectLabel: interaction.payload.rejectLabel ?? CONFIRMATION_REJECT_LABEL, reviseLabel: "要求修改", allowRevise, showReject: !allowRevise, sendLabel: "要求修改" }
+      : { approveLabel: interaction.payload.acceptLabel ?? "确认", rejectLabel: interaction.payload.rejectLabel ?? "拒绝", reviseLabel: `${interaction.payload.rejectLabel ?? "拒绝"}…`, allowRevise: rejectRequiresReason, showReject: true, sendLabel: interaction.payload.rejectLabel ?? "拒绝" };
   const compactAsk = interaction.title?.trim() || interaction.payload.prompt;
   const targetHref = target && isDisplayableRequestConfirmationTarget(target) ? requestConfirmationTargetHref({ interaction, target }) : null;
-  const targetMeta = target?.type === "issue_attachment" ? "Attachment"
-    : target?.type === "issue_document" ? [isPlan ? "Plan" : "Document", target.revisionNumber ? `v${target.revisionNumber}` : null].filter(Boolean).join(" · ")
+  const targetMeta = target?.type === "issue_attachment" ? "附件"
+    : target?.type === "issue_document" ? [isPlan ? "计划" : "文档", target.revisionNumber ? `v${target.revisionNumber}` : null].filter(Boolean).join(" · ")
     : null;
 
   return (
@@ -3217,7 +3213,7 @@ function RequestConfirmationCard({
                         />
                         <button
                           type="button"
-                          aria-label={`Remove ${shot.name}`}
+                          aria-label={`移除 ${shot.name}`}
                           className="absolute right-0.5 top-0.5 rounded-full bg-background/90 p-0.5 text-foreground opacity-0 transition-opacity group-hover:opacity-100"
                           onClick={() =>
                             setShots((current) => current.filter((_, i) => i !== index))
@@ -3250,12 +3246,12 @@ function RequestConfirmationCard({
                   {uploading ? (
                     <>
                       <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                      Uploading...
+                      上传中…
                     </>
                   ) : (
                     <>
                       <ImagePlus className="mr-2 h-3.5 w-3.5" />
-                      Attach screenshots
+                      附加截图
                     </>
                   )}
                 </Button>
@@ -3303,15 +3299,15 @@ function RequestCheckboxConfirmationResolution({
         <div className="flex flex-wrap items-center gap-2 text-sm leading-6 text-foreground">
           <span className="font-medium">
             {selectedCount === 0
-              ? "Confirmed with no options selected"
-              : `Confirmed ${selectedCount} of ${totalOptions} ${totalOptions === 1 ? "option" : "options"}`}
+              ? "已确认，未选择任何选项"
+              : `已确认 ${selectedCount} / ${totalOptions} 个选项`}
           </span>
           <RequestConfirmationTargetChip interaction={interaction} target={target} />
         </div>
         {visibleLabels.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
             {visibleLabels.map((label, index) => (
-              <TaskField key={`${label}-${index}`} label="Selected" value={label} />
+              <TaskField key={`${label}-${index}`} label="已选" value={label} />
             ))}
             {hasHiddenLabels ? (
               <button
@@ -3323,7 +3319,7 @@ function RequestCheckboxConfirmationResolution({
                 )}
                 aria-expanded={expanded}
               >
-                {expanded ? "Show less" : `+${hiddenCount} more`}
+                {expanded ? "收起" : `还有 ${hiddenCount} 项`}
               </button>
             ) : null}
           </div>
@@ -3343,7 +3339,7 @@ function RequestCheckboxConfirmationResolution({
   if (interaction.status === "failed") {
     return (
       <p className="text-sm leading-6 text-muted-foreground">
-        This request could not be resolved. Try again or create a new request.
+        无法处理此请求。请重试或重新发起请求。
       </p>
     );
   }
@@ -3451,7 +3447,7 @@ function RequestCheckboxConfirmationCard({
   const rejectRequiresReason = interaction.payload.rejectRequiresReason === true;
   const allowRevise = interaction.payload.allowDeclineReason !== false;
   const reasonPlaceholder =
-    interaction.payload.declineReasonPlaceholder ?? "Optional: tell the agent what you'd change.";
+    interaction.payload.declineReasonPlaceholder ?? "可选：告诉 Agent 你希望修改什么。";
 
   const selectedCount = selectedOptionIds.size;
   const totalOptions = options.length;
@@ -3462,12 +3458,12 @@ function RequestCheckboxConfirmationCard({
 
   const validationMessage = belowMin
     ? minSelected === 1
-      ? "Select at least 1 option."
-      : `Select at least ${minSelected} options.`
+      ? "至少选择 1 个选项。"
+      : `至少选择 ${minSelected} 个选项。`
     : aboveMax && maxSelected != null
       ? maxSelected === 1
-        ? "Select at most 1 option."
-        : `Select at most ${maxSelected} options.`
+        ? "最多选择 1 个选项。"
+        : `最多选择 ${maxSelected} 个选项。`
       : null;
 
   function toggleOption(optionId: string, checked: boolean) {
@@ -3527,12 +3523,12 @@ function RequestCheckboxConfirmationCard({
   }
 
   const selectionSummary = totalOptions > 0 && selectedCount === totalOptions
-    ? `All ${totalOptions} options selected`
-    : `${selectedCount} of ${totalOptions} ${totalOptions === 1 ? "option" : "options"} selected`;
+    ? `已选择全部 ${totalOptions} 个选项`
+    : `已选择 ${selectedCount} / ${totalOptions} 个选项`;
   const boundsHint = maxSelected != null
-    ? `Pick ${minSelected === maxSelected ? `exactly ${maxSelected}` : `${minSelected}-${maxSelected}`}.`
+    ? `请选择 ${minSelected === maxSelected ? `${maxSelected} 个` : `${minSelected}-${maxSelected} 个`}。`
     : minSelected > 0
-      ? `Pick at least ${minSelected}.`
+      ? `至少选择 ${minSelected} 个。`
       : null;
 
   if (compact) {
@@ -3546,7 +3542,7 @@ function RequestCheckboxConfirmationCard({
           {interaction.payload.detailsMarkdown ? (
             <DecisionPanelMarkdown markdown={interaction.payload.detailsMarkdown} lead={false} externalReferences={externalReferences} />
           ) : null}
-          <div role="group" aria-label="Selectable options" className="flex max-h-80 flex-col gap-2 overflow-y-auto">
+          <div role="group" aria-label="可选选项" className="flex max-h-80 flex-col gap-2 overflow-y-auto">
             {options.map((option) => {
               const checked = selectedOptionIds.has(option.id);
               const disabled = working !== null || (!checked && atMax);
@@ -3572,11 +3568,11 @@ function RequestCheckboxConfirmationCard({
             <span>{selectionSummary}{boundsHint ? ` · ${boundsHint}` : ""}</span>
             <button type="button" className="rounded-sm underline-offset-4 hover:text-foreground hover:underline disabled:pointer-events-none disabled:opacity-50"
               disabled={working !== null || selectedCount === totalOptions || (maxSelected != null && selectedCount >= maxSelected)} onClick={handleSelectAll}>
-              Select all
+              全选
             </button>
             <button type="button" className="rounded-sm underline-offset-4 hover:text-foreground hover:underline disabled:pointer-events-none disabled:opacity-50"
               disabled={working !== null || selectedCount === 0} onClick={handleClearSelection}>
-              Clear selection
+              清空选择
             </button>
           </div>
           {acceptAttempted && validationMessage ? (
@@ -3586,10 +3582,10 @@ function RequestCheckboxConfirmationCard({
         <ConfirmationActionRow
           footerSlot={footerSlot}
           resetKey={`${interaction.id}:${interaction.status}`}
-          approveLabel={interaction.payload.acceptLabel ?? "Confirm"}
-          rejectLabel={interaction.payload.rejectLabel ?? "Decline"}
-          reviseLabel={`${interaction.payload.rejectLabel ?? "Decline"}…`}
-          sendLabel={interaction.payload.rejectLabel ?? "Decline"}
+          approveLabel={interaction.payload.acceptLabel ?? "确认"}
+          rejectLabel={interaction.payload.rejectLabel ?? "拒绝"}
+          reviseLabel={`${interaction.payload.rejectLabel ?? "拒绝"}…`}
+          sendLabel={interaction.payload.rejectLabel ?? "拒绝"}
           compact
           allowRevise={rejectRequiresReason}
           rejectRequiresReason={rejectRequiresReason}
@@ -3640,7 +3636,7 @@ function RequestCheckboxConfirmationCard({
               disabled={working !== null || selectedCount === totalOptions || (maxSelected != null && selectedCount >= maxSelected)}
               onClick={handleSelectAll}
             >
-              Select all
+              全选
             </Button>
             <Button
               size="sm"
@@ -3648,14 +3644,14 @@ function RequestCheckboxConfirmationCard({
               disabled={working !== null || selectedCount === 0}
               onClick={handleClearSelection}
             >
-              Clear selection
+              清空选择
             </Button>
           </div>
         </div>
 
         <div
           role="group"
-          aria-label="Selectable options"
+          aria-label="可选选项"
           className="max-h-80 overflow-y-auto rounded-sm border border-border/70"
         >
           {options.map((option) => {
@@ -3703,16 +3699,16 @@ function RequestCheckboxConfirmationCard({
 // --- Per-item verdicts (C3) ---------------------------------------------
 
 const VERDICT_LABEL: Record<RequestItemVerdictValue, string> = {
-  approve: "Approve",
-  reject: "Reject",
-  defer: "Defer",
+  approve: "批准",
+  reject: "拒绝",
+  defer: "搁置",
 };
 
 /** Present-tense past-participle label for a resolved verdict chip. */
 const VERDICT_RESOLVED_LABEL: Record<RequestItemVerdictValue, string> = {
-  approve: "Approved",
-  reject: "Rejected",
-  defer: "Deferred",
+  approve: "已批准",
+  reject: "已拒绝",
+  defer: "已搁置",
 };
 
 function verdictChipClasses(verdict: RequestItemVerdictValue) {
@@ -3749,7 +3745,7 @@ function ItemVerdictDeepLink({ item, interaction }: { item: RequestItemVerdictsI
     "inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1";
   const label = (
     <>
-      Open
+      打开
       {isInternal ? <ArrowUpRight className="h-3 w-3" aria-hidden /> : <ExternalLink className="h-3 w-3" aria-hidden />}
     </>
   );
@@ -3785,7 +3781,7 @@ function ItemVerdictSegmentedControl({
   return (
     <div
       role="group"
-      aria-label="Choose a verdict"
+      aria-label="选择裁决"
       className="flex shrink-0 flex-wrap items-center gap-2"
     >
       {verdicts.map((verdict) => {
@@ -3807,7 +3803,7 @@ function ItemVerdictSegmentedControl({
             variant={variant}
             disabled={disabled}
             aria-pressed={active}
-            aria-label={`${VERDICT_LABEL[verdict]} this item`}
+            aria-label={`${VERDICT_LABEL[verdict]}此项`}
             className={compact ? undefined : "min-h-11 min-w-24"}
             onClick={() => onSelect(verdict)}
             data-verdict={verdict}
@@ -3855,7 +3851,7 @@ function RequestItemVerdictsCard({
     [payload.requireReasonOn],
   );
   const allowBulkApprove = payload.allowBulkApprove !== false && enabledVerdicts.includes("approve");
-  const reasonLabel = payload.reasonLabel ?? "Reason";
+  const reasonLabel = payload.reasonLabel ?? "原因";
 
   const resolvedById = useMemo(
     () => new Map<string, RequestItemVerdictsResultItem>((interaction.result?.items ?? []).map((item) => [item.id, item])),
@@ -3963,9 +3959,7 @@ function RequestItemVerdictsCard({
     }
   }
 
-  const applyLabel = draftCount === 0
-    ? "Apply 0 decisions"
-    : `Apply ${draftCount} decision${draftCount === 1 ? "" : "s"}`;
+  const applyLabel = `应用 ${draftCount} 项裁决`;
 
   if (compact && !isTerminal) {
     return (
@@ -3977,7 +3971,7 @@ function RequestItemVerdictsCard({
           {payload.detailsMarkdown ? (
             <DecisionPanelMarkdown markdown={payload.detailsMarkdown} lead={false} externalReferences={externalReferences} />
           ) : null}
-          <ul className="flex flex-col gap-3" aria-label="Items to review">
+          <ul className="flex flex-col gap-3" aria-label="待审核条目">
             {items.map((item) => {
               const resolved = resolvedById.get(item.id);
               const applying = applyingItemIds.has(item.id);
@@ -3994,7 +3988,7 @@ function RequestItemVerdictsCard({
                       {item.description ? <span className="text-xs leading-4.5 text-muted-foreground">{item.description}</span> : null}
                     </span>
                     {resolved ? <VerdictConsequenceChip verdict={resolved.verdict} />
-                      : applying ? <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden />Applying…</span>
+                      : applying ? <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden />应用中…</span>
                       : <ItemVerdictSegmentedControl compact itemId={item.id} verdicts={enabledVerdicts} value={draft?.verdict ?? null} disabled={working} onSelect={(verdict) => toggleDraft(item.id, verdict)} />}
                   </div>
                   {!resolved && !applying && draft && requireReasonOn.has(draft.verdict) ? (
@@ -4004,12 +3998,12 @@ function RequestItemVerdictsCard({
                         id={`${interaction.id}-${item.id}-reason`}
                         value={draft.reason}
                         onChange={(event) => setDraftReason(item.id, event.target.value)}
-                        placeholder="Give the agent a reason so it can act on this item."
+                        placeholder="给 Agent 一个原因，使其能据此处理此项。"
                         aria-invalid={attempted && invalidDraftIds.has(item.id)}
                         className={cn("min-h-16 bg-card text-sm", attempted && invalidDraftIds.has(item.id) && "border-rose-500 focus-visible:ring-rose-500/25")}
                       />
                       {attempted && invalidDraftIds.has(item.id) ? (
-                        <span className="text-xs text-destructive">A reason is required to {VERDICT_LABEL[draft.verdict].toLowerCase()} this item.</span>
+                        <span className="text-xs text-destructive">需要填写原因才能{VERDICT_LABEL[draft.verdict]}此项。</span>
                       ) : null}
                     </div>
                   ) : null}
@@ -4018,18 +4012,18 @@ function RequestItemVerdictsCard({
             })}
           </ul>
           <NeedsYouPanelNote>
-            {progress.decided} of {progress.total} decided{draftCount > 0 ? ` · ${draftCount} ready to submit` : ""}
+            已裁决 {progress.decided} / {progress.total}{draftCount > 0 ? ` · ${draftCount} 项待提交` : ""}
           </NeedsYouPanelNote>
         </DecisionPanel>
         {progress.pendingItemIds.length > 0 ? (
           <DecisionCardFooter leading={footerSlot}>
             {allowBulkApprove ? (
               <Button type="button" size="sm" variant="outline" disabled={working || progress.pendingItemIds.length === 0} onClick={handleApproveAll}>
-                Approve all
+                全部批准
               </Button>
             ) : null}
             <Button type="button" size="sm" aria-disabled={!canApply} disabled={!hasDrafts} onClick={() => void handleApply()}>
-              {working ? <><Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />Submitting…</> : "Submit verdicts"}
+              {working ? <><Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />提交中…</> : "提交裁决"}
             </Button>
           </DecisionCardFooter>
         ) : null}
@@ -4062,22 +4056,21 @@ function RequestItemVerdictsCard({
           <div className="flex items-center gap-2 font-medium">
             <AlertTriangle className="h-4 w-4" aria-hidden />
             {interaction.result?.outcome === "superseded_by_comment"
-              ? "This review expired after a later comment."
+              ? "后续评论使此审核过期。"
               : interaction.result?.outcome === "stale_target"
-                ? "This review expired after the target changed."
-                : "This review expired."}
+                ? "目标变更使此审核过期。"
+                : "此审核已过期。"}
           </div>
           {progress.decided > 0 ? (
             <p className="mt-1 text-xs leading-5">
-              {progress.decided === 1 ? "1 item was" : `${progress.decided} items were`} already applied and cannot be
-              reverted. Remaining items were cancelled.
+              已应用 {progress.decided} 项且无法撤销，其余条目已取消。
             </p>
           ) : null}
         </div>
       ) : null}
 
       {/* Item list (S1/S2/S3/S4) */}
-      <ul className="space-y-2" aria-label="Items to review">
+      <ul className="space-y-2" aria-label="待审核条目">
         {items.map((item) => {
           const resolved = resolvedById.get(item.id);
           const applying = applyingItemIds.has(item.id);
@@ -4120,12 +4113,12 @@ function RequestItemVerdictsCard({
                   ) : applying ? (
                     <span className="inline-flex items-center gap-1.5 rounded-sm border border-border/70 bg-muted/40 px-2 py-0.5 text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
                       <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden />
-                      Applying…
+                      应用中…
                     </span>
                   ) : isTerminal ? (
                     <span className="inline-flex items-center gap-1 rounded-sm border border-border/70 bg-muted/30 px-2 py-0.5 text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
                       <CircleDashed className="h-3.5 w-3.5" aria-hidden />
-                      Not decided
+                      未裁决
                     </span>
                   ) : (
                     <ItemVerdictSegmentedControl
@@ -4152,7 +4145,7 @@ function RequestItemVerdictsCard({
                     id={`${interaction.id}-${item.id}-reason`}
                     value={draft.reason}
                     onChange={(event) => setDraftReason(item.id, event.target.value)}
-                    placeholder="Give the agent a reason so it can act on this item."
+                    placeholder="给 Agent 一个原因，使其能据此处理此项。"
                     aria-invalid={attempted && invalidDraftIds.has(item.id)}
                     className={cn(
                       "min-h-16 bg-background text-sm",
@@ -4160,7 +4153,7 @@ function RequestItemVerdictsCard({
                     )}
                   />
                   {attempted && invalidDraftIds.has(item.id) ? (
-                    <p className="text-xs text-destructive">A reason is required to {VERDICT_LABEL[draft.verdict].toLowerCase()} this item.</p>
+                    <p className="text-xs text-destructive">需要填写原因才能{VERDICT_LABEL[draft.verdict]}此项。</p>
                   ) : null}
                 </div>
               ) : null}
@@ -4174,8 +4167,8 @@ function RequestItemVerdictsCard({
         <div className="flex flex-wrap items-center gap-2 rounded-sm border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-900 dark:text-emerald-100">
           <CheckCircle2 className="h-4 w-4" aria-hidden />
           <span className="font-medium">
-            {progress.decided} decided · {progress.approved} approved · {progress.rejected} rejected
-            {progress.deferred > 0 ? ` · ${progress.deferred} deferred` : ""}
+            已裁决 {progress.decided} · 批准 {progress.approved} · 拒绝 {progress.rejected}
+            {progress.deferred > 0 ? ` · 搁置 ${progress.deferred}` : ""}
           </span>
         </div>
       ) : null}
@@ -4186,8 +4179,8 @@ function RequestItemVerdictsCard({
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
             <div className="text-xs text-muted-foreground">
               {draftCount > 0
-                ? `${draftCount} draft verdict${draftCount === 1 ? "" : "s"} ready to apply`
-                : "Mark verdicts, then apply them in one pass."}
+                ? `${draftCount} 项裁决草稿待应用`
+                : "标记各项裁决后，一次性应用。"}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {allowBulkApprove ? (
@@ -4199,7 +4192,7 @@ function RequestItemVerdictsCard({
                   onClick={handleApproveAll}
                 >
                   <ThumbsUp className="h-4 w-4" aria-hidden />
-                  Approve all
+                  全部批准
                 </Button>
               ) : null}
               <Button
@@ -4213,7 +4206,7 @@ function RequestItemVerdictsCard({
                 {working ? (
                   <>
                     <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />
-                    Applying…
+                    应用中…
                   </>
                 ) : (
                   applyLabel
@@ -4243,7 +4236,7 @@ function VerdictProgressBadge({
       {pendingReason ? (
         <span className="inline-flex items-center gap-1 rounded-sm border border-amber-500/60 bg-amber-500/10 px-1.5 py-0.5 text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow) text-amber-900 dark:text-amber-100">
           <AlertTriangle className="h-3 w-3" aria-hidden />
-          Reason needed
+          需要原因
         </span>
       ) : null}
       <div
@@ -4252,7 +4245,7 @@ function VerdictProgressBadge({
         aria-valuemin={0}
         aria-valuemax={progress.total}
         aria-valuenow={progress.decided}
-        aria-label={`${progress.decided} of ${progress.total} decided`}
+        aria-label={`已裁决 ${progress.decided} / ${progress.total}`}
       >
         <div className="h-1.5 w-16 overflow-hidden rounded-full bg-muted">
           <div
@@ -4261,7 +4254,7 @@ function VerdictProgressBadge({
           />
         </div>
         <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">
-          {progress.decided} of {progress.total} decided
+          已裁决 {progress.decided} / {progress.total}
         </span>
       </div>
     </div>
@@ -4349,7 +4342,7 @@ export function IssueThreadInteractionCard({
   const connectionAuthorizationStyles = connectionAuthorization && connectionAuthorizationState
     ? connectionAuthorizationStatusClasses(connectionAuthorizationState, {
         providerName: connectionAuthorization.providerName,
-        addresseeLabel: addresseeLabel ?? "the addressed person",
+        addresseeLabel: addresseeLabel ?? "指定处理人",
       })
     : null;
   const activeStyles =
@@ -4433,7 +4426,7 @@ export function IssueThreadInteractionCard({
           footerSlot={footerSlot}
           interaction={interaction}
           currentUserId={currentUserId}
-          addresseeLabel={addresseeLabel ?? "the addressed person"}
+          addresseeLabel={addresseeLabel ?? "指定处理人"}
         />
       </div>
     );
@@ -4454,9 +4447,9 @@ export function IssueThreadInteractionCard({
   }
   const statusText =
     adminOutcome === "withdrawn"
-      ? "Withdrawn"
+      ? "已撤回"
       : adminOutcome === "issue_closed"
-        ? "Expired · issue closed"
+        ? "已过期 · 任务已关闭"
         : activeStyles
           ? activeStyles.label
           : statusLabel(interaction.status);
@@ -4469,34 +4462,34 @@ export function IssueThreadInteractionCard({
     ? [interaction.payload.questionSet?.description, ...interaction.payload.questions.flatMap(question => [question.prompt, question.helpText])]
     : interaction.kind === "request_confirmation" ? [interaction.payload.prompt, interaction.payload.detailsMarkdown] : [];
   const fallbackTitle = interaction.kind === "suggest_tasks"
-    ? "Suggested task tree"
+    ? "建议的任务树"
     : interaction.kind === "ask_user_questions"
       // Only a human-only card is genuinely "for the operator";
       // an open card is answerable by any teammate (PAP-17280).
       ? interaction.payload.title
         ?? (audience.policy === "human_only"
-          ? "Questions for the operator"
-          : "Questions to answer")
+          ? "需要你回答的问题"
+          : "待回答的问题")
     : interaction.kind === "request_checkbox_confirmation"
-      ? "Checkbox confirmation requested"
+      ? "请求多选确认"
       : isSecretProposal
-        ? "Secret binding requested"
+        ? "请求绑定密钥"
       : connectionAuthorization
-        ? `Connect your ${connectionAuthorization.providerName} to continue`
+        ? `连接你的 ${connectionAuthorization.providerName} 以继续`
       : isToolAction
-        ? "Tool approval requested"
+        ? "请求工具审批"
         : interaction.kind === "request_item_verdicts"
-          ? "Review these items"
+          ? "请审核这些条目"
           : isPlan
-            ? "Plan review"
-            : "Confirmation requested";
+            ? "计划审核"
+            : "请求确认";
   // A Needs You card's ask says what to decide, not what kind of record it is.
   const compactTitle = interaction.title ?? (
-    interaction.kind === "suggest_tasks" ? "Choose tasks to create"
+    interaction.kind === "suggest_tasks" ? "选择要创建的任务"
       : interaction.kind === "request_checkbox_confirmation" || interaction.kind === "request_item_verdicts" ? interaction.payload.prompt
       : interaction.kind === "connection_intent" ? interaction.payload.accessRequest
-        ? `Grant ${interaction.payload.requestingAgentName} access to “${interaction.payload.accessRequest.connectionName}”?`
-        : `Connect ${interaction.payload.serviceName}`
+        ? `授予 ${interaction.payload.requestingAgentName} 访问“${interaction.payload.accessRequest.connectionName}”的权限？`
+        : `连接 ${interaction.payload.serviceName}`
       : fallbackTitle);
   const summaryIsRepeated = [...bodyContext, ...(compactDecision ? [compactTitle] : [])].some(text => text?.trim() === interaction.summary?.trim());
   const addressedElsewhere = Boolean(interaction.addresseeAgentId
@@ -4526,7 +4519,7 @@ export function IssueThreadInteractionCard({
                 <StatusIcon className={cn("h-3.5 w-3.5", iconSpin && "animate-spin")} />
                 {isSecretProposal ? (
                   <span className="flex flex-col sm:flex-row sm:items-center sm:gap-1">
-                    <span>Secret binding</span>
+                    <span>密钥绑定</span>
                     <span className="hidden text-current/60 sm:inline">/</span>
                     <span>{statusText}</span>
                   </span>
@@ -4537,7 +4530,7 @@ export function IssueThreadInteractionCard({
                   <span>{statusText}</span>
                 ) : (
                   <>
-                    {isPlan ? "Plan" : interactionKindLabel(interaction.kind)}
+                    {isPlan ? "计划" : interactionKindLabel(interaction.kind)}
                     <span className="text-current/60">/</span>
                     {statusText}
                   </>
@@ -4552,11 +4545,11 @@ export function IssueThreadInteractionCard({
                       data-testid="interaction-addressee-badge"
                     >
                       <Bot className="h-3 w-3" />
-                      For {addresseeLabel}
+                      指派给 {addresseeLabel}
                     </Badge>
                   </TooltipTrigger>
                   <TooltipContent side="bottom" className="max-w-xs text-xs">
-                    Directed to {addresseeLabel}. Agent-addressed interactions are owned by that agent and are kept out of the open organization attention feed.
+                    定向给 {addresseeLabel}。指派给 Agent 的交互由该 Agent 负责，不会进入组织的公开待处理列表。
                   </TooltipContent>
                 </Tooltip>
               ) : null}
@@ -4583,11 +4576,11 @@ export function IssueThreadInteractionCard({
             <TooltipTrigger asChild>
               <div className="rounded-sm border border-border/70 bg-transparent px-3 py-2 text-right text-xs text-muted-foreground">
                 <div className="font-medium text-foreground">{formatShortDate(interaction.createdAt)}</div>
-                <div>proposed by {createdByLabel}</div>
+                <div>由 {createdByLabel} 发起</div>
               </div>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-xs">
-              Created {formatDateTime(interaction.createdAt)}
+              创建于 {formatDateTime(interaction.createdAt)}
             </TooltipContent>
           </Tooltip>
         </div>}
@@ -4641,7 +4634,7 @@ export function IssueThreadInteractionCard({
               compact={compactDecision}
               isAddressee={isConnectionAddressee}
               providerName={connectionAuthorization.providerName}
-              addresseeLabel={addresseeLabel ?? "the addressed person"}
+              addresseeLabel={addresseeLabel ?? "指定处理人"}
               requestingAgentLabel={connectionAuthorization.requestingAgentName ?? null}
               resolvedByLabel={resolvedByLabel}
               resolvedByAgent={resolvedByAgent}
@@ -4674,7 +4667,7 @@ export function IssueThreadInteractionCard({
               compact={compactDecision}
               artifactRow={compactDecision ? artifactRow : undefined}
               currentUserId={currentUserId}
-              addresseeLabel={addresseeLabel ?? "the addressed person"}
+              addresseeLabel={addresseeLabel ?? "指定处理人"}
               addresseeName={interaction.addresseeUserId ? userLabelMap?.get(interaction.addresseeUserId) : undefined}
             />
           ) : interaction.kind === "request_item_verdicts" ? (
@@ -4709,10 +4702,10 @@ export function IssueThreadInteractionCard({
             data-testid="interaction-withdrawn-footer"
           >
             <div>
-              Withdrawn by{" "}
-              <span className="font-medium text-foreground">{resolvedByLabel ?? "an agent"}</span>
+              撤回人：
+              <span className="font-medium text-foreground">{resolvedByLabel ?? "某个 Agent"}</span>
               {resolvedByAgent ? <ResolvedByAgentChip /> : null}
-              {interaction.resolvedAt ? ` on ${formatShortDate(interaction.resolvedAt)}` : ""}
+              {interaction.resolvedAt ? ` · ${formatShortDate(interaction.resolvedAt)}` : ""}
             </div>
             {adminReason ? (
               <div className="mt-1 italic text-muted-foreground/90">"{adminReason}"</div>
@@ -4735,9 +4728,9 @@ export function IssueThreadInteractionCard({
             className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-0.5 border-t border-border/60 pt-3 text-xs text-muted-foreground"
             data-testid="interaction-resolved-footer"
           >
-            Resolved by <span className="font-medium text-foreground">{resolvedByLabel}</span>
+            处理人：<span className="font-medium text-foreground">{resolvedByLabel}</span>
             {resolvedByAgent ? <ResolvedByAgentChip /> : null}
-            {interaction.resolvedAt ? ` on ${formatShortDate(interaction.resolvedAt)}` : ""}
+            {interaction.resolvedAt ? ` · ${formatShortDate(interaction.resolvedAt)}` : ""}
           </div>
         ) : null}
       </div>
@@ -4764,7 +4757,7 @@ function ResolvedByAgentChip() {
         </Badge>
       </TooltipTrigger>
       <TooltipContent side="bottom" className="max-w-xs text-xs">
-        Resolved by an agent under the organization's interaction governance policy — audit-distinct from a human resolution.
+        由 Agent 根据组织的交互治理策略处理——在审计上与人工处理相区分。
       </TooltipContent>
     </Tooltip>
   );

@@ -352,7 +352,7 @@ describe("deriveRunStatusLabel", () => {
     const status = deriveRunStatusLabel([
       toolCall("Grep", { pattern: "ui/src/components" }),
     ]);
-    expect(status.label).toBe("Searching file contents");
+    expect(status.label).toBe("正在搜索文件内容");
     expect(status.detail).toBe("Grep · ui/src/components");
     expect(status.toolName).toBe("Grep");
   });
@@ -360,13 +360,13 @@ describe("deriveRunStatusLabel", () => {
   it("uses family verbs per tool", () => {
     expect(
       deriveRunStatusLabel([toolCall("Bash", { command: "pnpm test" })]).label,
-    ).toBe("Running a command");
+    ).toBe("正在运行命令");
     expect(
       deriveRunStatusLabel([toolCall("Edit", { file_path: "a.ts" })]).label,
-    ).toBe("Editing a file");
+    ).toBe("正在编辑文件");
     expect(
       deriveRunStatusLabel([toolCall("mcp__linear__search_issues")]).label,
-    ).toBe("Searching issues");
+    ).toBe("正在搜索 issues");
   });
 
   it("omits the target from the detail when the input has none", () => {
@@ -379,13 +379,13 @@ describe("deriveRunStatusLabel", () => {
       deriveRunStatusLabel([
         { kind: "thinking", ts: TS, text: "hmm" } as TranscriptEntry,
       ]).label,
-    ).toBe("Thinking");
+    ).toBe("思考中");
     expect(
       deriveRunStatusLabel([
         { kind: "assistant", ts: TS, text: "done" } as TranscriptEntry,
       ]).label,
-    ).toBe("Responding");
-    expect(deriveRunStatusLabel([]).label).toBe("Running");
+    ).toBe("回复中");
+    expect(deriveRunStatusLabel([]).label).toBe("运行中");
     // A settled tool (tool_result at the tail) means "between tools" → Running.
     expect(
       deriveRunStatusLabel([
@@ -397,7 +397,7 @@ describe("deriveRunStatusLabel", () => {
           content: "ok",
         } as TranscriptEntry,
       ]).label,
-    ).toBe("Running");
+    ).toBe("运行中");
   });
 });
 
@@ -407,14 +407,14 @@ describe("toolDisplayName", () => {
       "Search issues",
     );
     expect(toolDisplayName("bash")).toBe("Bash");
-    expect(toolDisplayName("")).toBe("Unnamed tool");
-    expect(toolDisplayName("tool")).toBe("Unnamed tool");
+    expect(toolDisplayName("")).toBe("未命名工具");
+    expect(toolDisplayName("tool")).toBe("未命名工具");
   });
 
   it("maps acpx placeholder names to the explicit unnamed-tool label", () => {
-    expect(toolDisplayName("tool call")).toBe("Unnamed tool");
-    expect(toolDisplayName("tool call (completed)")).toBe("Unnamed tool");
-    expect(toolDisplayName("acp_tool")).toBe("Unnamed tool");
+    expect(toolDisplayName("tool call")).toBe("未命名工具");
+    expect(toolDisplayName("tool call (completed)")).toBe("未命名工具");
+    expect(toolDisplayName("acp_tool")).toBe("未命名工具");
   });
 });
 
@@ -529,7 +529,7 @@ describe("transcriptToTaskChatItems tool_call updates", () => {
       kind: "tool",
       name: "Terminal",
       status: "interrupted",
-      detail: "Interrupted before the provider reported completion.",
+      detail: "在服务商报告完成之前已中断。",
     });
   });
 });
@@ -648,8 +648,8 @@ describe("transcriptToTaskChatItems protocol surfaces", () => {
       ]),
     );
     expect(providerActivityPresentation(item)).toMatchObject({
-      runningLabel: "Searching tasks",
-      completedLabel: "Searched tasks",
+      runningLabel: "正在搜索任务",
+      completedLabel: "已搜索任务",
       // Paperclip's own tools need no source, and raw tool names are never shown.
       detail: "Searching the task index",
     });
@@ -675,7 +675,7 @@ describe("transcriptToTaskChatItems protocol surfaces", () => {
       kind: "protocol",
       surface: "provider_activity",
       status: "interrupted",
-      summary: "sleep 120 · Interrupted before completion.",
+      summary: "sleep 120 · 完成前已中断。",
     });
   });
 
@@ -971,7 +971,7 @@ describe("buildActivityPhases provider summaries", () => {
       false,
     );
     expect(phases[0]?.summary).toBe(
-      "Used a tool, searched 3 times, ran a hook",
+      "使用了 1 个工具, 搜索了 3 次, 运行了钩子",
     );
   });
 
@@ -994,7 +994,7 @@ describe("buildActivityPhases provider summaries", () => {
       ],
       false,
     );
-    expect(phases[0]?.summary).toBe("Used a tool");
+    expect(phases[0]?.summary).toBe("使用了 1 个工具");
   });
 
   it("summarizes the sanitized DOT-212 mix with at most three semantic groups", () => {
@@ -1035,7 +1035,7 @@ describe("buildActivityPhases provider summaries", () => {
       providerTool("block", "paperclip_block", "edit", "paperclip"),
     ];
     expect(buildActivityPhases(items, false)[0]?.summary).toBe(
-      "Searched available tools 6 times, read from Paperclip 3 times, used Paperclip 3 times",
+      "搜索了 6 次可用工具, 从 Paperclip 读取了 3 次, 使用了 3 次 Paperclip",
     );
   });
 });
@@ -1577,8 +1577,8 @@ describe("transcriptToTaskChatItems native usage", () => {
     expect(items).toEqual([
       expect.objectContaining({
         kind: "usage",
-        label: "Provider session total",
-        detail: expect.stringContaining("cumulative usage"),
+        label: "服务商会话总计",
+        detail: expect.stringContaining("此累计用量可能包含恢复的服务商会话中的较早运行。"),
         usage: expect.objectContaining({
           used: 100,
           inputTokens: 80,
@@ -1684,7 +1684,7 @@ describe("deriveRunStatusLabel with generic tail updates", () => {
         toolUseId: "tool-Terminal",
       } as TranscriptEntry,
     ]);
-    expect(status.label).toBe("Running a command");
+    expect(status.label).toBe("正在运行命令");
     expect(status.toolName).toBe("Terminal");
   });
 
@@ -1703,7 +1703,7 @@ describe("deriveRunStatusLabel with generic tail updates", () => {
         toolUseId: "tc-3",
       } as TranscriptEntry,
     ]);
-    expect(status.label).toBe("Running a command");
+    expect(status.label).toBe("正在运行命令");
     expect(status.toolName).toBe("Terminal");
     expect(status.detail).toBe("Terminal · pnpm test");
   });
@@ -1859,7 +1859,7 @@ describe("deriveRunStatusLabel streaming interstitial text (PAP-361)", () => {
         text: "the `ipRateLimit` helper.",
       } as TranscriptEntry,
     ]);
-    expect(status.label).toBe("Responding");
+    expect(status.label).toBe("回复中");
     expect(status.selfTalk).toBe("I'll extend the ipRateLimit helper.");
     expect(status.detail).toBeUndefined();
   });
@@ -2084,7 +2084,7 @@ describe("settledRunChildren (PAP-361)", () => {
     expect(phases).toHaveLength(2);
     expect(phases[0].id).toContain(":phase:opening");
     expect(phases[1].kind === "activity_phase" && phases[1].summary).toBe(
-      "Edited a file",
+      "编辑了文件",
     );
   });
 });
@@ -2212,7 +2212,7 @@ describe("paperclip runner semantic channels", () => {
         lines: [],
         streaming: false,
         lifecycleOnly: true,
-        summaryLabel: "Thought for 2s",
+        summaryLabel: "思考了 2 秒",
       }),
     ]);
   });

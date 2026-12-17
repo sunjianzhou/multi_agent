@@ -3,23 +3,23 @@ import { describeRunRetryState, formatRetryReason } from "./runRetryState";
 
 describe("runRetryState", () => {
   it("formats internal retry reasons for operators", () => {
-    expect(formatRetryReason("transient_failure")).toBe("Transient failure");
-    expect(formatRetryReason("native_provider_overloaded")).toBe("Model at capacity");
-    expect(formatRetryReason("provider_limit_wait")).toBe("Waiting for provider usage to reset");
-    expect(formatRetryReason("ai_connection_pool_wait")).toBe("Waiting for pool usage to recover");
-    expect(formatRetryReason("issue_continuation_needed")).toBe("Continuation needed");
-    expect(formatRetryReason("max_turns_continuation")).toBe("Max-turn continuation");
-    expect(formatRetryReason("interrupted_preparation")).toBe("Interrupted setup");
-    expect(formatRetryReason("server_restart")).toBe("Server update");
-    expect(formatRetryReason("storage_unavailable_wait")).toBe("Waiting for storage");
-    expect(formatRetryReason("ai_connection_busy")).toBe("Waiting for AI connection");
-    expect(formatRetryReason("agent_directory_wait")).toBe("Waiting for agent files");
-    expect(formatRetryReason("workspace_busy")).toBe("Waiting for workspace");
-    expect(formatRetryReason("runtime_update_wait")).toBe("Waiting for computer update");
-    expect(formatRetryReason("runner_revision_wait")).toBe("Waiting for Runner update");
-    expect(formatRetryReason("environment_provider_wait")).toBe("Waiting for sandbox provider");
-    expect(formatRetryReason("interaction_continuation_infra_retry")).toBe("Temporary interruption");
-    expect(formatRetryReason("native_safe_replacement")).toBe("Fresh session continuation");
+    expect(formatRetryReason("transient_failure")).toBe("临时故障");
+    expect(formatRetryReason("native_provider_overloaded")).toBe("模型容量不足");
+    expect(formatRetryReason("provider_limit_wait")).toBe("等待服务商用量重置");
+    expect(formatRetryReason("ai_connection_pool_wait")).toBe("等待连接池用量恢复");
+    expect(formatRetryReason("issue_continuation_needed")).toBe("需要续跑");
+    expect(formatRetryReason("max_turns_continuation")).toBe("达到最大轮次后的续跑");
+    expect(formatRetryReason("interrupted_preparation")).toBe("初始化被中断");
+    expect(formatRetryReason("server_restart")).toBe("服务器更新");
+    expect(formatRetryReason("storage_unavailable_wait")).toBe("等待存储");
+    expect(formatRetryReason("ai_connection_busy")).toBe("等待 AI 连接");
+    expect(formatRetryReason("agent_directory_wait")).toBe("等待 Agent 文件");
+    expect(formatRetryReason("workspace_busy")).toBe("等待工作区");
+    expect(formatRetryReason("runtime_update_wait")).toBe("等待计算机更新");
+    expect(formatRetryReason("runner_revision_wait")).toBe("等待 Runner 更新");
+    expect(formatRetryReason("environment_provider_wait")).toBe("等待沙箱服务商");
+    expect(formatRetryReason("interaction_continuation_infra_retry")).toBe("临时中断");
+    expect(formatRetryReason("native_safe_replacement")).toBe("新会话续跑");
     expect(formatRetryReason("custom_reason")).toBe("custom reason");
   });
 
@@ -34,8 +34,8 @@ describe("runRetryState", () => {
       }),
     ).toMatchObject({
       kind: "scheduled",
-      badgeLabel: "Provider usage limit",
-      detail: "Attempt 1 · Waiting for provider usage to reset",
+      badgeLabel: "服务商用量上限",
+      detail: "第 1 次尝试 · 等待服务商用量重置",
     });
 
     expect(
@@ -49,8 +49,8 @@ describe("runRetryState", () => {
       }),
     ).toMatchObject({
       kind: "scheduled",
-      badgeLabel: "Provider usage limit",
-      detail: "Attempt 1 · Waiting for provider usage to reset",
+      badgeLabel: "服务商用量上限",
+      detail: "第 1 次尝试 · 等待服务商用量重置",
     });
 
     expect(
@@ -63,8 +63,8 @@ describe("runRetryState", () => {
       }),
     ).toMatchObject({
       kind: "scheduled",
-      badgeLabel: "Pool exhausted",
-      detail: "Attempt 1 · Waiting for pool usage to recover",
+      badgeLabel: "连接池已耗尽",
+      detail: "第 1 次尝试 · 等待连接池用量恢复",
     });
   });
 
@@ -79,8 +79,8 @@ describe("runRetryState", () => {
       }),
     ).toMatchObject({
       kind: "scheduled",
-      badgeLabel: "Retry scheduled",
-      detail: "Attempt 2 · Transient failure",
+      badgeLabel: "已安排重试",
+      detail: "第 2 次尝试 · 临时故障",
     });
   });
 
@@ -95,8 +95,8 @@ describe("runRetryState", () => {
       }),
     ).toMatchObject({
       kind: "scheduled",
-      badgeLabel: "Continuation scheduled",
-      detail: "Attempt 1 · Max-turn continuation",
+      badgeLabel: "已安排续跑",
+      detail: "第 1 次尝试 · 达到最大轮次后的续跑",
     });
   });
 
@@ -111,9 +111,9 @@ describe("runRetryState", () => {
       }),
     ).toMatchObject({
       kind: "exhausted",
-      badgeLabel: "Retry exhausted",
-      detail: "Attempt 4 · Transient failure · Automatic retries exhausted",
-      secondary: "Bounded retry exhausted after 4 scheduled attempts; no further automatic retry will be queued Manual intervention required.",
+      badgeLabel: "重试次数已耗尽",
+      detail: "第 4 次尝试 · 临时故障 · 自动重试已耗尽",
+      secondary: "Bounded retry exhausted after 4 scheduled attempts; no further automatic retry will be queued 需要人工干预。",
     });
   });
 });

@@ -68,33 +68,33 @@ export function canCheckIssueMonitorNow(issue: Pick<MonitorIssueLike, "status">,
 
 function toTimestamp(value: MonitorDate): number {
   const timestamp = new Date(value).getTime();
-  if (Number.isNaN(timestamp)) throw new RangeError("Invalid monitor date");
+  if (Number.isNaN(timestamp)) throw new RangeError("无效的监控日期");
   return timestamp;
 }
 
 function formatDuration(durationMs: number): string {
   if (durationMs < MINUTE_MS) {
-    return `${Math.max(1, Math.ceil(durationMs / SECOND_MS))}s`;
+    return `${Math.max(1, Math.ceil(durationMs / SECOND_MS))} 秒`;
   }
   if (durationMs < HOUR_MS) {
-    return `${Math.floor(durationMs / MINUTE_MS)}m`;
+    return `${Math.floor(durationMs / MINUTE_MS)} 分钟`;
   }
   if (durationMs < DAY_MS) {
     const hours = Math.floor(durationMs / HOUR_MS);
     const minutes = Math.floor((durationMs % HOUR_MS) / MINUTE_MS);
-    return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+    return minutes > 0 ? `${hours} 小时 ${minutes} 分钟` : `${hours} 小时`;
   }
 
   const days = Math.floor(durationMs / DAY_MS);
   const hours = Math.floor((durationMs % DAY_MS) / HOUR_MS);
-  return hours > 0 ? `${days}d ${hours}h` : `${days}d`;
+  return hours > 0 ? `${days} 天 ${hours} 小时` : `${days} 天`;
 }
 
 export function formatMonitorEta(nextCheckAt: MonitorDate, now: MonitorDate = new Date()): string {
   const deltaMs = toTimestamp(nextCheckAt) - toTimestamp(now);
-  if (deltaMs > 0) return `in ${formatDuration(deltaMs)}`;
-  if (deltaMs > -DUE_NOW_GRACE_MS) return "due now";
-  return `overdue by ${formatDuration(Math.abs(deltaMs))}`;
+  if (deltaMs > 0) return `${formatDuration(deltaMs)}后`;
+  if (deltaMs > -DUE_NOW_GRACE_MS) return "即将到期";
+  return `已逾期 ${formatDuration(Math.abs(deltaMs))}`;
 }
 
 export function formatMonitorEtaLabel(nextCheckAt: MonitorDate, now: MonitorDate = new Date()): string {
@@ -145,7 +145,7 @@ export function formatMonitorAbsolute(
     targetYmd.year === referenceYmd.year &&
     targetYmd.month === referenceYmd.month &&
     targetYmd.day === referenceYmd.day;
-  if (isToday) return `Today, ${time}`;
+  if (isToday) return `今天，${time}`;
 
   const weekday = new Intl.DateTimeFormat(options.locale, {
     weekday: "short",
@@ -272,9 +272,9 @@ export function useMonitorCountdown(nextCheckAt: MonitorDate | null | undefined)
 export function formatMonitorOffset(nextCheckAt: MonitorDate): string {
   const now = new Date(Date.now());
   const deltaMs = toTimestamp(nextCheckAt) - now.getTime();
-  if (Math.round(Math.abs(deltaMs) / MINUTE_MS) === 0) return "now";
+  if (Math.round(Math.abs(deltaMs) / MINUTE_MS) === 0) return "现在";
   const eta = formatMonitorEta(nextCheckAt, now);
-  if (eta === "due now") return "now";
-  if (eta.startsWith("overdue by ")) return `${eta.slice("overdue by ".length)} ago`;
+  if (eta === "即将到期") return "现在";
+  if (eta.startsWith("已逾期 ")) return `${eta.slice("已逾期 ".length)}前`;
   return eta;
 }

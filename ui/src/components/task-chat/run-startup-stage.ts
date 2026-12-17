@@ -3,12 +3,12 @@ import type { RunStartupStage } from "@paperclipai/shared";
 
 /** The startup step a claimed run is on, in the words the board shows. */
 export const RUN_STARTUP_STAGE_LABELS: Readonly<Record<RunStartupStage, string>> = {
-  getting_ready: "Getting ready",
-  starting_environment: "Waking up",
-  preparing_workspace: "Preparing workspace",
-  restoring_session: "Restoring session",
-  connecting_tools: "Connecting tools",
-  starting_agent: "Starting agent",
+  getting_ready: "准备中",
+  starting_environment: "正在唤醒",
+  preparing_workspace: "正在准备工作区",
+  restoring_session: "正在恢复会话",
+  connecting_tools: "正在连接工具",
+  starting_agent: "正在启动 Agent",
 };
 
 export function runStartupStageLabel(
@@ -16,7 +16,7 @@ export function runStartupStageLabel(
   sessionResumed = false,
 ): string | null {
   if (!stage) return null;
-  if (stage === "starting_agent" && sessionResumed) return "Resuming session";
+  if (stage === "starting_agent" && sessionResumed) return "正在恢复会话";
   return RUN_STARTUP_STAGE_LABELS[stage] ?? null;
 }
 

@@ -86,7 +86,7 @@ export function reorderQueuedMessageEntries(
 export function queuedMessageLabel(entry: IssueQueuedCommentEntry): string {
   if (entry.source?.kind !== "interaction") return entry.comment.body;
   const summary = entry.source.summary?.trim();
-  return summary || entry.comment.body.split("\n")[0] || "Saved response";
+  return summary || entry.comment.body.split("\n")[0] || "已保存的回复";
 }
 
 function queueActionErrorCode(error: unknown): string | null {
@@ -162,7 +162,7 @@ export function resolveQueuedMessageSender(params: {
       userProfileMap,
     });
     const name = attribution?.viaUserLabel
-      ? `${attribution.profile} via ${attribution.viaUserLabel}`
+      ? `${attribution.profile}（经由 ${attribution.viaUserLabel}）`
       : actorProfile;
     return {
       kind: "human",
@@ -259,10 +259,10 @@ function SortableQueuedMessage({
     queueMutationDisabled || queue.steeringDisposition !== "available";
   const steerTitle =
     queue.steeringDisposition === "unsupported"
-      ? "This runner does not support steering"
+      ? "此 Runner 不支持引导消息"
       : queue.steeringDisposition === "temporarily_unavailable"
-        ? "Steering is temporarily unavailable"
-        : "Steer this message into the active turn";
+        ? "引导消息暂时不可用"
+        : "将此消息引导到当前进行中的回合";
 
   return (
     <div
@@ -281,7 +281,7 @@ function SortableQueuedMessage({
         {...sortable.attributes}
         {...sortable.listeners}
         disabled={queueMutationDisabled || immutableResponse}
-        aria-label={`Reorder queued message: ${label || "Images"}`}
+        aria-label={`调整排队消息顺序：${label || "图片"}`}
         className="flex h-7 w-7 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-accent hover:text-foreground active:cursor-grabbing disabled:cursor-default disabled:opacity-40"
       >
         <GripVertical className="h-3.5 w-3.5" aria-hidden />
@@ -298,7 +298,7 @@ function SortableQueuedMessage({
           linkIssueReferences={false}
           mediaMode="omit"
         >{label}</MarkdownBody> : null}
-        {images.length ? <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1" role="group" aria-label="Queued images">
+        {images.length ? <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1" role="group" aria-label="排队的图片">
           {images.slice(0, 3).map(image => <img
             key={image.url} src={image.url} alt={image.name} loading="lazy"
             className="size-8 shrink-0 rounded-md border border-border object-cover"
@@ -313,7 +313,7 @@ function SortableQueuedMessage({
             <span
               tabIndex={0}
               role="img"
-              aria-label={`Queued by ${sender.name}`}
+              aria-label={`排队发送者：${sender.name}`}
               data-testid={`task-chat-queued-sender-${entry.comment.id}`}
               data-queued-sender-kind={sender.kind}
               className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -335,26 +335,26 @@ function SortableQueuedMessage({
       {autoSteerSecondsLeft !== null ? (
         <span className="flex shrink-0 items-center gap-1" data-testid={`task-chat-queued-auto-steer-${entry.comment.id}`}>
           <span className="px-1 text-xs text-muted-foreground tabular-nums">
-            Sending in {autoSteerSecondsLeft}s
+            {autoSteerSecondsLeft} 秒后发送
           </span>
           <button
             type="button"
             onClick={onEdit}
             disabled={!entry.canEdit}
-            title="Edit before it is sent"
+            title="发送前编辑"
             className="flex h-7 shrink-0 items-center rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
             data-testid={`task-chat-queued-auto-steer-edit-${entry.comment.id}`}
           >
-            Edit
+            编辑
           </button>
           <button
             type="button"
             onClick={onCancelAutoSteer}
-            title="Keep this message in the queue"
+            title="将此消息保留在队列中"
             className="flex h-7 shrink-0 items-center rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             data-testid={`task-chat-queued-auto-steer-cancel-${entry.comment.id}`}
           >
-            Cancel
+            取消
           </button>
         </span>
       ) : (queue.targetRunId || queue.state === "deferred") && (!queue.targetRunId || queue.protocol === "legacy" || entry.source?.requiresFreshSession ||
@@ -362,9 +362,9 @@ function SortableQueuedMessage({
         <button
           type="button"
           onClick={onInterrupt}
-          aria-label={!queue.targetRunId ? "Send queued messages" : undefined}
+          aria-label={!queue.targetRunId ? "发送排队消息" : undefined}
           disabled={busy || !queue.queueId || !onInterrupt}
-          title={queue.targetRunId ? "Interrupt the active turn and send queued messages" : "Send queued messages now"}
+          title={queue.targetRunId ? "中断当前回合并发送排队消息" : "立即发送排队消息"}
           className="flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
           data-testid={`task-chat-queued-interrupt-${entry.comment.id}`}
         >
@@ -373,7 +373,7 @@ function SortableQueuedMessage({
           ) : (
             <CornerDownRight className="h-3.5 w-3.5" aria-hidden />
           )}
-          {queue.targetRunId ? "Interrupt" : "Send"}
+          {queue.targetRunId ? "中断" : "发送"}
         </button>
       ) : (
         <button
@@ -389,7 +389,7 @@ function SortableQueuedMessage({
           ) : (
             <CornerDownRight className="h-3.5 w-3.5" aria-hidden />
           )}
-          Steer
+          引导
         </button>
       ))}
 
@@ -397,8 +397,8 @@ function SortableQueuedMessage({
         type="button"
         onClick={onDiscard}
         disabled={busy || !entry.canDiscard}
-        title="Discard queued message"
-        aria-label={`Discard queued message: ${label}`}
+        title="丢弃排队消息"
+        aria-label={`丢弃排队消息：${label}`}
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-40"
         data-testid={`task-chat-queued-discard-${entry.comment.id}`}
       >
@@ -414,8 +414,8 @@ function SortableQueuedMessage({
           <button
             type="button"
             disabled={queueMutationDisabled || immutableResponse}
-            title="Queued message actions"
-            aria-label={`Queued message actions: ${label}`}
+            title="排队消息操作"
+            aria-label={`排队消息操作：${label}`}
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
           >
             <MoreHorizontal className="h-4 w-4" aria-hidden />
@@ -424,7 +424,7 @@ function SortableQueuedMessage({
         <DropdownMenuContent align="end" className="w-44">
           <DropdownMenuItem disabled={!entry.canEdit} onSelect={onEdit}>
             <Pencil className="h-4 w-4" aria-hidden />
-            Edit message
+            编辑消息
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu> : null}
@@ -487,7 +487,7 @@ export function TaskChatQueuedMessages({
     setDeferredStatus(current => {
       if (!current) return null;
       if (queue.state !== "deferred" || queue.queueId !== current.queueId || !queue.entries.length) return null;
-      const message = queue.executionWait?.message ?? "Messages are still queued. They will send when the task is ready.";
+      const message = queue.executionWait?.message ?? "消息仍在队列中，任务就绪后会自动发送。";
       return current.message === message ? current : { ...current, message };
     });
   }, [queue.state, queue.queueId, queue.entries.length, queue.executionWait?.message]);
@@ -523,7 +523,7 @@ export function TaskChatQueuedMessages({
   useEffect(() => {
     const fresh = [...autoSteerDeadlines.keys()].filter(id => !announcedCountdowns.current.has(id));
     for (const id of fresh) announcedCountdowns.current.add(id);
-    if (fresh.length) setAnnouncement("Queued message will be sent into the active turn in a few seconds. Edit or Cancel to keep it.");
+    if (fresh.length) setAnnouncement("排队消息将在几秒后发送到当前回合。点击编辑或取消可将其保留在队列中。");
   }, [autoSteerDeadlines]);
 
   // Tick only while a countdown is visible.
@@ -574,7 +574,7 @@ export function TaskChatQueuedMessages({
     setReordering(true);
     setVisibleError(null);
     setAnnouncement(
-      `Moved queued message to position ${to + 1} of ${next.length}.`,
+      `已将排队消息移到第 ${to + 1} 位（共 ${next.length} 条）。`,
     );
     try {
       await onReorder(orderedIds, queue.revision);
@@ -583,8 +583,8 @@ export function TaskChatQueuedMessages({
       setAnnouncement("");
       setVisibleError(
         queueActionErrorCode(error) === "queued_comment_revision_conflict"
-          ? "The queue changed in another session. Its latest order has been restored."
-          : "Couldn’t reorder. Previous order restored.",
+          ? "队列在其他会话中已变更，现已恢复最新顺序。"
+          : "无法调整顺序，已恢复原先顺序。",
       );
     } finally {
       setReordering(false);
@@ -615,10 +615,10 @@ export function TaskChatQueuedMessages({
     setVisibleError(null); setDeferredStatus(null);
     setAnnouncement(
       action === "steer"
-        ? "Steering queued message."
+        ? "正在引导排队消息。"
         : action === "interrupt"
-          ? "Sending queued messages."
-          : "Discarding queued message.",
+          ? "正在发送排队消息。"
+          : "正在丢弃排队消息。",
     );
     try {
       if (action === "steer") await onSteer(commentId, queue.revision);
@@ -628,8 +628,8 @@ export function TaskChatQueuedMessages({
         if (updatedQueue?.state === "deferred" && !isQueuedInterruptHandoff(updatedQueue)) {
           for (const entry of updatedQueue.entries) optimisticDeliveryIds.current.delete(entry.comment.id);
           setEntries(updatedQueue.entries.filter(entry => !optimisticDeliveryIds.current.has(entry.comment.id)));
-          setDeferredStatus({ queueId: updatedQueue.queueId, message: updatedQueue.executionWait?.message ?? "Messages are still queued. They will send when the task is ready." });
-          setAnnouncement("Messages are still queued.");
+          setDeferredStatus({ queueId: updatedQueue.queueId, message: updatedQueue.executionWait?.message ?? "消息仍在队列中，任务就绪后会自动发送。" });
+          setAnnouncement("消息仍在队列中。");
           return;
         }
       }
@@ -641,12 +641,12 @@ export function TaskChatQueuedMessages({
       }
       setAnnouncement(
         action === "steer"
-          ? "Message steered into the active turn."
+          ? "消息已引导到当前回合。"
           : action === "interrupt"
             ? queue.targetRunId
-              ? "Queued messages will be sent when the previous run has stopped."
-              : "Queued messages submitted. Waiting for the agent."
-            : "Queued message discarded.",
+              ? "上一次运行停止后会发送排队消息。"
+              : "排队消息已提交，正在等待 Agent。"
+            : "排队消息已丢弃。",
       );
     } catch (error) {
       for (const id of deliveredIds) optimisticDeliveryIds.current.delete(id);
@@ -659,14 +659,14 @@ export function TaskChatQueuedMessages({
       const code = queueActionErrorCode(error);
       setVisibleError(
         code === "queued_comment_already_dispatching"
-          ? "Too late to discard: this message is already being sent."
+          ? "已无法丢弃：此消息正在发送中。"
           : action === "steer"
-            ? "Couldn’t steer. Message is still queued."
+            ? "无法引导，消息仍在队列中。"
             : action === "interrupt"
-              ? queue.targetRunId ? "Couldn’t interrupt. Message is still queued." : "Couldn’t send. Message is still queued."
+              ? queue.targetRunId ? "无法中断，消息仍在队列中。" : "无法发送，消息仍在队列中。"
               : code === "queued_comment_revision_conflict"
-                ? "The queue changed in another session. Review it and try again."
-                : "Couldn’t discard. Message is still queued.",
+                ? "队列在其他会话中已变更，请检查后重试。"
+                : "无法丢弃，消息仍在队列中。",
       );
     } finally {
       setPending(null);
@@ -685,7 +685,7 @@ export function TaskChatQueuedMessages({
   return (
     <TaskChatComposerBar
       data-testid="task-chat-queued-messages"
-      aria-label="Queued messages"
+      aria-label="排队消息"
     >
       <DndContext
         sensors={sensors}

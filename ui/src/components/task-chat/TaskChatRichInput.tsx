@@ -41,7 +41,7 @@ export function TaskChatRichInput({
   onUploadingChange,
   ariaLabelledBy,
   testId = "task-chat-rich-input",
-  attachAriaLabel = "Attach image",
+  attachAriaLabel = "附加图片",
   showImageAttachControls = false,
   questionAnswer = false,
   plainText = false,
@@ -64,7 +64,7 @@ export function TaskChatRichInput({
   }
 
   async function uploadImage(file: File): Promise<string> {
-    if (!imageUploadHandler) throw new Error("Image uploads are unavailable.");
+    if (!imageUploadHandler) throw new Error("图片上传当前不可用。");
     uploadCountRef.current += 1;
     updateUploading(true);
     setUploadError(null);
@@ -74,7 +74,7 @@ export function TaskChatRichInput({
       setUploadError(
         error instanceof Error
           ? error.message
-          : "The image could not be uploaded.",
+          : "无法上传此图片。",
       );
       throw error;
     } finally {
@@ -153,9 +153,9 @@ export function TaskChatRichInput({
             ) : (
               <ImagePlus aria-hidden className="h-3.5 w-3.5" />
             )}
-            Attach image
+            附加图片
           </Button>
-          <span>Paste or drop a screenshot</span>
+          <span>可粘贴或拖入截图</span>
         </div>
       ) : null}
       {uploadError ? (

@@ -35,11 +35,11 @@ function renderHeldLabel(initial: string | null) {
 
 it("names every startup stage and the resumed session", () => {
   for (const stage of RUN_STARTUP_STAGES) expect(RUN_STARTUP_STAGE_LABELS[stage]).toBeTruthy();
-  expect(runStartupStageLabel("starting_environment")).toBe("Waking up");
-  expect(runStartupStageLabel("connecting_tools")).toBe("Connecting tools");
-  expect(runStartupStageLabel("starting_agent")).toBe("Starting agent");
-  expect(runStartupStageLabel("starting_agent", true)).toBe("Resuming session");
-  expect(runStartupStageLabel("preparing_workspace", true)).toBe("Preparing workspace");
+  expect(runStartupStageLabel("starting_environment")).toBe("正在唤醒");
+  expect(runStartupStageLabel("connecting_tools")).toBe("正在连接工具");
+  expect(runStartupStageLabel("starting_agent")).toBe("正在启动 Agent");
+  expect(runStartupStageLabel("starting_agent", true)).toBe("正在恢复会话");
+  expect(runStartupStageLabel("preparing_workspace", true)).toBe("正在准备工作区");
   expect(runStartupStageLabel(null)).toBeNull();
 });
 

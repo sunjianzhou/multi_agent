@@ -16,14 +16,14 @@ export function QuestionAnswerValue({ choices, written, plain = false, onAccent 
   const openGallery = useContext(IssueGalleryContext);
   const [image, setImage] = useState<GalleryMediaItem | null>(null);
   const trigger = useRef<HTMLImageElement | null>(null);
-  if (!choices.length && !written) return <>No answer</>;
+  if (!choices.length && !written) return <>未回答</>;
   return <>
     {choices.length > 0 && <span>{choices.join(", ")}</span>}
     {written && (plain ? <div className="whitespace-pre-wrap">{written}</div> :
       <MarkdownBody className={onAccent ? "paperclip-markdown-on-accent" : undefined} softBreaks linkIssueReferences={false} onImageClick={(src, element) => {
         if (openGallery?.(src)) return;
         trigger.current = element;
-        setImage({ id: src, contentPath: src, contentType: "image/*", originalFilename: element.alt || "Screenshot" });
+        setImage({ id: src, contentPath: src, contentType: "image/*", originalFilename: element.alt || "截图" });
       }}>{written}</MarkdownBody>)}
     {image && <ImageGalleryModal items={[image]} initialIndex={0} open returnFocusRef={trigger}
       onOpenChange={open => { if (!open) setImage(null); }} />}

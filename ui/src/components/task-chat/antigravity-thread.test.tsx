@@ -74,15 +74,15 @@ describe("an Antigravity swarm run's task thread", () => {
       "Checked on the helpers",
       "Checked on the helpers",
       // The CLI's first reads used a relative path and were refused; the same reads then succeeded.
-      "Read · retried u1.txt",
-      "Read · retried u2.txt",
-      "Read u1.txt",
-      "Read u2.txt",
+      "已读取 · 已重试 u1.txt",
+      "已读取 · 已重试 u2.txt",
+      "已读取 u1.txt",
+      "已读取 u2.txt",
       "Coordinator: All files u1.txt and u2.txt created and verified successfully",
       "$ shasum -a 256 u1.txt u2.txt; wc -c u1.txt u2.txt",
       // One row per file, with the file's name, never the bridge's arguments or a digest.
-      "Attached u1.txt",
-      "Attached u2.txt",
+      "已附加文件 u1.txt",
+      "已附加文件 u2.txt",
       "Files changed in the task folder: u1.txt, u2.txt",
       "Token usage is the coordinator's total and includes the helpers; Google does not report it per helper",
     ]);

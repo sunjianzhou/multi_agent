@@ -18,13 +18,13 @@ import { Textarea } from "@/components/ui/textarea";
 import type { RunnerGoalComposerCommand } from "./TaskChatComposer";
 
 const PENDING_LABELS: Record<string, string> = {
-  starting: "Starting",
-  editing: "Saving",
-  replacing: "Replacing",
-  pausing: "Pausing after current turn",
-  resuming: "Resuming",
-  clearing: "Clearing",
-  continuing: "Continuing in a new run",
+  starting: "正在开始",
+  editing: "正在保存",
+  replacing: "正在替换",
+  pausing: "本轮结束后暂停",
+  resuming: "正在恢复",
+  clearing: "正在清除",
+  continuing: "将在新一轮中继续",
 };
 
 function requestId() {
@@ -34,11 +34,11 @@ function requestId() {
 }
 
 function formatDuration(seconds: number) {
-  if (seconds < 60) return `${seconds}s`;
+  if (seconds < 60) return `${seconds} 秒`;
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 60) return `${minutes} 分钟`;
   const hours = Math.floor(minutes / 60);
-  return `${hours}h ${minutes % 60}m`;
+  return `${hours} 小时 ${minutes % 60} 分钟`;
 }
 
 function formatTokens(tokens: number) {
@@ -81,7 +81,7 @@ function passiveUnsupportedGoalCapability(
       tokenBudgetControl: false,
       usageReporting: false,
       reasonCode: "no_agent_selected",
-      reason: "Select an agent to use session goals.",
+      reason: "请选择 Agent 以使用会话目标。",
     };
   }
   // Only native Paperclip Runner agents can expose session goals; provider-specific
@@ -97,7 +97,7 @@ function passiveUnsupportedGoalCapability(
       tokenBudgetControl: false,
       usageReporting: false,
       reasonCode: "persistent_session_goal_extension_required",
-      reason: "This runner does not expose a durable session goal lifecycle.",
+      reason: "此 runner 不支持持久会话目标生命周期。",
     };
   }
   return null;
@@ -166,9 +166,9 @@ export function useRunnerGoalControl(
     setActionError(null);
     try {
       const current = query.data ?? (await query.refetch()).data;
-      if (!current?.agentId) throw new Error(current?.capability.reason ?? "Select an agent to use /goal.");
+      if (!current?.agentId) throw new Error(current?.capability.reason ?? "请选择 Agent 以使用 /goal。");
       if (current.capability.availability !== "available") {
-        throw new Error(current.capability.reason ?? "Session goals are unsupported by this agent.");
+        throw new Error(current.capability.reason ?? "此 Agent 不支持会话目标。");
       }
       await mutation.mutateAsync({
         requestId: requestId(),
@@ -179,14 +179,14 @@ export function useRunnerGoalControl(
         ...(action === "replace" ? { confirmReplace } : {}),
       });
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : "The goal action could not be applied.");
+      setActionError(error instanceof Error ? error.message : "无法应用目标操作。");
       throw error;
     }
   }, [mutation, query]);
 
   const edit = useCallback(async () => {
     const current = query.data ?? (await query.refetch()).data;
-    if (!current?.goal) throw new Error("There is no current session goal to edit.");
+    if (!current?.goal) throw new Error("没有当前会话目标可编辑。");
     mutation.reset();
     setActionError(null);
     setExpanded(true);
@@ -197,7 +197,7 @@ export function useRunnerGoalControl(
     if (command.action === "focus") {
       const current = query.data ?? (await query.refetch()).data;
       if (!current?.goal && !current?.pendingAction) {
-        throw new Error("Add an objective after /goal to start a goal.");
+        throw new Error("请在 /goal 后添加目标以开始。");
       }
       setExpanded(true);
       return;
@@ -263,7 +263,7 @@ export function RunnerGoalWidget({ control }: { control: RunnerGoalControl }) {
   const mutationError = control.actionError ?? (control.mutation?.error instanceof Error
     ? control.mutation.error.message
     : control.mutation?.error
-      ? "The goal action could not be applied."
+      ? "无法应用目标操作。"
       : null);
   // Expansion controls the objective's detail, not whether an empty card exists.
   // In particular, a cleared goal must disappear even after it was expanded.
@@ -272,14 +272,14 @@ export function RunnerGoalWidget({ control }: { control: RunnerGoalControl }) {
   return (
     <section
       className="rounded-xl border border-border/80 bg-card/95 px-3 py-2 shadow-sm"
-      aria-label="Agent session goal"
+      aria-label="Agent 会话目标"
       data-testid="runner-goal-widget"
     >
       <div className="flex items-start gap-2">
         <Flag className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-semibold">Session goal</span>
+            <span className="text-xs font-semibold">会话目标</span>
             {goal ? (
               <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium capitalize" role="status">
                 {goal.status.replaceAll("_", " ")}
@@ -287,7 +287,7 @@ export function RunnerGoalWidget({ control }: { control: RunnerGoalControl }) {
             ) : null}
             {goal?.workingNow ? (
               <span className="inline-flex items-center gap-1 text-xs text-primary" role="status">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" /> Working now
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" /> 正在处理中
               </span>
             ) : null}
             {pendingLabel ? (
@@ -300,7 +300,7 @@ export function RunnerGoalWidget({ control }: { control: RunnerGoalControl }) {
             <p className={cn("mt-1 text-sm leading-snug", control.expanded ? "max-h-40 overflow-auto" : "line-clamp-2")}>{goal.objective}</p>
           ) : (
             <p className="mt-1 text-xs text-muted-foreground">
-              {capability?.reason ?? "Type /goal followed by an objective to pursue work across turns."}
+              {capability?.reason ?? "输入 /goal 并附上目标，以便跨多轮持续推进工作。"}
             </p>
           )}
           {goal ? (
@@ -308,33 +308,33 @@ export function RunnerGoalWidget({ control }: { control: RunnerGoalControl }) {
               <span>{formatDuration(goal.elapsedSeconds)}</span>
               {capability?.usageReporting ? (
                 <span>
-                  {formatTokens(goal.tokensUsed)} tokens
+                  {formatTokens(goal.tokensUsed)} 个 Token
                   {goal.tokenBudget ? ` / ${formatTokens(goal.tokenBudget)}` : ""}
                 </span>
               ) : null}
-              {goal.iterations > 0 ? <span>{goal.iterations} iterations</span> : null}
+              {goal.iterations > 0 ? <span>{goal.iterations} 轮迭代</span> : null}
               {goal.lastReason ? <span className="truncate">{goal.lastReason}</span> : null}
             </div>
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {goal && can("set") ? (
-            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => void control.edit().catch(() => {})} aria-label="Edit goal">
+            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => void control.edit().catch(() => {})} aria-label="编辑目标">
               <Pencil className="h-3.5 w-3.5" aria-hidden />
             </Button>
           ) : null}
           {goal?.status === "active" && can("pause") ? (
-            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => void control.executeAction("pause").catch(() => {})} aria-label="Pause goal">
+            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => void control.executeAction("pause").catch(() => {})} aria-label="暂停目标">
               <Pause className="h-3.5 w-3.5" aria-hidden />
             </Button>
           ) : null}
           {resumable && can("resume") ? (
-            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => void control.executeAction("resume").catch(() => {})} aria-label="Resume goal">
+            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => void control.executeAction("resume").catch(() => {})} aria-label="恢复目标">
               <Play className="h-3.5 w-3.5" aria-hidden />
             </Button>
           ) : null}
           {goal && can("clear") ? (
-            <Button size="icon" variant="ghost" className={cn("h-7 w-7", "text-muted-foreground hover:text-destructive")} onClick={() => void control.executeAction("clear").catch(() => {})} aria-label="Clear goal">
+            <Button size="icon" variant="ghost" className={cn("h-7 w-7", "text-muted-foreground hover:text-destructive")} onClick={() => void control.executeAction("clear").catch(() => {})} aria-label="清除目标">
               <Trash2 className="h-3.5 w-3.5" aria-hidden />
             </Button>
           ) : null}
@@ -352,15 +352,15 @@ export function RunnerGoalWidget({ control }: { control: RunnerGoalControl }) {
             void control.submitDialog();
           }}>
             <DialogHeader>
-              <DialogTitle>{control.dialog?.action === "replace" ? "Replace session goal?" : "Edit session goal"}</DialogTitle>
+              <DialogTitle>{control.dialog?.action === "replace" ? "替换会话目标？" : "编辑会话目标"}</DialogTitle>
               <DialogDescription>
                 {control.dialog?.action === "replace"
-                  ? "This clears the unfinished goal and starts a new goal with the objective below."
-                  : "Update the objective without clearing the goal's progress."}
+                  ? "这将清除未完成的目标，并以以下目标内容开始一个新目标。"
+                  : "更新目标内容，同时保留目标进度。"}
               </DialogDescription>
             </DialogHeader>
             <label className="block space-y-2">
-              <span className="text-sm font-medium">Goal objective</span>
+              <span className="text-sm font-medium">目标内容</span>
               <Textarea
                 value={control.dialog?.objective ?? ""}
                 maxLength={4_000}
@@ -380,9 +380,9 @@ export function RunnerGoalWidget({ control }: { control: RunnerGoalControl }) {
             </label>
             {mutationError ? <p className="text-sm text-destructive" role="alert">{mutationError}</p> : null}
             <DialogFooter>
-              <Button type="button" variant="outline" disabled={control.mutation?.isPending} onClick={() => control.setDialog(null)}>Cancel</Button>
+              <Button type="button" variant="outline" disabled={control.mutation?.isPending} onClick={() => control.setDialog(null)}>取消</Button>
               <Button type="submit" disabled={!control.dialog?.objective.trim() || control.mutation?.isPending}>
-                {control.mutation?.isPending ? "Saving…" : control.dialog?.action === "replace" ? "Replace goal" : "Save goal"}
+                {control.mutation?.isPending ? "正在保存…" : control.dialog?.action === "replace" ? "替换目标" : "保存目标"}
               </Button>
             </DialogFooter>
           </form>

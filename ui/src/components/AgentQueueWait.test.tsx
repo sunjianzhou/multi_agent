@@ -22,14 +22,14 @@ describe("AgentQueueWait", () => {
     const fixedQueue = { ...queue, concurrencyConfigurable: false };
     const markup = renderToStaticMarkup(<AgentQueueWait queue={fixedQueue} />);
 
-    expect(markup).toContain("Waiting for Dot");
-    expect(markup).toContain("1 of 2 in line");
-    expect(markup).not.toContain("Configure");
+    expect(markup).toContain("正在等待 Dot");
+    expect(markup).toContain("排队 1/2");
+    expect(markup).not.toContain("配置");
   });
 
   it("keeps the configuration link for configurable single-slot agents", () => {
     const markup = renderToStaticMarkup(<AgentQueueWait queue={queue} />);
 
-    expect(markup).toContain("Configure");
+    expect(markup).toContain("配置");
   });
 });

@@ -14,41 +14,41 @@
  * Board-curated round 2 (PAP-349): dropped Cataloguing / Carbon-copying /
  * Archiving, added the workshop-and-whiteboard verbs. */
 export const ANALOG_OFFICE_WORDS: readonly string[] = [
-  "Clipping",
-  "Organizing",
-  "Sorting",
-  "Synthesizing",
-  "Analyzing",
-  "Filing",
-  "Collating",
-  "Stapling",
-  "Indexing",
-  "Annotating",
-  "Drafting",
-  "Proofreading",
-  "Alphabetizing",
-  "Photocopying",
-  "Laminating",
-  "Hole-punching",
-  "Bookmarking",
-  "Highlighting",
-  "Typing",
-  "Trimming",
-  "Aligning",
-  "Combining",
-  "Whiteboarding",
-  "Diagramming",
-  "Sketching",
-  "Labeling",
-  "Sticky-noting",
+  "剪贴中",
+  "整理中",
+  "分类中",
+  "综合中",
+  "分析中",
+  "归档中",
+  "校订中",
+  "装订中",
+  "索引中",
+  "标注中",
+  "起草中",
+  "校对中",
+  "排序中",
+  "复印中",
+  "覆膜中",
+  "打孔中",
+  "标记中",
+  "高亮中",
+  "打字中",
+  "修剪中",
+  "对齐中",
+  "合并中",
+  "白板推演中",
+  "画图中",
+  "草图中",
+  "贴标签中",
+  "贴便签中",
 ];
 
 /** Claude-Code-style whimsy pool — board-curated round 2 kept only these four. */
 export const CLAUDE_CODE_WORDS: readonly string[] = [
-  "Brewing",
-  "Tinkering",
-  "Distilling",
-  "Deliberating",
+  "酝酿中",
+  "捣鼓中",
+  "提炼中",
+  "斟酌中",
 ];
 
 /** Interleaved so consecutive rotations alternate flavors rather than running
@@ -73,7 +73,7 @@ export const WHIMSY_ROTATE_MS = 10_000;
  */
 export function isGenericStatusLabel(label: string | undefined | null): boolean {
   const raw = (label ?? "").trim().toLowerCase();
-  return raw === "running" || raw === "working";
+  return raw === "running" || raw === "working" || raw === "运行中" || raw === "工作中" || raw === "正在运行" || raw === "正在处理";
 }
 
 /** FNV-1a 32-bit — stable, dependency-free string hash for the seed. */

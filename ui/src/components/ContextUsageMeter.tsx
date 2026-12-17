@@ -102,14 +102,14 @@ function CompactAction({ compact, level }: { compact: ContextCompactState; level
         {compact.status === "pending"
           ? <Loader2 className="size-3.5 animate-spin" aria-hidden />
           : <FoldVertical className="size-3.5" aria-hidden />}
-        {compact.status === "pending" ? "Compacting…" : "Compact now"}
+        {compact.status === "pending" ? "正在压缩…" : "立即压缩"}
       </Button>
       <p className="text-muted-foreground" role={compact.status === "unavailable" ? "note" : undefined}>
         {compact.status === "unavailable"
           ? compact.reason
           : compact.status === "pending"
-            ? "The agent is summarizing its conversation. This usually takes under a minute."
-            : "Summarizes the conversation so far so the agent has room to keep working."}
+            ? "Agent 正在总结对话内容，通常不到一分钟即可完成。"
+            : "总结此前的对话，为 Agent 腾出继续工作的空间。"}
       </p>
     </div>
   );
@@ -123,44 +123,44 @@ export function ContextUsageCard({ usage, compact }: { usage: ContextUsage; comp
   return (
     <div className="flex flex-col">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="font-medium text-foreground">Context window</span>
+        <span className="font-medium text-foreground">上下文窗口</span>
         <span className={cn("font-medium tabular-nums", LEVEL_TEXT[level])}>{percent}%</span>
       </div>
       <p className="mt-0.5 text-muted-foreground tabular-nums">
-        {formatContextTokens(usage.usedTokens)} of {formatContextTokens(usage.contextWindow)} tokens
-        {usage.observedAt ? <> · updated {timeAgo(usage.observedAt)}</> : null}
+        {formatContextTokens(usage.usedTokens)} / {formatContextTokens(usage.contextWindow)} tokens
+        {usage.observedAt ? <> · 更新于 {timeAgo(usage.observedAt)}</> : null}
       </p>
       <Bar percent={percent} level={level} className="mt-2 w-full" />
       {level !== "normal" ? (
         <p className={cn("mt-2", LEVEL_TEXT[level])}>
           {usage.autoCompactTokens
-            ? `Compacts automatically near ${formatContextTokens(usage.autoCompactTokens)}.`
-            : "Close to full. The agent will compact its context soon."}
+            ? `接近 ${formatContextTokens(usage.autoCompactTokens)} 时将自动压缩。`
+            : "上下文即将占满，Agent 很快会自动压缩。"}
         </p>
       ) : null}
       {totals || usage.lastTurn || usage.costUsd != null || usage.compactions ? (
         <dl className="mt-3 flex flex-col gap-1 border-t border-border pt-2">
           {totals?.inputTokens != null ? (
             <Row
-              label="Input"
+              label="输入"
               value={totals.cachedInputTokens
-                ? `${formatContextTokens(totals.inputTokens)} · ${formatContextTokens(totals.cachedInputTokens)} cached`
+                ? `${formatContextTokens(totals.inputTokens)} · ${formatContextTokens(totals.cachedInputTokens)} 已缓存`
                 : formatContextTokens(totals.inputTokens)}
             />
           ) : null}
-          {totals?.outputTokens != null ? <Row label="Output" value={formatContextTokens(totals.outputTokens)} /> : null}
+          {totals?.outputTokens != null ? <Row label="输出" value={formatContextTokens(totals.outputTokens)} /> : null}
           {totals?.reasoningOutputTokens ? (
-            <Row label="Reasoning" value={formatContextTokens(totals.reasoningOutputTokens)} muted />
+            <Row label="推理" value={formatContextTokens(totals.reasoningOutputTokens)} muted />
           ) : null}
           {usage.lastTurn ? (
             <Row
-              label="Last request"
-              value={`${formatContextTokens(usage.lastTurn.inputTokens ?? 0)} in · ${formatContextTokens(usage.lastTurn.outputTokens ?? 0)} out`}
+              label="最近一次请求"
+              value={`${formatContextTokens(usage.lastTurn.inputTokens ?? 0)} 输入 · ${formatContextTokens(usage.lastTurn.outputTokens ?? 0)} 输出`}
               muted
             />
           ) : null}
-          {usage.costUsd != null ? <Row label="Cost" value={`$${usage.costUsd.toFixed(2)}`} /> : null}
-          {usage.compactions ? <Row label="Compactions" value={String(usage.compactions)} muted /> : null}
+          {usage.costUsd != null ? <Row label="费用" value={`$${usage.costUsd.toFixed(2)}`} /> : null}
+          {usage.compactions ? <Row label="压缩次数" value={String(usage.compactions)} muted /> : null}
         </dl>
       ) : null}
       {compact ? <CompactAction compact={compact} level={level} /> : null}
@@ -201,7 +201,7 @@ export function ContextUsageMeter({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`Context window: ${percent}% of ${windowLabel} tokens used`}
+          aria-label={`上下文窗口：已使用 ${percent}%（共 ${windowLabel} tokens）`}
           data-testid="context-usage-meter"
           data-level={level}
           onMouseEnter={show}
@@ -211,7 +211,7 @@ export function ContextUsageMeter({
           <Bar percent={percent} level={level} className="w-12 shrink-0" />
           <span className={cn("truncate tabular-nums", level === "normal" ? "text-foreground" : LEVEL_TEXT[level])}>
             {percent}%
-            <span className="text-muted-foreground"> of {windowLabel}</span>
+            <span className="text-muted-foreground"> / {windowLabel}</span>
           </span>
         </button>
       </PopoverTrigger>

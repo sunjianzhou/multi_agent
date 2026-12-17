@@ -142,8 +142,8 @@ describe("useDurableSubmit", () => {
     await act(async () => { await current.submit({ body: "Keep this text" }); });
     expect(current.pending?.payload.body).toBe("Keep this text");
     expect(current.persisted).toBe(false);
-    expect(container.textContent).toContain("Browser storage is unavailable");
-    expect(container.textContent).not.toContain("saved on this device");
+    expect(container.textContent).toContain("浏览器存储不可用");
+    expect(container.textContent).not.toContain("已保存在此设备上");
     expect(readPendingSend(STORED_KEY, isPayload)).toBeNull();
     storage.mockRestore();
   });

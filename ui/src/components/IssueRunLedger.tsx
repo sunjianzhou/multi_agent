@@ -100,59 +100,59 @@ type LivenessCopy = {
 
 const LIVENESS_COPY: Record<RunLivenessState, LivenessCopy> = {
   completed: {
-    label: "Completed",
+    label: "已完成",
     tone: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-    description: "Task reached a terminal state.",
+    description: "任务已进入终态。",
   },
   advanced: {
-    label: "Advanced",
+    label: "有进展",
     tone: "border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
-    description: "Run produced concrete evidence of progress.",
+    description: "运行产生了明确的进展证据。",
   },
   plan_only: {
-    label: "Plan only",
+    label: "仅计划",
     tone: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-    description: "Run described future work without concrete action evidence.",
+    description: "运行描述了后续工作，但没有具体行动证据。",
   },
   empty_response: {
-    label: "Empty response",
+    label: "空响应",
     tone: "border-orange-500/30 bg-orange-500/10 text-orange-700 dark:text-orange-300",
-    description: "Run finished without useful output.",
+    description: "运行已结束，但没有有用输出。",
   },
   blocked: {
-    label: "Blocked",
+    label: "已阻塞",
     tone: "border-yellow-500/30 bg-yellow-500/10 text-yellow-700 dark:text-yellow-300",
-    description: "Run or task declared a blocker.",
+    description: "运行或任务声明了阻塞项。",
   },
   failed: {
-    label: "Failed",
+    label: "失败",
     tone: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
-    description: "Run ended unsuccessfully.",
+    description: "运行未成功结束。",
   },
   needs_followup: {
-    label: "Needs follow-up",
+    label: "需要跟进",
     tone: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
     description:
-      "Run produced useful output but did not prove concrete progress.",
+      "运行产生了有用输出，但未证明有具体进展。",
   },
 };
 
 const PENDING_LIVENESS_COPY: LivenessCopy = {
-  label: "Checks after finish",
+  label: "完成后检查",
   tone: "border-border bg-background text-muted-foreground",
-  description: "Liveness is evaluated after the run finishes.",
+  description: "运行结束后评估其活跃度。",
 };
 
 const RETRY_PENDING_LIVENESS_COPY: LivenessCopy = {
-  label: "Retry pending",
+  label: "等待重试",
   tone: "border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300",
-  description: "Paperclip queued an automatic retry that has not started yet.",
+  description: "Paperclip 已排队自动重试，但尚未开始。",
 };
 
 const MISSING_LIVENESS_COPY: LivenessCopy = {
-  label: "No liveness data",
+  label: "无活跃度数据",
   tone: "border-border bg-background text-muted-foreground",
-  description: "This run has no persisted liveness classification.",
+  description: "此运行没有持久化的活跃度分类。",
 };
 
 const TERMINAL_CHILD_STATUSES = new Set<Issue["status"]>(["done", "cancelled"]);
@@ -171,15 +171,15 @@ const RUN_OUTPUT_SILENCE_COPY: Partial<
   Record<RunOutputSilenceLevel, RunOutputSilenceCopy>
 > = {
   suspicious: {
-    label: "Output silence",
+    label: "输出静默",
     tone: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
   },
   critical: {
-    label: "Critical silence",
+    label: "严重静默",
     tone: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
   },
   snoozed: {
-    label: "Silence snoozed",
+    label: "静默已暂停提醒",
     tone: "border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
   },
 };
@@ -300,11 +300,11 @@ function runSummary(
   agentMap: ReadonlyMap<string, Pick<Agent, "name">>,
 ) {
   const agentName = compactAgentName(run, agentMap);
-  if (run.status === "running") return `Running now by ${agentName}`;
-  if (run.status === "queued") return `Queued for ${agentName}`;
+  if (run.status === "running") return `${agentName} 正在运行`;
+  if (run.status === "queued") return `已为 ${agentName} 排队`;
   if (run.status === "scheduled_retry")
-    return `Automatic retry scheduled for ${agentName}`;
-  return `${statusLabel(run.status)} by ${agentName}`;
+    return `已为 ${agentName} 安排自动重试`;
+  return `${agentName}：${statusLabel(run.status)}`;
 }
 
 function livenessCopyForRun(run: LedgerRun, hasActiveRetry = false) {
@@ -320,60 +320,60 @@ function stopReasonLabel(run: RunForIssue) {
   const effectiveTimeoutSec = readNumber(result?.effectiveTimeoutSec);
   const timeoutText =
     effectiveTimeoutSec && effectiveTimeoutSec > 0
-      ? `${effectiveTimeoutSec}s timeout`
+      ? `${effectiveTimeoutSec} 秒超时`
       : null;
 
   if (timeoutFired || stopReason === "timeout") {
-    return timeoutText ? `timeout (${timeoutText})` : "timeout";
+    return timeoutText ? `超时（${timeoutText}）` : "超时";
   }
   if (
     stopReason === "max_turns_exhausted" ||
     stopReason === "turn_limit_exhausted"
   )
-    return "max turns exhausted";
-  if (stopReason === "budget_paused") return "budget paused";
-  if (stopReason === "cancelled") return "cancelled";
-  if (stopReason === "paused") return "paused by a user";
-  if (stopReason === "process_lost") return "process lost";
+    return "已达最大轮次";
+  if (stopReason === "budget_paused") return "预算暂停";
+  if (stopReason === "cancelled") return "已取消";
+  if (stopReason === "paused") return "用户暂停";
+  if (stopReason === "process_lost") return "进程丢失";
   if (stopReason === "unmanaged_background_task_stopped")
-    return "unmanaged background task stopped";
+    return "非托管后台任务已停止";
   if (stopReason === "adapter_failed") {
     // Older runs have no recorded cause and keep the plain label.
     const failureCause = normalizeRunFailureCause(run.failureCause);
-    return failureCause ? `adapter failed (${failureCause})` : "adapter failed";
+    return failureCause ? `适配器失败（${failureCause}）` : "适配器失败";
   }
   if (stopReason === "completed")
-    return timeoutText ? `completed (${timeoutText})` : "completed";
+    return timeoutText ? `已完成（${timeoutText}）` : "已完成";
   return timeoutText;
 }
 
 function stopStatusLabel(run: LedgerRun, stopReason: string | null) {
   if (stopReason) return stopReason;
-  if (run.status === "scheduled_retry") return "Retry pending";
-  if (run.status === "queued") return "Waiting to start";
-  if (run.status === "running") return "Still running";
-  if (!run.livenessState) return "Unavailable";
-  return "No stop reason";
+  if (run.status === "scheduled_retry") return "等待重试";
+  if (run.status === "queued") return "等待开始";
+  if (run.status === "running") return "仍在运行";
+  if (!run.livenessState) return "不可用";
+  return "无停止原因";
 }
 
 function lastUsefulActionLabel(run: LedgerRun) {
-  if (run.status === "scheduled_retry") return "Waiting for next attempt";
+  if (run.status === "scheduled_retry") return "等待下次尝试";
   if (run.lastUsefulActionAt) return relativeTime(run.lastUsefulActionAt);
-  if (isActiveRun(run)) return "No action recorded yet";
+  if (isActiveRun(run)) return "尚未记录操作";
   if (
     run.livenessState === "plan_only" ||
     run.livenessState === "needs_followup"
   ) {
-    return "No concrete action";
+    return "无具体操作";
   }
-  if (run.livenessState === "empty_response") return "No useful output";
-  if (!run.livenessState) return "Unavailable";
-  return "None recorded";
+  if (run.livenessState === "empty_response") return "无有用输出";
+  if (!run.livenessState) return "不可用";
+  return "未记录";
 }
 
 function continuationLabel(run: LedgerRun) {
   if (!run.continuationAttempt || run.continuationAttempt <= 0) return null;
-  return `Continuation attempt ${run.continuationAttempt}`;
+  return `第 ${run.continuationAttempt} 次续跑尝试`;
 }
 
 function hasExhaustedContinuation(run: RunForIssue) {
@@ -403,13 +403,13 @@ function compactAgentName(
 function formatSilenceAge(ms: number | null | undefined) {
   if (!ms || ms <= 0) return null;
   const totalMinutes = Math.floor(ms / 60_000);
-  if (totalMinutes < 1) return "under 1 minute";
+  if (totalMinutes < 1) return "不到 1 分钟";
   if (totalMinutes < 60)
-    return `${totalMinutes} minute${totalMinutes === 1 ? "" : "s"}`;
+    return `${totalMinutes} 分钟`;
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  if (minutes === 0) return `${hours} hour${hours === 1 ? "" : "s"}`;
-  return `${hours}h ${minutes}m`;
+  if (minutes === 0) return `${hours} 小时`;
+  return `${hours} 小时 ${minutes} 分钟`;
 }
 
 function canBoardRecordWatchdogDecision(
@@ -434,11 +434,11 @@ function canBoardRecordWatchdogDecision(
 
 function watchdogDecisionErrorMessage(error: unknown) {
   if (error instanceof ApiError && error.status === 403) {
-    return "Only a user or the assigned recovery owner can record watchdog decisions";
+    return "只有用户或指定的恢复负责人可以记录看门狗决策";
   }
   return error instanceof Error && error.message.trim().length > 0
     ? error.message
-    : "Paperclip could not record the watchdog decision.";
+    : "Paperclip 无法记录看门狗决策。";
 }
 
 export function IssueRunLedger({
@@ -521,7 +521,7 @@ export function IssueRunLedger({
         error instanceof ApiError ? String(error.status) : "error";
       setWatchdogDecisionError(message);
       pushToast({
-        title: "Watchdog decision not recorded",
+        title: "看门狗决策未记录",
         body: message,
         tone: "error",
         dedupeKey: `watchdog-decision:${issueId}:${dedupeSuffix}`,
@@ -548,7 +548,7 @@ export function IssueRunLedger({
         companyId,
       );
       if (!("id" in result))
-        throw new Error(result.message ?? "Trace re-run was skipped.");
+        throw new Error(result.message ?? "已跳过 Trace 重跑。");
       return result;
     },
     onSuccess: () => {
@@ -561,11 +561,11 @@ export function IssueRunLedger({
     },
     onError: (error) =>
       pushToast({
-        title: "Trace re-run not started",
+        title: "Trace 重跑未开始",
         body:
           error instanceof Error
             ? error.message
-            : "Paperclip could not start the trace re-run.",
+            : "Paperclip 无法启动 Trace 重跑。",
         tone: "error",
         dedupeKey: `provider-trace-rerun:${issueId}`,
       }),
@@ -680,18 +680,18 @@ export function IssueRunLedgerContent({
   }, [activityEvents, canRenderActivityEvents, ledgerRuns, recoveryIndex.recoveredByRunId]);
 
   return (
-    <section className="space-y-3" aria-label="Task run ledger">
+    <section className="space-y-3" aria-label="任务运行记录">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-sm font-medium text-muted-foreground">
-            Run ledger
+            运行记录
           </h3>
           <p className="text-xs text-muted-foreground">
             {latestRun
               ? runSummary(latestRun, agentMap)
               : issueStatus === "in_progress"
-                ? "Waiting for the first run record."
-                : "No runs linked yet."}
+                ? "正在等待第一条运行记录。"
+                : "尚未关联任何运行。"}
           </p>
         </div>
         {latestRun ? (
@@ -699,7 +699,7 @@ export function IssueRunLedgerContent({
             to={`/agents/${latestRun.agentId}/runs/${latestRun.runId}`}
             className="shrink-0 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
           >
-            Latest run
+            最近运行
           </Link>
         ) : null}
       </div>
@@ -707,11 +707,11 @@ export function IssueRunLedgerContent({
       {children.total > 0 ? (
         <div className="rounded-md border border-border/70 px-3 py-2">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-medium text-foreground">Child work</span>
+            <span className="font-medium text-foreground">子工作</span>
             <span className="text-muted-foreground">
               {children.active.length > 0
-                ? `${children.active.length} active, ${children.done} done, ${children.cancelled} cancelled`
-                : `all ${children.total} terminal (${children.done} done, ${children.cancelled} cancelled)`}
+                ? `${children.active.length} 项进行中，${children.done} 项已完成，${children.cancelled} 项已取消`
+                : `共 ${children.total} 项终态（${children.done} 项已完成，${children.cancelled} 项已取消）`}
             </span>
           </div>
           {children.active.length > 0 ? (
@@ -733,7 +733,7 @@ export function IssueRunLedgerContent({
               ))}
               {children.active.length > 4 ? (
                 <span className="rounded-md border border-border px-2 py-1 text-(length:--text-micro) text-muted-foreground">
-                  +{children.active.length - 4} more
+                  +{children.active.length - 4} 项
                 </span>
               ) : null}
             </div>
@@ -752,32 +752,31 @@ export function IssueRunLedgerContent({
         >
           <p className="font-medium">
             {latestSilentRun.outputSilence.level === "critical"
-              ? "Critical output silence"
-              : "Output silence watchdog warning"}
+              ? "严重输出静默"
+              : "输出静默看门狗警告"}
           </p>
           <p className="mt-1">
-            Latest active run has been silent for{" "}
+            最近一次活跃运行已静默{" "}
             {formatSilenceAge(latestSilentRun.outputSilence.silenceAgeMs) ??
-              "an extended period"}
-            .
+              "较长时间"}。
             {latestSilentRun.outputSilence.evaluationIssueIdentifier ? (
               <>
                 {" "}
-                Review{" "}
+                查看{" "}
                 <Link
                   to={`/issues/${latestSilentRun.outputSilence.evaluationIssueIdentifier}`}
                   className="font-medium underline underline-offset-2"
                 >
                   {latestSilentRun.outputSilence.evaluationIssueIdentifier}
                 </Link>{" "}
-                for recovery context.
+                以了解恢复上下文。
               </>
             ) : null}
           </p>
           <p className="mt-1">
             {latestSilentRun.outputSilence.evaluationIssueIdentifier
-              ? "This signal is informational. Paperclip did not create new delegated recovery work."
-              : "This signal is informational. Paperclip did not create or assign a recovery task."}
+              ? "此信号仅供参考，Paperclip 未创建新的委派恢复工作。"
+              : "此信号仅供参考，Paperclip 未创建或分配恢复任务。"}
           </p>
           {onWatchdogDecision && canRecordWatchdogDecisions ? (
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -794,7 +793,7 @@ export function IssueRunLedgerContent({
                 }
                 disabled={pendingWatchdogDecision != null}
               >
-                Continue monitoring
+                继续监控
               </button>
               <button
                 type="button"
@@ -808,12 +807,12 @@ export function IssueRunLedgerContent({
                     snoozedUntil: new Date(
                       Date.now() + 60 * 60 * 1000,
                     ).toISOString(),
-                    reason: "Snoozed from issue run ledger",
+                    reason: "已从任务运行记录中暂停提醒",
                   })
                 }
                 disabled={pendingWatchdogDecision != null}
               >
-                Snooze 1h
+                暂停提醒 1 小时
               </button>
               <button
                 type="button"
@@ -824,12 +823,12 @@ export function IssueRunLedgerContent({
                     decision: "dismissed_false_positive",
                     evaluationIssueId:
                       latestSilentRun.outputSilence?.evaluationIssueId ?? null,
-                    reason: "Dismissed from issue run ledger",
+                    reason: "已从任务运行记录中标记为误报",
                   })
                 }
                 disabled={pendingWatchdogDecision != null}
               >
-                Mark false positive
+                标记为误报
               </button>
             </div>
           ) : null}
@@ -844,8 +843,8 @@ export function IssueRunLedgerContent({
       {feedItems.length === 0 ? (
         <div className="rounded-md border border-dashed border-border px-3 py-3 text-sm text-muted-foreground">
           {renderActivityEvent
-            ? "Runs and activity will appear here once this task has history."
-            : "Historical runs without liveness metadata will appear here once linked to this task."}
+            ? "当此任务有历史记录时，运行和活动会显示在这里。"
+            : "没有活跃度元数据的历史运行会在关联到此任务后显示在这里。"}
         </div>
       ) : (
         <div className="space-y-1.5">
@@ -886,21 +885,21 @@ export function IssueRunLedgerContent({
                 className="space-y-1.5 rounded-lg border border-border/60 px-3 py-2 text-xs text-muted-foreground"
               >
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-medium text-foreground">Run</span>
+                  <span className="font-medium text-foreground">运行</span>
                   <Link
                     to={`/agents/${run.agentId}/runs/${run.runId}`}
                     className="min-w-0 max-w-full truncate font-mono text-foreground hover:underline"
                   >
                     {run.runId.slice(0, 8)}
                   </Link>
-                  <span>by {agentName}</span>
+                  <span>执行者：{agentName}</span>
                   {onBehalfOfLabel ? (
                     <span
                       data-testid="run-on-behalf-of"
                       className="min-w-0 max-w-full truncate text-muted-foreground"
-                      title={`Acting on behalf of ${onBehalfOfLabel}`}
+                      title={`代表 ${onBehalfOfLabel} 执行`}
                     >
-                      on behalf of{" "}
+                      代表{" "}
                       <span className="text-foreground">{onBehalfOfLabel}</span>
                     </span>
                   ) : null}
@@ -910,7 +909,7 @@ export function IssueRunLedgerContent({
                   {run.isLive && !isWaitingToStart(run) ? (
                     <span className="inline-flex items-center gap-1 rounded-md border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 text-(length:--text-micro) text-blue-700 dark:text-blue-300">
                       <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-                      live
+                      实时
                     </span>
                   ) : null}
                   <ProviderTraceStatusBadge
@@ -929,7 +928,7 @@ export function IssueRunLedgerContent({
                   </span>
                   {exhausted ? (
                     <span className="rounded-md border border-red-500/30 bg-red-500/10 px-1.5 py-0.5 text-(length:--text-micro) font-medium text-red-700 dark:text-red-300">
-                      Exhausted
+                      已耗尽
                     </span>
                   ) : null}
                   {continuation ? (
@@ -967,21 +966,21 @@ export function IssueRunLedgerContent({
                     className="rounded-md border border-border px-1.5 py-0.5 text-(length:--text-micro) text-foreground hover:bg-accent/40"
                     onClick={() => setInspectedRun(run)}
                   >
-                    Inspect run
+                    查看运行
                   </button>
                 </div>
 
                 <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
                   <div className="min-w-0">
-                    <span className="text-foreground">Elapsed</span>{" "}
-                    {duration ?? "unknown"}
+                    <span className="text-foreground">耗时</span>{" "}
+                    {duration ?? "未知"}
                   </div>
                   <div className="min-w-0">
-                    <span className="text-foreground">Last useful action</span>{" "}
+                    <span className="text-foreground">最近有效操作</span>{" "}
                     {lastUsefulActionLabel(run)}
                   </div>
                   <div className="min-w-0">
-                    <span className="text-foreground">Stop</span>{" "}
+                    <span className="text-foreground">停止</span>{" "}
                     {stopStatusLabel(run, stopReason)}
                   </div>
                 </div>
@@ -994,7 +993,7 @@ export function IssueRunLedgerContent({
                     ) : null}
                     {retryState.retryOfRunId ? (
                       <p>
-                        Retry of{" "}
+                        重试自{" "}
                         <Link
                           to={`/agents/${run.agentId}/runs/${retryState.retryOfRunId}`}
                           className="font-mono text-foreground hover:underline"
@@ -1024,7 +1023,7 @@ export function IssueRunLedgerContent({
                           key={`healed:${attempt.runId}`}
                           className="flex flex-wrap items-center gap-1.5 rounded-md border border-border/50 bg-muted/15 px-2.5 py-1.5 text-(length:--text-micro) text-muted-foreground"
                         >
-                          <span>Attempt</span>
+                          <span>尝试</span>
                           <Link
                             to={`/agents/${attempt.agentId}/runs/${attempt.runId}`}
                             className="font-mono text-foreground hover:underline"
@@ -1041,7 +1040,7 @@ export function IssueRunLedgerContent({
                             className="rounded-md border border-border px-1.5 py-0.5 text-(length:--text-micro) text-foreground hover:bg-accent/40"
                             onClick={() => setInspectedRun(attempt)}
                           >
-                            Inspect run
+                            查看运行
                           </button>
                         </div>
                       );
@@ -1071,7 +1070,7 @@ export function IssueRunLedgerContent({
                 ) : nextAction ? (
                   <div className="min-w-0 rounded-md bg-accent/40 px-2 py-1.5 text-xs leading-5">
                     <span className="font-medium text-foreground">
-                      Next action:{" "}
+                      下一步操作：{" "}
                     </span>
                     <span className="break-words text-muted-foreground">
                       <ProviderLimitMessage>{nextAction}</ProviderLimitMessage>
@@ -1083,7 +1082,7 @@ export function IssueRunLedgerContent({
           })}
           {feedItems.length > 20 ? (
             <div className="px-3 py-2 text-xs text-muted-foreground">
-              {feedItems.length - 20} older items not shown
+              {feedItems.length - 20} 条更早的记录未显示
             </div>
           ) : null}
         </div>

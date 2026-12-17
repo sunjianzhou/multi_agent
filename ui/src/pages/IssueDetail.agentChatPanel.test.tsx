@@ -421,7 +421,7 @@ describe("AgentChat desktop side panel toggle", () => {
   }
 
   async function clickToggle() {
-    const toggle = container.querySelector<HTMLButtonElement>('button[aria-label="Show properties"], button[aria-label="Hide properties"]');
+    const toggle = container.querySelector<HTMLButtonElement>('button[aria-label="显示属性"], button[aria-label="隐藏属性"]');
     expect(toggle).not.toBeNull();
     await act(async () => toggle!.click());
     await flush();
@@ -442,7 +442,7 @@ describe("AgentChat desktop side panel toggle", () => {
   it("opens the drawer with the chat task list before the chat is saved", async () => {
     localStorage.setItem("paperclip:panel-visible", "false");
     await renderChat(null);
-    expect(container.querySelector('button[aria-label="Show properties"]')).not.toBeNull();
+    expect(container.querySelector('button[aria-label="显示属性"]')).not.toBeNull();
     await clickToggle();
     const aside = container.querySelector("aside");
     expect(aside?.getAttribute("aria-hidden")).not.toBe("true");
@@ -489,7 +489,7 @@ describe("AgentChat desktop side panel toggle", () => {
       container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-send"]')!.click();
     });
     // Optimistic startup is visible before liveRuns returns any run; Stop must already be shown.
-    expect(container.textContent).toContain("Getting ready");
+    expect(container.textContent).toContain("准备中");
     await setEditorValue("it's your job");
     const stop = container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-stop"]');
     expect(stop).not.toBeNull();
@@ -541,7 +541,7 @@ describe("AgentChat desktop side panel toggle", () => {
     await act(async () => {
       container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-send"]')!.click();
     });
-    expect(container.textContent).toContain("Getting ready");
+    expect(container.textContent).toContain("准备中");
     const stop = container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-stop"]');
     expect(stop).not.toBeNull();
     await act(async () => {

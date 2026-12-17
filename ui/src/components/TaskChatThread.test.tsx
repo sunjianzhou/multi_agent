@@ -258,12 +258,12 @@ describe.each(["legacy", "native"] as const)("historical %s system status", (run
     expect(container.querySelector('[data-testid="issue-assignee-paused-resume"]')).toBeNull();
     expect(container.textContent).toContain("Saved the useful response.");
     expect(container.textContent).toContain("Please keep this message.");
-    expect(container.textContent).toContain("New session");
-    for (const status of ["Run failed", "Stopped", "Worked", "Run cancelled", "Waiting to resume", "Recovery pending", "Run completed", "previous execution needs"]) {
+    expect(container.textContent).toContain("新会话");
+    for (const status of ["运行失败", "已停止", "已处理", "运行已取消", "等待恢复", "Recovery pending", "Run completed", "previous execution needs"]) {
       expect(container.textContent).not.toContain(status);
     }
     if (runtimeMode === "legacy") {
-      const activity = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find(button => button.textContent?.startsWith("Activity"));
+      const activity = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find(button => button.textContent?.startsWith("活动"));
       expect(activity).toBeDefined();
       flushSync(() => activity!.click());
       expect(container.textContent).toContain("Inspected the source.");
@@ -292,7 +292,7 @@ describe.each(["legacy", "native"] as const)("historical %s system status", (run
     });
     nativeTranscriptState.transcriptByRun.set("mcp", [
       ...nativeRunEventsToTranscript([
-        notice(1, "mcp_server_startup_failed", "github MCP server failed to start: No such file or directory (os error 2)",
+        notice(1, "mcp_server_startup_failed", "github MCP 服务器启动失败: No such file or directory (os error 2)",
           [{ name: "server", value: "github" }, { name: "reason", value: "No such file or directory (os error 2)" }]),
         notice(2, "auth", "Sign in again"),
       ]),
@@ -303,7 +303,7 @@ describe.each(["legacy", "native"] as const)("historical %s system status", (run
       linkedRuns={[run("mcp", "succeeded", 0)]} onAdd={async () => {}} issueStatus="done" />);
     const banners = container.querySelectorAll('[data-testid="task-chat-run-health-banner"]');
     expect([...banners].map((banner) => banner.textContent)).toEqual([
-      "github MCP server failed to start: No such file or directory (os error 2)",
+      "github MCP 服务器启动失败: No such file or directory (os error 2)",
     ]);
     expect(container.textContent).not.toContain("Sign in again");
     expect(container.textContent).toContain("I couldn't reach the GitHub MCP server.");
@@ -316,13 +316,13 @@ describe.each(["legacy", "native"] as const)("historical %s system status", (run
     const wait = { ...run("wait", "cancelled", 1), startedAt: null, errorCode: "execution_reconciliation_required" };
     const props = { comments: [notice, comment("response", "Saved the useful response.", "old")], onAdd: async () => {}, issueStatus: "in_progress" };
     render(<TaskChatThread {...props} linkedRuns={[run("old", "failed", 0), wait]} />);
-    expect(container.textContent).toContain("Run failed");
-    expect(container.textContent).toContain("Waiting to resume");
+    expect(container.textContent).toContain("运行失败");
+    expect(container.textContent).toContain("等待恢复");
     for (const linkedRuns of [[run("new", "succeeded", 2), wait, run("old", "failed", 0)], [run("old", "failed", 0), wait, run("new", "succeeded", 2)]]) {
       render(<TaskChatThread {...props} linkedRuns={linkedRuns} />);
-      expect(container.textContent).not.toContain("Run failed");
-      expect(container.textContent).not.toContain("Waiting to resume");
-      expect(container.textContent).not.toContain("Stopped");
+      expect(container.textContent).not.toContain("运行失败");
+      expect(container.textContent).not.toContain("等待恢复");
+      expect(container.textContent).not.toContain("已停止");
       expect(container.querySelector('[data-testid="task-chat-system-notice"]')).toBeNull();
       expect(container.textContent).toContain("Saved the useful response.");
     }
@@ -332,7 +332,7 @@ describe.each(["legacy", "native"] as const)("historical %s system status", (run
     const retry = vi.fn();
     const linkedRuns = [run("new-failure", "failed", 2), run("old-failure", "failed", 0)];
     render(<TaskChatThread comments={[]} onAdd={async () => {}} issueStatus="blocked" linkedRuns={linkedRuns} onRetryFailedRun={retry} />);
-    expect(container.textContent?.match(/Run failed/g)).toHaveLength(1);
+    expect(container.querySelectorAll('[data-testid="task-chat-run-failed-try-again"]')).toHaveLength(1);
     const button = container.querySelector<HTMLButtonElement>('[data-testid="task-chat-run-failed-try-again"]');
     expect(button).not.toBeNull();
     flushSync(() => button!.click());
@@ -355,7 +355,7 @@ describe.each(["legacy", "native"] as const)("historical %s system status", (run
       invocationSource: "on_demand", triggerDetail: null };
     render(<TaskChatThread comments={[]} onAdd={async () => {}} issueStatus="in_progress"
       linkedRuns={[old]} activeRun={live} liveRuns={[live]} />);
-    expect(container.textContent).not.toContain("Run failed");
+    expect(container.textContent).not.toContain("运行失败");
     expect(container.querySelector('[data-testid="task-chat-run-failed-try-again"]')).toBeNull();
   });
 
@@ -368,9 +368,9 @@ describe.each(["legacy", "native"] as const)("historical %s system status", (run
       onAdd={async () => {}} issueStatus="in_progress" linkedRuns={[run("old", "failed", 0), run("new", "succeeded", 1)]} />);
     expect(container.textContent).toContain("The follow-up succeeded.");
     if (runtimeMode === "native") expect(container.querySelector("[data-work-disclosure] > button")?.textContent).toBe("Read");
-    else expect(container.textContent).toContain("Worked");
-    expect(container.textContent).not.toContain("Stopped");
-    expect(container.textContent).not.toContain("Run failed");
+    else expect(container.textContent).toContain("已处理");
+    expect(container.textContent).not.toContain("已停止");
+    expect(container.textContent).not.toContain("运行失败");
   });
 });
 
@@ -563,14 +563,14 @@ it.each([0, 32_000, 100_000])("offers earlier output only when a single legacy r
   };
   render(<TaskChatThread {...props} compactHistory />);
   expect(container.textContent).not.toContain("More messages");
-  const outputControl = [...container.querySelectorAll("button")].find((button) => button.textContent === "More run output");
+  const outputControl = [...container.querySelectorAll("button")].find((button) => button.textContent === "更多运行输出");
   expect(Boolean(outputControl)).toBe(logBytes > 32_000);
   expect(transcriptHookRuns.legacyReadLimits.at(-1)).toBe(32_000);
   if (outputControl) {
     act(() => outputControl.click());
     expect(onExpandHistory).toHaveBeenCalledOnce();
     render(<TaskChatThread {...props} compactHistory={false} />);
-    expect(container.textContent).not.toContain("More run output");
+    expect(container.textContent).not.toContain("更多运行输出");
     expect(transcriptHookRuns.legacyReadLimits.at(-1)).toBeUndefined();
   }
 });
@@ -629,13 +629,13 @@ it("shows activity during admission and clears it when the saved follow-up enter
     agentMap={new Map([["agent", { id: "agent", name: "Worker", adapterType: "paperclip_runner" } as Agent]])} />);
   show(false);
   expect(container.textContent).toContain("Confirm the existing result.");
-  expect(container.textContent).toContain("Working");
-  expect(container.textContent).toContain("Getting ready");
-  expect(container.textContent).not.toContain("Queued");
+  expect(container.textContent).toContain("正在处理");
+  expect(container.textContent).toContain("准备中");
+  expect(container.textContent).not.toContain("排队中");
   show(true);
-  expect(container.textContent).not.toContain("Thinking");
-  expect(container.textContent).not.toContain("Getting ready");
-  expect(container.textContent).not.toContain("Working");
+  expect(container.textContent).not.toContain("思考中");
+  expect(container.textContent).not.toContain("准备中");
+  expect(container.textContent).not.toContain("正在处理");
 });
 
 it.each([["task", TaskChatThread], ["classic", IssueChatThread]] as const)(
@@ -651,11 +651,11 @@ it.each([["task", TaskChatThread], ["classic", IssueChatThread]] as const)(
       canRetry: false, nextRetryAt: null, intentId: null, sourceRunIds: [runId], observedRunId: runId };
     render(<Thread {...props} interruption={{ ...working, observedRunStatus: "running" }} />);
     expect(container.textContent).toContain(reply.body);
-    expect(container.textContent).not.toContain("Getting ready");
+    expect(container.textContent).not.toContain("准备中");
 
     // The server has now observed completion and is genuinely preparing a retry of that run.
     render(<Thread {...props} interruption={{ ...working, observedRunStatus: "succeeded", recoveryStep: "finishing_recovery" }} />);
-    expect(container.textContent).toContain("Getting ready");
+    expect(container.textContent).toContain("准备中");
   },
 );
 
@@ -677,25 +677,25 @@ it.each((["task", "legacy"] as const).flatMap(surface =>
   await act(async () => { editorCallbacks.change("Save this note."); });
   const send = surface === "task"
     ? container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-send"]')
-    : [...container.querySelectorAll("button")].find(button => button.textContent === "Send");
+    : [...container.querySelectorAll("button")].find(button => button.textContent === "发送");
   expect(send).toBeDefined();
   vi.useFakeTimers();
   try {
     await act(async () => { send!.click(); });
     expect(onAdd).toHaveBeenCalledTimes(1);
-    expect(container.textContent).toContain("Working");
-    expect(container.textContent).toContain("Getting ready");
-    expect(container.textContent).not.toContain("Queued");
+    expect(container.textContent).toContain("正在处理");
+    expect(container.textContent).toContain("准备中");
+    expect(container.textContent).not.toContain("排队中");
     const identity = container.querySelector('[data-testid="task-chat-agent-identity"]');
     render(<Component {...props} composerDisabledReason="Could not load task pause state." />);
     expect(container.querySelector('[data-testid="task-chat-agent-identity"]')).toBe(identity);
     await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
-    expect(container.querySelector('[data-testid="task-chat-turn-status-header"]')?.textContent).toBe("Taking longer than usual…");
+    expect(container.querySelector('[data-testid="task-chat-turn-status-header"]')?.textContent).toBe(surface === "task" ? "耗时比往常更久…" : "耗时比平时更长…");
     expect(container.querySelector('[data-testid="task-chat-current-activity"]')).toBeNull();
     expect(refresh).toHaveBeenCalledTimes(1);
     await act(async () => { acknowledge(); });
     expect(container.querySelector('[data-testid="task-chat-agent-identity"]')).toBe(identity);
-    expect(container.querySelector('[data-testid="task-chat-turn-status-header"]')?.textContent).toBe("Taking longer than usual…");
+    expect(container.querySelector('[data-testid="task-chat-turn-status-header"]')?.textContent).toBe(surface === "task" ? "耗时比往常更久…" : "耗时比平时更长…");
     expect(container.querySelector('[data-testid="task-chat-current-activity"]')).toBeNull();
     render(<Component {...props} interruption={{ intentId: "new-intent", responsibility: "system", state: "retry_scheduled",
       nextRetryAt: new Date(Date.now() + 30_000).toISOString(), canRetry: true, userAction: null,
@@ -726,9 +726,9 @@ it("explains a refused send under the composer until dismissed, and clears the o
   await act(async () => { editorCallbacks.change("do something"); });
   await act(async () => { container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-send"]')!.click(); });
   // Sends stay instant: the Working row appears before the server answers.
-  expect(container.textContent).toContain("Working");
+  expect(container.textContent).toContain("正在处理");
   await act(async () => { refuse(new ApiError(message, 422, { error: message })); });
-  expect(container.textContent).not.toContain("Working");
+  expect(container.textContent).not.toContain("正在处理");
   const error = () => container.querySelector('[data-testid="task-chat-goal-error"]');
   expect(error()?.textContent).toBe(message);
   await act(async () => { container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-error-dismiss"]')!.click(); });
@@ -749,7 +749,7 @@ it.each((["task", "legacy"] as const).flatMap(surface =>
   render(<Component {...props} />);
   await act(async () => { editorCallbacks.change("Please check again."); });
   const send = surface === "task" ? container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-send"]')
-    : [...container.querySelectorAll<HTMLButtonElement>('[data-testid="issue-chat-composer"] button')].find(button => button.textContent === "Send");
+    : [...container.querySelectorAll<HTMLButtonElement>('[data-testid="issue-chat-composer"] button')].find(button => button.textContent === "发送");
   await act(async () => { send!.click(); });
   expect(onAdd).toHaveBeenCalledTimes(1);
   const identity = container.querySelector('[data-testid="task-chat-agent-identity"]');
@@ -785,7 +785,7 @@ it.each((["task", "legacy"] as const).flatMap(surface =>
   render(<Component {...props} />);
   await act(async () => { editorCallbacks.change("Please check again."); });
   const send = surface === "task" ? container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-send"]')
-    : [...container.querySelectorAll<HTMLButtonElement>('[data-testid="issue-chat-composer"] button')].find(button => button.textContent === "Send");
+    : [...container.querySelectorAll<HTMLButtonElement>('[data-testid="issue-chat-composer"] button')].find(button => button.textContent === "发送");
   await act(async () => { send!.click(); });
   expect(onAdd).toHaveBeenCalledTimes(1);
   const identity = container.querySelectorAll('[data-testid="task-chat-agent-identity"]');
@@ -821,12 +821,12 @@ it.each((["task", "legacy"] as const).flatMap(surface => [
   render(<Component {...props} />);
   await act(async () => { editorCallbacks.change("Save a note for later."); });
   const send = surface === "task" ? container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-send"]')
-    : [...container.querySelectorAll<HTMLButtonElement>('[data-testid="issue-chat-composer"] button')].find(button => button.textContent === "Send");
+    : [...container.querySelectorAll<HTMLButtonElement>('[data-testid="issue-chat-composer"] button')].find(button => button.textContent === "发送");
   await act(async () => { send!.click(); });
   expect(onAdd).toHaveBeenCalledTimes(1);
   expect(container.querySelector('[data-testid="task-chat-agent-identity"]')).toBeNull();
-  expect(container.textContent).not.toContain("Thinking");
-  expect(container.textContent).not.toContain("Getting ready");
+  expect(container.textContent).not.toContain("思考中");
+  expect(container.textContent).not.toContain("准备中");
   expect(container.textContent).not.toContain("Taking longer than usual");
 });
 
@@ -858,9 +858,9 @@ it.each([null, "previous-agent"].flatMap(previousAgentId => ["paperclip_runner",
   render(<TaskChatThread {...props} comments={[saved]} issueAssigneeAgentId="next-agent" currentAssigneeValue="agent:next-agent" />);
   await act(async () => acknowledge());
   expect(container.querySelector('[data-testid="task-chat-agent-identity"]')).toBe(identity);
-  expect(container.textContent).toContain("Working");
-  expect(container.textContent).toContain("Getting ready");
-  expect(container.textContent).not.toContain("Queued");
+  expect(container.textContent).toContain("正在处理");
+  expect(container.textContent).toContain("准备中");
+  expect(container.textContent).not.toContain("排队中");
   // Choosing a recipient for the next draft does not change the sent request.
   await act(async () => container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-assignee"]')!.click());
   await act(async () => document.querySelector('[data-assignee-identity="agent:previous-agent"]')!.closest("button")!.click());
@@ -907,14 +907,14 @@ it.each(["offline", "reconnecting"] as const)("reveals a cached task header whil
     const header = container.querySelector('[data-testid="task-chat-thread-header"]');
     expect(header?.textContent).toContain("Cached task title");
     expect(container.querySelector('[data-testid="task-chat-history-loading"]')).toBeNull();
-    expect(container.textContent).toContain("Loading task history…");
+    expect(container.textContent).toContain("正在加载任务历史…");
     expect(container.textContent).not.toContain("No comments yet");
     await act(async () => { store.setBrowserOnline(true); store.reportSuccess(); });
     expect(container.querySelector('[data-testid="task-chat-thread-header"]')).toBe(header);
     expect(container.querySelector('[data-testid="task-chat-history-loading"]')).toBeNull();
     show(false);
     await settleThreadLayout();
-    expect(container.textContent).not.toContain("Loading task history…");
+    expect(container.textContent).not.toContain("正在加载任务历史…");
     expect(container.textContent).toContain("No comments yet");
   } finally { store.dispose(); }
 });
@@ -944,10 +944,10 @@ it.each([true, false])("reveals saved conversation when initial history stalls (
     expect(container.querySelector('[data-testid="task-chat-history-content"]')?.hasAttribute("inert")).toBe(false);
     expect(container.querySelector('[data-testid="task-chat-composer-dock"]')?.hasAttribute("inert")).toBe(false);
     expect(container.textContent).toContain("An already saved reply.");
-    expect(container.textContent).toContain("Some task history is still loading.");
+    expect(container.textContent).toContain("部分任务历史仍在加载。");
     expect(container.querySelector('[data-testid="mock-editor"]')).toBe(composer);
     render(<TaskChatThread {...props} initialHistoryPending={false} />);
-    expect(container.textContent).not.toContain("Some task history is still loading.");
+    expect(container.textContent).not.toContain("部分任务历史仍在加载。");
     expect(container.querySelector('[data-testid="mock-editor"]')).toBe(composer);
 
     // A timeout on one task must not bypass coordination on the next task.
@@ -993,7 +993,7 @@ describe.each(["legacy", "native"] as const)("%s task history readiness", (runti
     expect(transcriptHookRuns.legacy.at(-1)).toEqual([]);
     const editor = container.querySelector('[data-testid="mock-editor"]');
     act(() => editorCallbacks.change("Keep this draft"));
-    const output = [...container.querySelectorAll("button")].find(button => button.textContent === "More run output");
+    const output = [...container.querySelectorAll("button")].find(button => button.textContent === "更多运行输出");
     expect(output).toBeDefined();
     act(() => output!.click());
     expect(props.onExpandHistory).toHaveBeenCalledOnce();
@@ -1115,11 +1115,11 @@ describe.each(["legacy", "native"] as const)("%s task history readiness", (runti
       expect(historyLoading()).toBe(false);
       expect(container.textContent).toContain("Thread message 1");
       expect(container.querySelector('[data-testid="mock-editor"]')).not.toBeNull();
-      expect(container.textContent).not.toContain("Some task history is still loading.");
+      expect(container.textContent).not.toContain("部分任务历史仍在加载。");
       // The late transcript is no longer requested, so it cannot insert rows
       // above the reader; the output stays one click away.
       expect(transcriptHookCalls().at(-1)).toEqual([]);
-      const output = [...container.querySelectorAll("button")].find(button => button.textContent === "More run output");
+      const output = [...container.querySelectorAll("button")].find(button => button.textContent === "更多运行输出");
       expect(output).toBeDefined();
       act(() => output!.click());
       expect(props.onExpandHistory).toHaveBeenCalledOnce();
@@ -1146,7 +1146,7 @@ describe.each(["legacy", "native"] as const)("%s task history readiness", (runti
       // Finishing after the reveal keeps the visible transcript in place.
       render(<TaskChatThread {...props} linkedRuns={[{ ...props.linkedRuns[0], status: "succeeded" }]} />);
       expect(transcriptHookCalls().at(-1)).toMatchObject([{ id: "live-run" }]);
-      expect(container.textContent).not.toContain("More run output");
+      expect(container.textContent).not.toContain("更多运行输出");
     } finally { vi.useRealTimers(); }
   });
 
@@ -1909,7 +1909,7 @@ describe("TaskChatThread runtime transcript selection", () => {
     const activity = container.querySelector('[data-testid="task-chat-current-activity-label"]');
     expect(identity?.textContent).toBe("Runner");
     expect(identity?.querySelector("svg, img")).not.toBeNull();
-    expect(activity?.textContent).toBe("Getting ready");
+    expect(activity?.textContent).toBe("准备中");
 
     renderThread(props);
     expect(container.querySelector('[data-testid="task-chat-agent-identity"]')).toBe(identity);
@@ -1926,9 +1926,9 @@ describe("TaskChatThread runtime transcript selection", () => {
       expect(container.querySelector('[data-testid="task-chat-agent-identity"]')).toBe(identity);
       expect(container.querySelector('[data-testid="task-chat-runner-identity-row"]')).toBe(header);
       expect(container.querySelector('[data-testid="task-chat-current-activity-label"]')).toBe(activity);
-      expect(activity?.textContent).toBe("Getting ready");
-      expect(header?.textContent).toContain("Working");
-      expect(container.textContent).not.toContain("Queued");
+      expect(activity?.textContent).toBe("准备中");
+      expect(header?.textContent).toContain("正在处理");
+      expect(container.textContent).not.toContain("排队中");
       expect(container.querySelector('[data-testid="task-chat-live-run-pill"]')).toBeNull();
       expect(container.textContent).not.toContain("run started");
     }
@@ -1939,7 +1939,7 @@ describe("TaskChatThread runtime transcript selection", () => {
     renderThread({ ...props, activeRun: run });
     expect(container.querySelector('[data-testid="task-chat-agent-identity"]')).toBe(identity);
     expect(container.querySelector('[data-testid="task-chat-runner-identity-row"]')).toBe(header);
-    expect(container.textContent).toContain("Thinking");
+    expect(container.textContent).toContain("思考中");
   });
 
   it("names a claimed run's startup stage in the activity slot until agent activity arrives", async () => {
@@ -1951,23 +1951,23 @@ describe("TaskChatThread runtime transcript selection", () => {
     };
     const activity = () => container.querySelector('[data-testid="task-chat-current-activity-label"]');
     renderThread({ ...props, activeRun: { ...run, startupStage: "connecting_tools" } });
-    expect(activity()?.textContent).toBe("Connecting tools");
+    expect(activity()?.textContent).toBe("正在连接工具");
     // The stage is the activity line; the header keeps its usual Working status.
-    expect(container.querySelector('[data-testid="task-chat-turn-status-header"]')?.textContent).toContain("Working");
+    expect(container.querySelector('[data-testid="task-chat-turn-status-header"]')?.textContent).toContain("正在处理");
 
     // A shown stage stays up long enough to read; the next one shows once it has stayed current for the show delay.
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, startupLabelHoldMs("Connecting tools"))); });
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, startupLabelHoldMs("正在连接工具"))); });
     renderThread({ ...props, activeRun: { ...run, startupStage: "starting_agent", startupSessionResumed: true } });
-    expect(activity()?.textContent).toBe("Connecting tools");
+    expect(activity()?.textContent).toBe("正在连接工具");
     await act(async () => { await new Promise(resolve => setTimeout(resolve, STARTUP_LABEL_SHOW_DELAY_MS + 50)); });
-    expect(activity()?.textContent).toBe("Resuming session");
+    expect(activity()?.textContent).toBe("正在恢复会话");
 
     nativeTranscriptState.transcriptByRun.set(run.id, [
       { kind: "thinking", ts: "2026-08-25T18:00:01.000Z", text: "", lifecycle: "started", itemId: "reasoning-1" },
     ]);
     renderThread({ ...props, activeRun: { ...run, startupStage: "starting_agent" } });
-    expect(container.textContent).not.toContain("Starting agent");
-    expect(container.textContent).not.toContain("Resuming session");
+    expect(container.textContent).not.toContain("正在启动 Agent");
+    expect(container.textContent).not.toContain("正在恢复会话");
   });
 
   it("does not name a startup stage for a queued run", () => {
@@ -1978,7 +1978,7 @@ describe("TaskChatThread runtime transcript selection", () => {
       agentMap: new Map([["agent-1", { id: "agent-1", name: "Runner", adapterType: "paperclip_runner", icon: "code" } as Agent]]),
       activeRun: { ...run, status: "queued", startedAt: null, startupStage: "connecting_tools" },
     });
-    expect(container.textContent).not.toContain("Connecting tools");
+    expect(container.textContent).not.toContain("正在连接工具");
   });
 
   it.each([false, true].flatMap(mobile => ["streamed", "late", "absent"].map(reply => ({ mobile, reply }))))(
@@ -2076,7 +2076,7 @@ describe("TaskChatThread runtime transcript selection", () => {
     };
     renderThread({ ...props, linkedRuns: [linkedRun] });
     expect(container.textContent).not.toContain(summary);
-    expect(container.textContent).not.toContain("The runner returned no user-facing response.");
+    expect(container.textContent).not.toContain("运行器未返回面向用户的回复。");
 
     if (response === "provider") {
       nativeTranscriptState.transcriptByRun.set(run.id, [assistantEntry("2026-08-25T18:00:05.000Z", finalText, "final")]);
@@ -2084,10 +2084,10 @@ describe("TaskChatThread runtime transcript selection", () => {
     nativeTranscriptState.terminalHydratedRunIds = new Set([run.id]);
     renderThread({ ...props, linkedRuns: [linkedRun] });
     if (response === "empty") {
-      expect(container.textContent).toContain("The runner returned no user-facing response.");
+      expect(container.textContent).toContain("运行器未返回面向用户的回复。");
     } else {
       expect(container.textContent?.split(response === "summary" ? summary : finalText)).toHaveLength(2);
-      expect(container.textContent).not.toContain("The runner returned no user-facing response.");
+      expect(container.textContent).not.toContain("运行器未返回面向用户的回复。");
       if (response === "provider") expect(container.textContent).not.toContain(summary);
     }
   });
@@ -2159,13 +2159,13 @@ describe("TaskChatThread runtime transcript selection", () => {
       }],
     });
     const marker = container.querySelector('[data-testid="task-chat-collapsible-marker"]');
-    expect(marker?.textContent).toContain("Workspace restore failed");
+    expect(marker?.textContent).toContain("工作区恢复失败");
     flushSync(() => marker!.querySelector<HTMLButtonElement>('button[aria-expanded]')!.click());
-    expect(marker?.textContent).toContain("Workspace files need recovery");
-    expect(marker?.textContent).toContain("No final response was recorded");
+    expect(marker?.textContent).toContain("工作区文件需要恢复。");
+    expect(marker?.textContent).toContain("未记录最终回复。");
     expect(marker?.textContent).toContain(".claude/skills/paperclip");
     expect(marker?.querySelector('a[href*="/runs/restore-run"]')).not.toBeNull();
-    expect(marker?.textContent.includes("after the plan was saved")).toBe(evidence === "matching" || evidence === "document_only");
+    expect(marker?.textContent.includes("计划保存后工作区恢复失败")).toBe(evidence === "matching" || evidence === "document_only");
     expect(Boolean(marker?.querySelector('a[href*="document-plan"]'))).toBe(evidence === "matching" || evidence === "document_only");
     expect(marker?.querySelector('[data-testid="task-chat-run-failed-try-again"]')).toBeNull();
   });
@@ -2180,9 +2180,9 @@ describe("TaskChatThread runtime transcript selection", () => {
         createdAt: "2026-08-25T18:00:00.000Z", startedAt: null, finishedAt: "2026-08-25T18:00:02.000Z",
       }],
     });
-    expect(container.textContent).toContain("The run failed");
+    expect(container.textContent).toContain("运行失败");
     expect(container.textContent).not.toContain("before returning an answer");
-    expect(container.textContent).not.toContain("Workspace restore failed");
+    expect(container.textContent).not.toContain("工作区恢复失败");
   });
 
   it("directs a missing starting branch to repair instead of offering an unchanged retry", () => {
@@ -2198,8 +2198,8 @@ describe("TaskChatThread runtime transcript selection", () => {
         resultJson: { configurationIncomplete: { reason: "workspace_base_ref_unresolved", requestedRef: "main" } },
       }],
     });
-    expect(container.textContent).toContain("Starting branch unavailable");
-    expect(container.textContent).toContain("Repair the starting branch below before retrying.");
+    expect(container.textContent).toContain("起始分支不可用");
+    expect(container.textContent).toContain("重试前请先修复下方所述起始分支。");
     expect(container.querySelector('[data-testid="task-chat-run-failed-try-again"]')).toBeNull();
   });
 
@@ -2214,7 +2214,7 @@ describe("TaskChatThread runtime transcript selection", () => {
     render(<TaskChatThread {...props} linkedRuns={[denied]} />);
     const alert = container.querySelector('[data-testid="task-chat-credential-access-notice"]');
     expect(alert?.getAttribute("role")).toBe("alert");
-    expect(alert?.textContent).toContain("Codie is configured to use Dotta’s API Key, but you don’t have access");
+    expect(alert?.textContent).toContain("Codie 已配置使用 Dotta’s API Key，但你无权访问该凭证。");
     expect(alert?.querySelector('a[href="/agents/agent-1/runtime"]')).not.toBeNull();
     expect(alert?.querySelector('a[href*="/runs/credential-run"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="task-chat-run-failed-try-again"]')).toBeNull();
@@ -2239,9 +2239,9 @@ describe("TaskChatThread runtime transcript selection", () => {
         createdAt: "2026-08-25T18:00:00.000Z", startedAt: null, finishedAt: "2026-08-25T18:00:02.000Z",
       }],
     });
-    expect(container.textContent).toContain("AI connection needed");
-    expect(container.textContent).toContain("Use the connection card below to continue.");
-    expect(container.textContent).not.toContain("The selected AI account is unavailable");
+    expect(container.textContent).toContain("需要 AI 连接");
+    expect(container.textContent).toContain("请使用下方的连接卡片继续。");
+    expect(container.textContent).not.toContain("此运行已停止，因为其 AI 账号不可用。");
     expect(container.querySelector('[data-testid="task-chat-run-failed-try-again"]')).toBeNull();
   });
 
@@ -2635,7 +2635,7 @@ describe("TaskChatThread runtime transcript selection", () => {
     const marker = container.querySelector(
       '[data-testid="task-chat-collapsible-marker"]',
     );
-    expect(marker?.textContent).toContain("Run failed");
+    expect(marker?.textContent).toContain("运行失败");
     const retry = container.querySelector<HTMLButtonElement>(
       '[data-testid="task-chat-run-failed-try-again"]',
     );
@@ -2659,7 +2659,7 @@ describe("TaskChatThread runtime transcript selection", () => {
           createdAt: "2026-08-25T18:00:00.000Z", startedAt: "2026-08-25T18:00:00.000Z",
           finishedAt: "2026-08-25T18:00:02.000Z",
           execution: {
-            phase: continued ? "completed" : "recovery_needed", label: continued ? "Continued in another run" : "Stopped",
+            phase: continued ? "completed" : "recovery_needed", label: continued ? "Continued in another run" : "已停止",
             cause: "native_continuation_requires_reconciliation", lastConfirmedActivityAt: null,
             retryAt: null, attempt: 1, maxAttempts: 3, recoveryOwner: null, nextAction: null,
             permittedActions: ["inspect_run"], predecessorRunId: null, successorRunId: continued ? "failed-bootstrap" : null,
@@ -2699,7 +2699,7 @@ describe("TaskChatThread runtime transcript selection", () => {
           permittedActions: ["inspect_run" as const], predecessorRunId: null, successorRunId: "fresh-run" } } : {}),
       }],
     });
-    expect(container.textContent?.includes("Run failed")).toBe(!continued);
+    expect(container.textContent?.includes("运行失败")).toBe(!continued);
     expect(container.querySelector('[data-testid="task-chat-run-failed-try-again"]')).toBeNull();
   });
 
@@ -2713,10 +2713,10 @@ describe("TaskChatThread runtime transcript selection", () => {
       }],
     });
     const marker = container.querySelector('[data-testid="task-chat-collapsible-marker"]');
-    expect(marker?.textContent).toContain("Disk full");
+    expect(marker?.textContent).toContain("磁盘已满");
     flushSync(() => marker!.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!.click());
     const details = container.querySelector('[data-testid="task-chat-collapsible-marker-details"]');
-    expect(details?.textContent).toContain("Ask the agent to use less disk space");
+    expect(details?.textContent).toContain("请让 Agent 减少磁盘占用后重试");
     expect(details?.textContent).not.toContain("sandbox_disk_full");
   });
 
@@ -2732,10 +2732,10 @@ describe("TaskChatThread runtime transcript selection", () => {
       }],
     });
     const marker = container.querySelector('[data-testid="task-chat-collapsible-marker"]');
-    expect(marker?.textContent).toContain("Disk full");
+    expect(marker?.textContent).toContain("磁盘已满");
     flushSync(() => marker!.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!.click());
     expect(container.querySelector('[data-testid="task-chat-collapsible-marker-details"]')?.textContent)
-      .toContain("Ask the agent to use less disk space");
+      .toContain("请让 Agent 减少磁盘占用后重试");
     expect(container.querySelector('[data-testid="task-chat-run-failed-try-again"]')).toBeNull();
   });
 
@@ -2765,8 +2765,8 @@ describe("TaskChatThread runtime transcript selection", () => {
     const marker = container.querySelector(
       '[data-testid="task-chat-collapsible-marker"]',
     );
-    expect(marker?.textContent).toContain("Usage limit reached");
-    expect(marker?.textContent).not.toContain("Run failed");
+    expect(marker?.textContent).toContain("已达到用量上限");
+    expect(marker?.textContent).not.toContain("运行失败");
     const disclosure = marker?.querySelector<HTMLButtonElement>(
       'button[aria-expanded="false"]',
     );
@@ -2776,7 +2776,7 @@ describe("TaskChatThread runtime transcript selection", () => {
       '[data-testid="task-chat-collapsible-marker-details"]',
     );
     expect(details?.textContent).toContain(
-      "The model provider has reached its current usage limit. Try again after the limit resets.",
+      "模型提供方已达到当前用量上限。请在额度重置后重试。",
     );
     expect(details?.textContent).not.toContain("native_provider_usage_limit");
     const retry = container.querySelector<HTMLButtonElement>(
@@ -2799,7 +2799,7 @@ describe("TaskChatThread runtime transcript selection", () => {
         startedAt: null, finishedAt: "2026-08-25T18:00:00.012Z",
       }],
     });
-    expect(container.textContent).toContain("Waiting to resume");
+    expect(container.textContent).toContain("等待恢复");
     expect(container.textContent).not.toContain("No user-facing response");
     expect(container.textContent).not.toContain("Run completed");
     expect(container.querySelector(".text-destructive")).toBeNull();
@@ -2822,9 +2822,9 @@ describe("TaskChatThread runtime transcript selection", () => {
       heldRun("same-new-hold", "hold-2"),
     ],
     });
-    expect(container.textContent?.match(/Waiting to resume/g)).toHaveLength(2);
-    expect(container.textContent).not.toContain("Couldn't start");
-    expect(container.textContent).toContain(runtimeMode === "native" ? "Run cancelled" : "Stopped");
+    expect(container.textContent?.match(/等待恢复/g)).toHaveLength(2);
+    expect(container.textContent).not.toContain("无法启动");
+    expect(container.textContent).toContain(runtimeMode === "native" ? "运行已取消" : "已停止");
   });
 
   it("shows cancellation after native progress without offering a retry", () => {
@@ -2856,17 +2856,17 @@ describe("TaskChatThread runtime transcript selection", () => {
     expect(
       container.querySelector('[data-testid="task-chat-collapsible-marker"]')
         ?.textContent,
-    ).toContain("Run cancelled");
+    ).toContain("运行已取消");
     expect(
       container.querySelector('[data-testid="task-chat-run-failed-try-again"]'),
     ).toBeNull();
   });
 
   it.each([
-    ["failed", "Run failed"],
-    ["timed_out", "Run timed out"],
-    ["cancelled", "Run cancelled"],
-    ["interrupted", "Run interrupted"],
+    ["failed", "运行失败"],
+    ["timed_out", "运行超时"],
+    ["cancelled", "运行已取消"],
+    ["interrupted", "运行已中断"],
   ] as const)(
     "does not claim a native %s run returned no answer when its final response is visible",
     (status, expectedLabel) => {
@@ -2919,10 +2919,10 @@ describe("TaskChatThread runtime transcript selection", () => {
       const detail = container.querySelector(
         '[data-testid="task-chat-collapsible-marker-details"]',
       );
-      expect(detail?.textContent).toContain("after returning a final response");
+      expect(detail?.textContent).toContain("，且此前已返回最终回复");
       expect(detail?.textContent).not.toContain("before returning an answer");
       expect(container.textContent).not.toContain(
-        "The runner returned no user-facing response.",
+        "运行器未返回面向用户的回复。",
       );
     },
   );
@@ -2940,10 +2940,10 @@ describe("TaskChatThread runtime transcript selection", () => {
       }],
     });
     const marker = container.querySelector('[data-testid="task-chat-collapsible-marker"]');
-    expect(marker?.textContent).toContain("Approval required");
+    expect(marker?.textContent).toContain("需要审批");
     flushSync(() => marker!.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!.click());
-    expect(container.textContent).toContain("Review the operation and update the agent's permission setting before retrying");
-    expect(container.textContent).not.toContain("The runner stopped");
+    expect(container.textContent).toContain("请检查此操作并更新 Agent 的权限设置后再重试");
+    expect(container.textContent).not.toContain("运行器已停止");
   });
 
   it.each([
@@ -2971,11 +2971,11 @@ describe("TaskChatThread runtime transcript selection", () => {
       }],
     });
     const marker = container.querySelector('[data-testid="task-chat-collapsible-marker"]');
-    expect(marker?.textContent).toContain("Model unavailable");
+    expect(marker?.textContent).toContain("模型不可用");
     flushSync(() => marker!.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!.click());
     expect(container.textContent).toContain(error);
-    expect(container.textContent).toContain("clear the task's model override, then retry");
-    expect(container.textContent).not.toContain("after returning a final response");
+    expect(container.textContent).toContain("请选择一个受支持的模型，或清除任务上的模型覆盖设置，然后重试。");
+    expect(container.textContent).not.toContain("，且此前已返回最终回复");
   });
 
   it("offers Try again on a model-unavailable failure and retries that run", async () => {
@@ -2997,7 +2997,7 @@ describe("TaskChatThread runtime transcript selection", () => {
       }],
     });
     const marker = container.querySelector('[data-testid="task-chat-collapsible-marker"]');
-    expect(marker?.textContent).toContain("Model unavailable");
+    expect(marker?.textContent).toContain("模型不可用");
     const retry = marker?.querySelector<HTMLButtonElement>('[data-testid="task-chat-run-failed-try-again"]');
     expect(retry).not.toBeNull();
     flushSync(() => retry!.click());
@@ -3021,10 +3021,10 @@ describe("TaskChatThread runtime transcript selection", () => {
       }],
     });
     const marker = container.querySelector('[data-testid="task-chat-collapsible-marker"]');
-    expect(marker?.textContent).toContain("Model unavailable");
+    expect(marker?.textContent).toContain("模型不可用");
     flushSync(() => marker!.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!.click());
-    expect(container.textContent).toContain('The provider rejected the model "chaos-missing-model-1234".');
-    expect(container.textContent).toContain("Choose a supported model");
+    expect(container.textContent).toContain('提供方拒绝了模型“chaos-missing-model-1234”。');
+    expect(container.textContent).toContain("请选择一个受支持的模型");
   });
 
   it("keeps workspace contention out of the conversation's cancellation markers", () => {
@@ -3037,8 +3037,8 @@ describe("TaskChatThread runtime transcript selection", () => {
         createdAt: "2026-09-12T18:00:00.000Z", finishedAt: "2026-09-12T18:00:01.000Z",
       }],
     });
-    expect(container.textContent).not.toContain("Run cancelled");
-    expect(container.textContent).not.toContain("Run failed");
+    expect(container.textContent).not.toContain("运行已取消");
+    expect(container.textContent).not.toContain("运行失败");
     expect(container.textContent).not.toContain("before returning an answer");
   });
 
@@ -3052,7 +3052,7 @@ describe("TaskChatThread runtime transcript selection", () => {
         createdAt: "2026-09-11T18:00:00.000Z", finishedAt: "2026-09-11T18:00:01.000Z",
       }],
     });
-    expect(container.textContent).not.toContain("The runner returned no user-facing response.");
+    expect(container.textContent).not.toContain("运行器未返回面向用户的回复。");
     expect(container.textContent).not.toContain("Run completed");
   });
 
@@ -3083,11 +3083,11 @@ describe("TaskChatThread runtime transcript selection", () => {
         ],
       });
       expect(container.textContent).not.toContain(
-        "The runner returned no user-facing response.",
+        "运行器未返回面向用户的回复。",
       );
       expect(container.textContent).not.toContain("Run completed");
-      expect(container.textContent).not.toContain("Couldn't start");
-      expect(container.textContent).not.toContain("Run cancelled");
+      expect(container.textContent).not.toContain("无法启动");
+      expect(container.textContent).not.toContain("运行已取消");
       expect(container.textContent).not.toContain("before returning an answer");
     },
   );
@@ -3114,8 +3114,8 @@ describe("TaskChatThread runtime transcript selection", () => {
         ],
       });
       expect(container.textContent).not.toContain("retry this message");
-      expect(container.textContent).not.toContain("Run cancelled");
-      expect(container.textContent).not.toContain("Stopped");
+      expect(container.textContent).not.toContain("运行已取消");
+      expect(container.textContent).not.toContain("已停止");
     },
   );
 
@@ -3141,7 +3141,7 @@ describe("TaskChatThread runtime transcript selection", () => {
         ],
       });
       expect(container.textContent).toContain(
-        runtimeMode === "native" ? "Run cancelled" : "Stopped",
+        runtimeMode === "native" ? "运行已取消" : "已停止",
       );
     },
   );
@@ -3161,7 +3161,7 @@ describe("TaskChatThread runtime transcript selection", () => {
       }],
     } as Parameters<typeof renderThread>[0]);
     const marker = container.querySelector('[data-testid="task-chat-collapsible-marker"]');
-    expect(marker?.textContent).toContain("Swarm did not start");
+    expect(marker?.textContent).toContain("Swarm 未启动");
     flushSync(() => marker!.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!.click());
     const details = container.querySelector('[data-testid="task-chat-collapsible-marker-details"]')?.textContent ?? "";
     expect(details).toContain(plain);
@@ -3184,7 +3184,7 @@ describe("TaskChatThread runtime transcript selection", () => {
         createdAt: "2026-11-24T18:00:00.000Z", startedAt: "2026-11-24T18:00:00.000Z", finishedAt: "2026-11-24T18:00:08.000Z",
       }],
     } as Parameters<typeof renderThread>[0]);
-    expect(container.textContent).toContain("Swarm did not finish");
+    expect(container.textContent).toContain("Swarm 未完成");
     const button = container.querySelector<HTMLButtonElement>('[data-testid="task-chat-run-failed-try-again"]');
     expect(button).not.toBeNull();
     flushSync(() => button!.click());
@@ -3250,7 +3250,7 @@ describe("TaskChatThread runtime transcript selection", () => {
       container.querySelector(
         '[data-testid="task-chat-collapsible-marker-details"]',
       )?.textContent,
-    ).toContain("The runner stopped (provider_transport_failed).");
+    ).toContain("运行器已停止（provider_transport_failed）。");
     expect(
       container.querySelector('[data-testid="task-chat-final-response"]'),
     ).toBeNull();
@@ -3401,10 +3401,10 @@ describe("TaskChatThread runtime transcript selection", () => {
     );
     expect(turnHeaders).toHaveLength(2);
     expect(turnHeaders[0]?.textContent).not.toContain(
-      "Continued after steering",
+      "引导后继续",
     );
     expect(turnHeaders[1]?.textContent).toContain(
-      "Continued after steering",
+      "引导后继续",
     );
   });
 
@@ -3458,7 +3458,7 @@ describe("TaskChatThread runtime transcript selection", () => {
     });
     show();
     const takeover = () => container.querySelector('[data-testid="task-chat-composer-takeover"]');
-    await act(async () => takeover()!.querySelector<HTMLButtonElement>('[aria-label^="Dismiss "]')!.click());
+    await act(async () => takeover()!.querySelector<HTMLButtonElement>('[aria-label^="关闭 "]')!.click());
     expect(resolve).not.toHaveBeenCalled();
     expect(takeover()).toBeNull();
     expect(container.querySelector('[data-testid="task-chat-pending-input-indicator"]')).toBeNull();
@@ -3525,11 +3525,11 @@ describe("TaskChatThread runtime transcript selection", () => {
     expect(
       container.querySelector('[data-testid="task-chat-turn-summary"]')
         ?.textContent,
-    ).not.toContain("Continued after steering");
+    ).not.toContain("引导后继续");
     expect(
       container.querySelector('[data-testid="task-chat-turn-status-header"]')
         ?.textContent,
-    ).toContain("Continued after steering · Working for");
+    ).toContain("引导后继续 · 正在处理，用时");
     expect(container.textContent).toContain(
       new Date("2026-08-25T17:59:32.000Z").toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
     );
@@ -3755,7 +3755,7 @@ describe("TaskChatThread runtime transcript selection", () => {
     expect(responses[0]?.textContent).toContain("After release");
     expect(responses[0]?.textContent).not.toContain("I’m providing");
     expect(container.textContent).not.toContain(
-      "The runner returned no user-facing response.",
+      "运行器未返回面向用户的回复。",
     );
   });
 
@@ -4114,9 +4114,9 @@ describe("TaskChatThread runtime transcript selection", () => {
         ],
       });
 
-      expect(container.textContent).toContain(status === "cancelled" ? "Stopped" : "Run failed");
+      expect(container.textContent).toContain(status === "cancelled" ? "已停止" : "运行失败");
       if (status !== "cancelled") {
-        expect(container.textContent).toContain("You can retry this message now.");
+        expect(container.textContent).toContain("你现在可以重试此消息。");
       }
       expect(
         container.querySelector('[data-testid="task-chat-collapsible-marker"]'),
@@ -4250,12 +4250,12 @@ describe("TaskChatThread runtime transcript selection", () => {
       );
       // The linked projection must guard Retry before active/live-run polling arrives.
       renderRun(true);
-      expect(container.textContent).toContain("Your message is preserved.");
-      expect(container.textContent).not.toContain("You can retry this message now.");
+      expect(container.textContent).toContain("你的消息已保留。");
+      expect(container.textContent).not.toContain("你现在可以重试此消息。");
       expect(container.querySelector('[data-testid="task-chat-run-failed-try-again"]')).toBeNull();
       expect(onRetryFailedRun).not.toHaveBeenCalled();
       renderRun(false);
-      expect(container.textContent).toContain("You can retry this message now.");
+      expect(container.textContent).toContain("你现在可以重试此消息。");
       const retry = container.querySelector<HTMLButtonElement>('[data-testid="task-chat-run-failed-try-again"]');
       expect(retry).not.toBeNull();
       flushSync(() => retry!.click());
@@ -4318,11 +4318,11 @@ describe("TaskChatThread runtime transcript selection", () => {
         />,
       );
       renderRun(true);
-      expect(container.textContent).toContain("Your message is preserved.");
-      expect(container.textContent).not.toContain("You can retry this message now.");
+      expect(container.textContent).toContain("你的消息已保留。");
+      expect(container.textContent).not.toContain("你现在可以重试此消息。");
       expect(container.querySelector('[data-testid="task-chat-run-failed-try-again"]')).toBeNull();
       renderRun(false);
-      expect(container.textContent).toContain("You can retry this message now.");
+      expect(container.textContent).toContain("你现在可以重试此消息。");
       expect(container.querySelector('[data-testid="task-chat-run-failed-try-again"]')).not.toBeNull();
     },
   );
@@ -4366,7 +4366,7 @@ describe("TaskChatThread runtime transcript selection", () => {
         startedAt: "2026-08-25T18:00:00.000Z",
         finishedAt: "2026-08-25T18:00:02.000Z",
         execution: {
-          phase: "recovery_needed", label: "Stopped", cause: testCase.cause,
+          phase: "recovery_needed", label: "已停止", cause: testCase.cause,
           lastConfirmedActivityAt: null, retryAt: null, attempt: 1, maxAttempts: 3,
           recoveryOwner: null, nextAction: null, permittedActions: [],
           predecessorRunId: null, successorRunId: null,
@@ -4379,9 +4379,9 @@ describe("TaskChatThread runtime transcript selection", () => {
     expect(Boolean(button)).toBe(testCase.canRetry);
     if (testCase.withRecoveryNotice) {
       expect(container.textContent).toContain("No live execution path");
-      expect(container.textContent).not.toContain("Run failed");
-    } else if (testCase.canRetry) expect(container.textContent).toContain("You can retry this message now.");
-    else expect(container.textContent).not.toContain("You can retry this message now.");
+      expect(container.textContent).not.toContain("运行失败");
+    } else if (testCase.canRetry) expect(container.textContent).toContain("你现在可以重试此消息。");
+    else expect(container.textContent).not.toContain("你现在可以重试此消息。");
     if (button) {
       flushSync(() => button.click());
       await Promise.resolve();
@@ -4483,7 +4483,7 @@ describe("TaskChatThread runtime transcript selection", () => {
       expect(
         container.querySelector('[data-testid="task-chat-turn-summary"]')
           ?.textContent,
-      ).toContain("Worked");
+      ).toContain("已处理");
       expect(
         container.querySelector('[data-testid="task-chat-runner-turn"]'),
       ).toBeNull();
@@ -4587,7 +4587,7 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
       <TaskChatThread {...props} comments={[]} interactions={interactions} onAcceptInteraction={vi.fn()} />
     </CoordinatorPresentation.Provider>);
     show();
-    expect(takeover()?.textContent).toContain("Do you accept this plan?");
+    expect(takeover()?.textContent).toContain("是否接受此计划？");
 
     planState.data = planDocument({ latestRevisionId: "revision-4", latestRevisionNumber: 4, updatedAt: new Date("2026-08-23T10:03:00Z") });
     show();
@@ -4597,15 +4597,15 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
 
     const replacement = { ...planReviewInteraction("pending", "revision-4"), id: "new-review", createdAt: new Date("2026-08-23T10:04:00Z") };
     show([review, replacement]);
-    expect(takeover()?.textContent).toContain("Do you accept this plan?");
-    expect(takeover()?.textContent).not.toContain("2 pending");
+    expect(takeover()?.textContent).toContain("是否接受此计划？");
+    expect(takeover()?.textContent).not.toContain("2 个待处理");
     expect(review.status).toBe("pending");
   });
 
   it("keeps a new approval when its document query is still on an older revision", () => {
     planState.data = planDocument({ latestRevisionId: "revision-2", latestRevisionNumber: 2 });
     render(<TaskChatThread {...props} comments={[]} interactions={[planReviewInteraction()]} />);
-    expect(takeover()?.textContent).toContain("Do you accept this plan?");
+    expect(takeover()?.textContent).toContain("是否接受此计划？");
   });
 
   it.each(["id", "number"] as const)("removes an older plan review that has only a revision %s", reference => {
@@ -4639,7 +4639,7 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
     expect(container.querySelector('#interaction-accepted-plan')).not.toBeNull();
   });
   const dismiss = async () => {
-    await act(async () => takeover()!.querySelector<HTMLButtonElement>('[aria-label^="Dismiss "]')!.click());
+    await act(async () => takeover()!.querySelector<HTMLButtonElement>('[aria-label^="关闭 "]')!.click());
   };
   const click = async (text: string) => {
     const button = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(button => button.textContent?.trim() === text);
@@ -4656,7 +4656,7 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
     await act(async () => row!.click());
     expect(takeover()?.textContent).toContain("Which color?");
     await click("Yes");
-    await click("Submit answers");
+    await click("提交回答");
     expect(props.onSubmitInteractionAnswers).toHaveBeenCalledWith(old, [{ questionId: "old-question", optionIds: ["yes"] }]);
   });
 
@@ -4692,7 +4692,7 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
     root = createRoot(container);
     show();
     expect(takeover()).toBeNull();
-    await act(async () => container.querySelector<HTMLButtonElement>(`[aria-label="Open request: ${request.title}"]`)!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>(`[aria-label="打开请求：${request.title}"]`)!.click());
     expect(takeover()).not.toBeNull();
     expect(request.status).toBe("pending");
     expect(onAcceptInteraction).not.toHaveBeenCalled();
@@ -4716,7 +4716,7 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
     root = createRoot(container);
     show(movedOn);
     expect(takeover()).toBeNull();
-    await act(async () => container.querySelector<HTMLButtonElement>(`[aria-label="Open request: ${request.title}"]`)!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>(`[aria-label="打开请求：${request.title}"]`)!.click());
     expect(takeover()).not.toBeNull();
   });
 
@@ -4755,7 +4755,7 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
     const onAdd = vi.fn(() => new Promise<void>((_resolve, reject) => { rejectSend = reject; }));
     const show = (comments = movedOn) => render(<TaskChatThread {...props} comments={comments} interactions={[request]} onAdd={onAdd} />);
     show();
-    await act(async () => container.querySelector<HTMLButtonElement>(`[aria-label="Open request: ${request.title}"]`)!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>(`[aria-label="打开请求：${request.title}"]`)!.click());
     expect(takeover()).not.toBeNull();
     await act(async () => editorCallbacks.change("Let's discuss something else first."));
     await act(async () => container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-send"]')!.click());
@@ -4777,10 +4777,10 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
     let rejectSend!: (error: Error) => void;
     const onAdd = vi.fn(() => new Promise<void>((_resolve, reject) => { rejectSend = reject; }));
     render(<TaskChatThread {...props} comments={movedOn} interactions={[first, second]} onAdd={onAdd} />);
-    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Open request: Earlier review"]')!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="打开请求：Earlier review"]')!.click());
     await act(async () => editorCallbacks.change("Let's discuss something else first."));
     await act(async () => container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-send"]')!.click());
-    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Open request: Later review"]')!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="打开请求：Later review"]')!.click());
     await dismiss();
     await act(async () => rejectSend(new Error("Message not sent")));
     expect(takeover()).toBeNull();
@@ -4789,11 +4789,11 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
   it.each(["Cancel", "dismiss"])("leaves only the history card after %s on a fresh question", async action => {
     render(<TaskChatThread {...props} comments={[]} interactions={[old]} />);
     await click("Yes");
-    if (action === "Cancel") await click("Cancel");
+    if (action === "Cancel") await click("取消");
     else await dismiss();
     expect(takeover()).toBeNull();
     expect(pendingIndicator()).toBeNull();
-    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Answer question: Which color?"]')!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="回答问题：Which color?"]')!.click());
     expect(takeover()?.querySelector('[role="radio"][aria-checked="true"]')?.textContent).toContain("Yes");
   });
 
@@ -4802,9 +4802,9 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
     render(<TaskChatThread {...props} comments={movedOn} interactions={[old, anotherOld]} />);
     expect(container.querySelectorAll('[data-testid="task-chat-unanswered-question"]')).toHaveLength(2);
     expect(pendingIndicator()).toBeNull();
-    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Answer question: Which color?"]')!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="回答问题：Which color?"]')!.click());
     expect(takeover()?.textContent).toContain("Which color?");
-    expect(takeover()?.textContent).not.toContain("2 pending");
+    expect(takeover()?.textContent).not.toContain("2 个待处理");
     await dismiss();
     expect(takeover()).toBeNull();
     expect(pendingIndicator()).toBeNull();
@@ -4815,16 +4815,16 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
     const nextApproval = { ...approval, id: "next-approval", title: "Approve the note?", createdAt: new Date("2026-08-23T10:02:00Z"), payload: { version: 1, prompt: "Approve the note?" } } as IssueThreadInteraction;
     render(<TaskChatThread {...props} comments={movedOn} interactions={[old, newer, approval, nextApproval]} />);
     expect(takeover()?.textContent).toContain("Approve the note?");
-    await click("2 pending");
+    await click("2 个待处理");
     expect(takeover()?.textContent).toContain("Approve the outline?");
-    await click("2 pending");
+    await click("2 个待处理");
     expect(takeover()?.textContent).toContain("Approve the note?");
-    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Answer question: Which color?"]')!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="回答问题：Which color?"]')!.click());
     expect(takeover()?.textContent).toContain("Which color?");
-    expect(takeover()?.textContent).toContain("2 pending");
-    expect(takeover()?.textContent).not.toContain("3 pending");
+    expect(takeover()?.textContent).toContain("2 个待处理");
+    expect(takeover()?.textContent).not.toContain("3 个待处理");
     await dismiss();
-    expect(pendingIndicator()?.textContent).toContain("2 pending inputs");
+    expect(pendingIndicator()?.textContent).toContain("2 个待处理输入");
     await act(async () => pendingIndicator()!.click());
     expect(takeover()?.textContent).toContain("Approve the note?");
   });
@@ -4851,7 +4851,7 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
     show();
     expect(takeover()).toBeNull();
     expect(pendingIndicator()).toBeNull();
-    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Open request: Review requested"]')!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="打开请求：Review requested"]')!.click());
     expect(takeover()).not.toBeNull();
   });
 
@@ -4860,7 +4860,7 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
     render(<TaskChatThread {...props} comments={[]} interactions={[{ ...review, dismissedAt: new Date() }]} />);
     expect(takeover()).toBeNull();
     expect(pendingIndicator()).toBeNull();
-    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Open request: Review requested"]')!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="打开请求：Review requested"]')!.click());
     const onDismissInteraction = vi.fn().mockRejectedValue(new Error("Dismissal could not be saved"));
     render(<TaskChatThread {...props} comments={[]} interactions={[review]} onDismissInteraction={onDismissInteraction} />);
     await dismiss();
@@ -4875,10 +4875,10 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
     let finishDismiss!: () => void;
     const onDismissInteraction = vi.fn(() => new Promise<void>(resolve => { finishDismiss = resolve; }));
     render(<TaskChatThread {...props} comments={[]} interactions={[first, second]} onDismissInteraction={onDismissInteraction} />);
-    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Open request: First review"]')!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="打开请求：First review"]')!.click());
     await dismiss();
     expect(onDismissInteraction).toHaveBeenCalledWith(first);
-    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Open request: Second review"]')!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="打开请求：Second review"]')!.click());
     expect(takeover()?.textContent).toContain("Second review");
     await act(async () => finishDismiss());
     expect(takeover()?.textContent).toContain("Second review");
@@ -4891,7 +4891,7 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
     const show = (comments = movedOn.slice(0, 0)) => render(<TaskChatThread {...props} comments={comments} interactions={[review]} />);
     show();
     await dismiss();
-    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Open request: Reopened review"]')!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="打开请求：Reopened review"]')!.click());
     expect(takeover()?.textContent).toContain("Reopened review");
     await act(async () => show(movedOn));
     expect(takeover()?.textContent).toContain("Reopened review");
@@ -4901,15 +4901,15 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
     const nativeOld = { ...old, sourceRunId: "old-run", payload: { ...old.payload, runtimeRequestId: "old-request" } } as IssueThreadInteraction;
     render(<TaskChatThread {...props} comments={movedOn} interactions={[nativeOld, newer]} />);
     expect(takeover()?.textContent).toContain("Which tone?");
-    const oldRow = container.querySelector<HTMLButtonElement>('[aria-label="Answer question: Which color?"]');
+    const oldRow = container.querySelector<HTMLButtonElement>('[aria-label="回答问题：Which color?"]');
     await act(async () => oldRow!.click());
     expect(takeover()?.textContent).toContain("Which color?");
-    expect(takeover()?.textContent).not.toContain("2 pending");
+    expect(takeover()?.textContent).not.toContain("2 个待处理");
     render(<TaskChatThread {...props} comments={[...movedOn]} interactions={[nativeOld, newer]} />);
     expect(takeover()?.textContent).toContain("Which color?");
     await dismiss();
     expect(pendingIndicator()).toBeNull();
-    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Answer question: Which tone?"]')!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="回答问题：Which tone?"]')!.click());
     expect(takeover()?.textContent).toContain("Which tone?");
   });
 
@@ -4936,14 +4936,14 @@ describe.each([true, false])("Unanswered question history (conversationMode=%s)"
     const show = () => render(<TaskChatThread {...props} comments={[]} interactions={[old]} />);
     show();
     await click("Yes");
-    if (action === "Cancel") await click("Cancel");
+    if (action === "Cancel") await click("取消");
     else await dismiss();
     flushSync(() => root!.unmount());
     root = createRoot(container);
     show();
     expect(takeover()).toBeNull();
     expect(pendingIndicator()).toBeNull();
-    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Answer question: Which color?"]')!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="回答问题：Which color?"]')!.click());
     expect(takeover()?.querySelector('[role="radio"][aria-checked="true"]')?.textContent).toContain("Yes");
   });
 
@@ -5071,7 +5071,7 @@ describe("TaskChatThread pending card takeover state", () => {
     expect(takeover().textContent).toContain("First card");
     await click(checkbox("First B"));
     expect(tickedLabels()).toEqual(["First A", "First B"]);
-    await click(button("Confirm selection"));
+    await click(button("确认选择"));
     expect(onAcceptInteraction).toHaveBeenLastCalledWith(first, undefined, [
       "first-a",
       "first-b",
@@ -5092,7 +5092,7 @@ describe("TaskChatThread pending card takeover state", () => {
         ) ?? "null",
       ),
     ).toEqual({ selected: ["second-b"], reason: "" });
-    await click(button("Confirm selection"));
+    await click(button("确认选择"));
     expect(onAcceptInteraction).toHaveBeenLastCalledWith(second, undefined, [
       "second-b",
     ]);
@@ -5133,7 +5133,7 @@ describe("TaskChatThread pending card takeover state", () => {
     render(<TaskChatThread {...props} interactions={[first, second]} />);
     await click(checkbox("First B"));
     expect(tickedLabels()).toEqual(["First A"]);
-    await click(button("Create selected"));
+    await click(button("创建所选任务"));
     expect(onAcceptInteraction).toHaveBeenLastCalledWith(first, ["first-a"]);
 
     render(
@@ -5150,7 +5150,7 @@ describe("TaskChatThread pending card takeover state", () => {
         ) ?? "null",
       ),
     ).toEqual({ selected: ["second-a", "second-b"], reason: "" });
-    await click(button("Create selected"));
+    await click(button("创建所选任务"));
     expect(onAcceptInteraction).toHaveBeenLastCalledWith(second, [
       "second-a",
       "second-b",
@@ -5229,7 +5229,7 @@ describe("TaskChatThread no-live-execution-path recovery", () => {
           errorCode: "runner_exited",
         }]}
       />);
-      expect(container.textContent?.includes("Run failed")).toBe(!recoveryIsLatest);
+      expect(container.textContent?.includes("运行失败")).toBe(!recoveryIsLatest);
       expect(container.textContent?.includes("No live execution path")).toBe(recoveryIsLatest);
       expect(container.querySelector(".border-dashed")).toBeNull();
       expect(container.querySelectorAll('button[data-testid$="try-again"]')).toHaveLength(1);
@@ -5321,14 +5321,14 @@ describe("TaskChatThread blocker links", () => {
     expect(notices[0]?.getAttribute("data-placement")).toBe("top");
     expect(notices[1]?.getAttribute("data-placement")).toBe("bottom");
     expect(notices[0]?.textContent).toContain(
-      "Blocked byPAP-600Waiting in review",
+      "被阻塞于PAP-600Waiting in review",
     );
-    expect(notices[0]?.textContent).toContain("Root blockerPAP-777Actual work");
+    expect(notices[0]?.textContent).toContain("根阻塞项PAP-777Actual work");
     expect(notices[1]?.textContent).toContain(
-      "Still blocked byPAP-600Waiting in review",
+      "仍被阻塞于PAP-600Waiting in review",
     );
     expect(notices[1]?.textContent).toContain(
-      "Root blocker remainsPAP-777Actual work",
+      "根阻塞项仍在PAP-777Actual work",
     );
     for (const notice of notices) {
       expect(notice.querySelector('a[href="/issues/PAP-600"]')).not.toBeNull();
@@ -5408,8 +5408,8 @@ describe("TaskChatThread blocker links", () => {
     expect(notices).toHaveLength(2);
     expect(notices[0]?.getAttribute("data-placement")).toBe("top");
     expect(notices[1]?.getAttribute("data-placement")).toBe("bottom");
-    expect(notices[0]?.textContent).toContain("Waiting on live work");
-    expect(notices[1]?.textContent).toContain("Still waiting on live work");
+    expect(notices[0]?.textContent).toContain("等待进行中的工作");
+    expect(notices[1]?.textContent).toContain("仍在等待进行中的工作");
     for (const notice of notices) {
       const orderedLinks = [
         ...notice.querySelectorAll(
@@ -5419,12 +5419,12 @@ describe("TaskChatThread blocker links", () => {
       // Each step leads with the shared task status glyph (its <title> is
       // the status label), the same glyph the task list draws (BUG-07).
       expect(orderedLinks).toEqual([
-        "DonePAP-17424Run the guarded cutover",
-        "In ProgressPAP-17425Verify the live projection",
-        "TodoPAP-17427Verify the completed projection",
+        "已完成PAP-17424Run the guarded cutover",
+        "进行中PAP-17425Verify the live projection",
+        "待办PAP-17427Verify the completed projection",
       ]);
       expect(notice.textContent).toContain(
-        "Now runningIn ProgressPAP-17426Restore live alias projection",
+        "正在运行进行中PAP-17426Restore live alias projection",
       );
       expect(
         notice.querySelector('a[href="/issues/PAP-17426"]'),
@@ -5501,7 +5501,7 @@ describe("TaskChatThread blocker links", () => {
       container.querySelectorAll('[data-testid="task-chat-blocker-links"]'),
     ).toHaveLength(2);
     expect(container.textContent).toContain(
-      "Blocked byPAP-500Direct dependency",
+      "被阻塞于PAP-500Direct dependency",
     );
     expect(container.textContent).not.toContain("Ultimately blocked by");
     expect(container.textContent).not.toContain("Root blocker");
@@ -5569,16 +5569,16 @@ describe("TaskChatThread blocker links", () => {
       '[data-testid="task-chat-blocker-links"]',
     );
     expect(notices[0]?.textContent).toContain(
-      "Blocked byPAP-600Selected dependency",
+      "被阻塞于PAP-600Selected dependency",
     );
     expect(notices[0]?.textContent).toContain(
-      "Root blockerPAP-650Stalled intermediate review",
+      "根阻塞项PAP-650Stalled intermediate review",
     );
     expect(notices[1]?.textContent).toContain(
-      "Still blocked byPAP-600Selected dependency",
+      "仍被阻塞于PAP-600Selected dependency",
     );
     expect(notices[1]?.textContent).toContain(
-      "Root blocker remainsPAP-650Stalled intermediate review",
+      "根阻塞项仍在PAP-650Stalled intermediate review",
     );
     expect(container.textContent).not.toContain("Unrelated dependency");
     expect(container.textContent).not.toContain("Deeper structural leaf");
@@ -5686,9 +5686,9 @@ describe("TaskChatThread queued message actions", () => {
     });
 
     const interrupt = [...container.querySelectorAll("button")].find(
-      (button) => button.textContent === "Interrupt",
+      (button) => button.textContent?.trim() === "中断",
     );
-    expect(container.textContent).toContain("Queued");
+    expect(container.textContent).toContain("排队中");
     expect(interrupt).not.toBeUndefined();
 
     flushSync(() => interrupt!.click());
@@ -5721,7 +5721,7 @@ describe("TaskChatThread queued message actions", () => {
     });
 
     const interrupting = [...container.querySelectorAll("button")].find(
-      (button) => button.textContent === "Interrupting…",
+      (button) => button.textContent?.trim() === "正在中断…",
     );
     expect(interrupting).not.toBeUndefined();
     expect(interrupting?.disabled).toBe(true);
@@ -5791,7 +5791,7 @@ describe("TaskChatThread Paperclip Runner queue", () => {
       composerPause: { scope: "leaf", onResume: () => {} },
     });
     expect(container.querySelector('[data-testid="paused-composer-takeover"]')).not.toBeNull();
-    expect([...container.querySelectorAll("button")].some((button) => button.textContent === "Interrupt")).toBe(false);
+    expect([...container.querySelectorAll("button")].some((button) => button.textContent === "中断")).toBe(false);
   });
 
   it("suppresses the transcript echo until the queued entry is consumed", async () => {
@@ -5858,7 +5858,7 @@ describe("TaskChatThread Paperclip Runner queue", () => {
     });
     await act(async () => { render(<TaskChatThread {...props} />); });
     expect(container.textContent).toContain(action === "steer"
-      ? "Couldn’t steer. Message is still queued." : "Couldn’t interrupt. Message is still queued.");
+      ? "无法引导，消息仍在队列中。" : "无法中断，消息仍在队列中。");
     expect(occurrenceCount(queuedComment.body)).toBe(1);
   });
 
@@ -5903,7 +5903,7 @@ describe("TaskChatThread Paperclip Runner queue", () => {
       '[data-testid="task-chat-queued-interrupt-queued-prp-1"]',
     );
     expect(interrupt).not.toBeNull();
-    expect(interrupt!.textContent).toBe(targetRunId ? "Interrupt" : "Send");
+    expect(interrupt!.textContent).toBe(targetRunId ? "中断" : "发送");
     expect(onInterruptQueued).not.toHaveBeenCalled();
     flushSync(() => interrupt!.click());
     expect(onInterruptQueued).toHaveBeenCalledWith(targetRunId);
@@ -6004,13 +6004,13 @@ describe("TaskChatThread Paperclip Runner queue", () => {
     const agentSender = container.querySelector<HTMLElement>('[data-testid="task-chat-queued-sender-queued-agent-1"]');
     const agentInterrupt = container.querySelector<HTMLButtonElement>('[data-testid="task-chat-queued-interrupt-queued-agent-1"]');
     expect(agentSender).not.toBeNull();
-    expect(agentSender!.getAttribute("aria-label")).toBe("Queued by PR Follow-up");
+    expect(agentSender!.getAttribute("aria-label")).toBe("排队发送者：PR Follow-up");
     expect(agentSender!.nextElementSibling).toBe(agentInterrupt);
 
     const humanSender = container.querySelector<HTMLElement>('[data-testid="task-chat-queued-sender-queued-other-human-1"]');
     const humanInterrupt = container.querySelector<HTMLButtonElement>('[data-testid="task-chat-queued-interrupt-queued-other-human-1"]');
     expect(humanSender).not.toBeNull();
-    expect(humanSender!.getAttribute("aria-label")).toBe("Queued by Dana Park");
+    expect(humanSender!.getAttribute("aria-label")).toBe("排队发送者：Dana Park");
     expect(humanSender!.nextElementSibling).toBe(humanInterrupt);
 
     expect(container.querySelector('[data-testid="task-chat-queued-sender-queued-own-1"]')).toBeNull();
@@ -6190,7 +6190,7 @@ describe("TaskChatThread live transcript", () => {
       island.querySelector('[data-testid="task-chat-turn-plan-progress"]')?.textContent,
     ).toContain("1/2");
     expect(island.querySelector('[aria-current="step"]')?.textContent).toContain("Build");
-    expect(island.textContent).toContain("1 file changed");
+    expect(island.textContent).toContain("1 个文件已更改");
     expect(accessory.compareDocumentPosition(island)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
@@ -6313,7 +6313,7 @@ describe("TaskChatThread live transcript", () => {
     const tail2 = container.querySelector(
       '[data-testid="task-chat-live-transcript"]',
     );
-    expect(tail2!.textContent).toContain("Working");
+    expect(tail2!.textContent).toContain("正在处理");
     expect(tail2!.textContent).not.toContain("Waiting for transcript...");
   });
 
@@ -6325,7 +6325,7 @@ describe("TaskChatThread live transcript", () => {
     render(<TaskChatThread comments={[]} onAdd={async () => {}} issueStatus="in_progress" linkedRuns={[
       { ...run, runId: run.id, status: "failed", errorCode: "workspace_git_scan_timeout", finishedAt: "2026-09-15T10:00:10Z" },
     ]} />);
-    expect(container.textContent).toContain("Workspace setup failed before the agent started.");
+    expect(container.textContent).toContain("Agent 启动前工作区设置失败。");
     expect(container.textContent).not.toContain("Review the task’s connection");
   });
 
@@ -6481,7 +6481,7 @@ describe("TaskChatThread live transcript", () => {
     );
     await act(async () => option?.click());
     const submit = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent?.trim() === "Submit answers",
+      (button) => button.textContent?.trim() === "提交回答",
     );
     await act(async () => submit?.click());
 
@@ -6628,7 +6628,7 @@ describe("TaskChatThread live transcript", () => {
       const expectReplyLayout = () => {
         const reply = container.querySelector('[data-conversation-text="final"]');
         expect(reply?.textContent).toContain(summary);
-        expect(reply?.parentElement?.querySelector('button[aria-label="Copy message"]')).toBeTruthy();
+        expect(reply?.parentElement?.querySelector('button[aria-label="复制消息"]')).toBeTruthy();
       };
       // The terminal run/event query wins the race, but the canonical comment
       // request is still pending. The settled answer already owns the turn.
@@ -6645,7 +6645,7 @@ describe("TaskChatThread live transcript", () => {
       );
       expect(container.textContent?.split(summary)).toHaveLength(2);
       expectReplyLayout();
-      expect(container.textContent).not.toContain("Getting ready");
+      expect(container.textContent).not.toContain("准备中");
       expect(
         container.querySelector('[data-testid="task-chat-live-transcript"]'),
       ).toBeNull();
@@ -6677,7 +6677,7 @@ describe("TaskChatThread live transcript", () => {
       );
       expect(container.textContent?.split(summary)).toHaveLength(2);
       expectReplyLayout();
-      expect(container.textContent).not.toContain("Getting ready");
+      expect(container.textContent).not.toContain("准备中");
       expect(
         container.querySelector('[data-testid="task-chat-final-response"]'),
       ).toBeNull();
@@ -6705,7 +6705,7 @@ describe("TaskChatThread live transcript", () => {
     });
     expect(container.querySelector('[data-testid="task-chat-live-transcript"]')).toBeNull();
     expect(container.textContent?.split("INTERRUPTED-PROGRESS-LINE")).toHaveLength(2);
-    expect(container.textContent?.match(/Stopped (for|after) /g)).toHaveLength(1);
+    expect(container.textContent?.match(/已停止，(?:用时|停止于) /g)).toHaveLength(1);
   });
 
   it("keeps the transcript mounted through run settle until the settled turn renders (PAP-462 B4)", () => {
@@ -6760,9 +6760,9 @@ describe("TaskChatThread live transcript", () => {
       container.querySelector('[data-testid="task-chat-live-transcript"]'),
     ).not.toBeNull();
     expect(container.textContent).toContain("Last words before the run stops");
-    // The pill has settled to its "Worked" state rather than flipping back to a
+    // The pill has settled to its "已处理" state rather than flipping back to a
     // spinner while it waits for the reply comment.
-    expect(container.textContent).toContain("Worked");
+    expect(container.textContent).toContain("已处理");
   });
 });
 
@@ -6806,7 +6806,7 @@ describe("TaskChatThread composer execution controls", () => {
     };
     render(<TaskChatThread comments={[]} onAdd={async () => {}} issueStatus="in_progress" activeRun={run} onCancelRun={onStop} stopScope="subtree" />);
     const button = container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-stop"]')!;
-    expect(button.title).toBe("Stop response");
+    expect(button.title).toBe("停止回复");
     await act(async () => { button.click(); });
     expect(onStop).toHaveBeenCalledOnce();
     render(<TaskChatThread comments={[]} onAdd={async () => {}} issueStatus="in_progress" activeRun={run} onCancelRun={onStop} stopPending />);
@@ -6841,7 +6841,7 @@ describe("TaskChatThread composer execution controls", () => {
     await act(async () => { editorCallbacks.change("half-finished message"); });
     const send = container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-send"]')!;
     await act(async () => { send.click(); });
-    expect(container.textContent).toContain("Getting ready");
+    expect(container.textContent).toContain("准备中");
     const stop = container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-stop"]');
     expect(stop).not.toBeNull();
     await act(async () => {
@@ -6849,7 +6849,7 @@ describe("TaskChatThread composer execution controls", () => {
       stop!.click();
     });
     expect(onStop).toHaveBeenCalledOnce();
-    expect(container.textContent).not.toContain("Getting ready");
+    expect(container.textContent).not.toContain("准备中");
   });
   it("keeps Getting ready visible and shows an error if startup Stop fails before cancelling a run", async () => {
     const onStop = vi.fn(async () => {
@@ -6871,12 +6871,12 @@ describe("TaskChatThread composer execution controls", () => {
     await act(async () => {
       container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-send"]')!.click();
     });
-    expect(container.textContent).toContain("Getting ready");
+    expect(container.textContent).toContain("准备中");
     await act(async () => {
       container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-stop"]')!.click();
     });
     expect(onStop).toHaveBeenCalledOnce();
-    expect(container.textContent).toContain("Getting ready");
+    expect(container.textContent).toContain("准备中");
     expect(container.textContent).toContain("Could not find a starting run to stop yet.");
     expect(container.querySelector('[data-testid="task-chat-composer-stop"]')).not.toBeNull();
   });
@@ -6899,7 +6899,7 @@ describe("TaskChatThread composer execution controls", () => {
     await act(async () => {
       container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-send"]')!.click();
     });
-    expect(container.textContent).toContain("Getting ready");
+    expect(container.textContent).toContain("准备中");
     await act(async () => {
       container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-stop"]')!.click();
     });
@@ -6909,7 +6909,7 @@ describe("TaskChatThread composer execution controls", () => {
       container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-send"]')!.click();
     });
     await act(async () => { resolveStop(); });
-    expect(container.textContent).toContain("Getting ready");
+    expect(container.textContent).toContain("准备中");
     expect(container.querySelector('[data-testid="task-chat-composer-stop"]')).not.toBeNull();
   });
   it("keeps Stop available alongside Send while a run is booting and the user types a draft", async () => {
@@ -6954,11 +6954,11 @@ it("explains a missing provider runtime with an installation repair", () => {
       createdAt: "2026-10-11T11:19:08Z", startedAt: "2026-10-11T11:19:08Z", finishedAt: "2026-10-11T11:19:14Z",
     }],
   });
-  expect(container.textContent).toContain("Runtime missing");
+  expect(container.textContent).toContain("缺少运行时");
   const toggle = container.querySelector<HTMLButtonElement>('[data-testid="task-chat-collapsible-marker"] button[aria-expanded]')!;
   flushSync(() => toggle.click());
-  expect(container.textContent).toContain("Reinstall or rebuild Paperclip");
-  expect(container.textContent).toContain("test the agent's runtime");
+  expect(container.textContent).toContain("重新安装或重新构建 Paperclip");
+  expect(container.textContent).toContain("测试 Agent 的运行时");
 });
 
 it("keeps each consecutive native runner turn's progress commentary on its own reply instead of stacking onto the latest message", () => {
@@ -7356,8 +7356,8 @@ describe("fast-response causal ordering and queued-tray visibility", () => {
   });
 });
 
-it.each(["Ran checks", "Activity"] as const)("reopens the same %s details after refresh", async (label) => {
-  const researchOnly = label === "Activity";
+it.each(["执行了检查", "活动"] as const)("reopens the same %s details after refresh", async (label) => {
+  const researchOnly = label === "活动";
   const run = nativeRunningRun();
   const started = run.startedAt;
   const finishedAt = "2026-08-25T18:00:04.000Z";
@@ -7399,7 +7399,7 @@ it.each(["Ran checks", "Activity"] as const)("reopens the same %s details after 
   expect(container.textContent).toContain(final.text);
   act(() => toggle()!.click());
   expect(transcriptHookRuns.native.at(-1)).toMatchObject([{ id: run.id, conversationOnly: false }]);
-  expect(container.textContent).toContain("Loading activity…");
+  expect(container.textContent).toContain("正在加载活动…");
   expect(container.textContent).toContain(final.text);
   nativeTranscriptState.hydratedRunIds.add(run.id);
   nativeTranscriptState.transcriptByRun.set(run.id, [...history, final]);

@@ -100,8 +100,8 @@ export function ComposerFileDropTarget({
         className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur-(--blur-1px)">
         <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-primary bg-primary/5 text-foreground">
           <Upload className="h-10 w-10 text-primary" aria-hidden />
-          <p className="text-xl font-semibold">Drop files to attach</p>
-          <p className="text-sm text-muted-foreground">{newTask ? "Add images and files to your new task" : "Add images and files to your message"}</p>
+          <p className="text-xl font-semibold">拖放文件以附加</p>
+          <p className="text-sm text-muted-foreground">{newTask ? "将图片和文件添加到新任务" : "将图片和文件添加到消息"}</p>
         </div>
       </div>, document.body,
     ) : null}

@@ -60,13 +60,13 @@ export function useDashboardChangesActions(interaction: Pick<ProposeDashboardCha
 }
 
 const CHANGE_LABELS: Record<ResponsibilityDashboardChange["op"], string> = {
-  add_area: "New area",
-  rename_area: "Rename area",
-  remove_area: "Remove area",
-  add_responsibility: "New responsibility",
-  reword_responsibility: "Reword responsibility",
-  move_responsibility: "Move responsibility",
-  remove_responsibility: "Let go of responsibility",
+  add_area: "新增领域",
+  rename_area: "重命名领域",
+  remove_area: "移除领域",
+  add_responsibility: "新增职责",
+  reword_responsibility: "改写职责",
+  move_responsibility: "移动职责",
+  remove_responsibility: "解除职责",
 };
 
 function ChangeRow({
@@ -112,14 +112,14 @@ function ChangeRow({
         )}
         {words.note ? <p className="text-xs text-muted-foreground">{words.note}</p> : null}
         {lettingGo.length > 0 ? (
-          <p className="text-xs text-muted-foreground">Also lets go of: {lettingGo.join("; ")}</p>
+          <p className="text-xs text-muted-foreground">同时解除：{lettingGo.join("；")}</p>
         ) : null}
         {change.reason ? <p className="break-words text-xs text-muted-foreground">{change.reason}</p> : null}
       </div>
       {isDropped ? (
         <div className="flex max-w-1/3 shrink-0 flex-col items-end gap-1">
-          {withArea ? <span className="text-xs text-muted-foreground">Goes with {withArea}</span> : null}
-          <Button type="button" size="xs" variant="ghost" disabled={busy} onClick={onToggle}>Keep</Button>
+          {withArea ? <span className="text-xs text-muted-foreground">随 {withArea} 一起</span> : null}
+          <Button type="button" size="xs" variant="ghost" disabled={busy} onClick={onToggle}>保留</Button>
         </div>
       ) : (
         <Button
@@ -127,8 +127,8 @@ function ChangeRow({
           size="icon-xs"
           variant="ghost"
           className="shrink-0 text-muted-foreground"
-          aria-label="Drop this change"
-          title="Drop"
+          aria-label="放弃此变更"
+          title="放弃"
           disabled={busy}
           onClick={onToggle}
           data-drop-change=""
@@ -179,30 +179,30 @@ export function DashboardChangesCard({
     return (
       <div id={`interaction-${interaction.id}`} data-testid="dashboard-changes-accepted" className="flex min-w-0 items-start gap-2 text-sm text-muted-foreground">
         <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        <span className="min-w-0">Dashboard changed{result?.summary ? `: ${result.summary}` : ""}.</span>
+        <span className="min-w-0">仪表盘已变更{result?.summary ? `：${result.summary}` : ""}。</span>
       </div>
     );
   }
   if (interaction.status === "rejected" || result?.outcome === "replaced") {
     return (
       <p id={`interaction-${interaction.id}`} data-testid="dashboard-changes-closed" className="text-sm text-muted-foreground">
-        {result?.outcome === "replaced" ? "Proposed dashboard changes, replaced by newer ones." : "Not these dashboard changes."}
+        {result?.outcome === "replaced" ? "提议的仪表盘变更已被更新的版本替换。" : "不采用这些仪表盘变更。"}
       </p>
     );
   }
   if (interaction.status !== "pending") return null;
 
-  const agentName = knownAgentName ?? agentQuery.data?.name ?? "Your agent";
+  const agentName = knownAgentName ?? agentQuery.data?.name ?? "你的 Agent";
   const keptCount = changes.length - dropped.size;
   return (
     <article
       id={`interaction-${interaction.id}`}
       data-testid="dashboard-changes"
-      aria-label="Proposed dashboard changes"
+      aria-label="提议的仪表盘变更"
       className="flex flex-col gap-4 rounded-md border border-border bg-card px-4 py-3"
     >
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-xs text-muted-foreground">{agentName} proposes</p>
+        <p className="text-xs text-muted-foreground">{agentName} 提议</p>
         {payload.message ? <p className="text-sm text-foreground">{payload.message}</p> : null}
       </div>
       <div className="flex flex-col gap-6">
@@ -223,11 +223,11 @@ export function DashboardChangesCard({
               {areaChanges.length > 0 ? areaChanges.map(row) : (
                 <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
                   <h3 className="min-w-0 break-words text-base font-semibold text-foreground">{group.name}</h3>
-                  {group.hasExistingArea ? <span className="text-xs text-muted-foreground">Existing area</span> : null}
+                  {group.hasExistingArea ? <span className="text-xs text-muted-foreground">现有领域</span> : null}
                 </div>
               )}
               {responsibilityChanges.length > 0 ? (
-                <ul aria-label={`Responsibilities in ${group.name}`} className="flex min-w-0 flex-col gap-3 pl-4 sm:pl-6">
+                <ul aria-label={`${group.name} 中的职责`} className="flex min-w-0 flex-col gap-3 pl-4 sm:pl-6">
                   {responsibilityChanges.map(row)}
                 </ul>
               ) : null}
@@ -242,19 +242,19 @@ export function DashboardChangesCard({
           sending={decline.isPending}
           onSend={(text) => decline.mutate(text, { onSuccess: () => setNotRight(false) })}
           onBack={() => setNotRight(false)}
-          defaultText="Those dashboard changes aren't right yet."
-          placeholder="e.g. Keep Hiring, and fewer responsibilities under Fundraising"
+          defaultText="这些仪表盘变更还不太对。"
+          placeholder="例如：保留招聘，并减少筹款下的职责"
         />
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             {showConversationLink ? (
               <Button asChild type="button" variant="ghost" size="sm">
-                <Link to={`/issues/${interaction.issueId}`}>Open the conversation</Link>
+                <Link to={`/issues/${interaction.issueId}`}>打开对话</Link>
               </Button>
             ) : null}
             <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setNotRight(true)}>
-              Not right
+              不对
             </Button>
           </div>
           <Button
@@ -264,7 +264,7 @@ export function DashboardChangesCard({
             onClick={() => accept.mutate(keptDashboardChanges(changes, dropped))}
           >
             {accept.isPending ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
-            Apply changes
+            应用变更
           </Button>
         </div>
       )}

@@ -18,7 +18,7 @@ export function questionImages(requestId: string) {
   }
   async function read(id: string) {
     const staged = (await readStagedIssueFiles(key)).find(entry => entry.id === id);
-    if (!staged) throw new Error("This screenshot is unavailable. Remove it and attach it again.");
+    if (!staged) throw new Error("此截图不可用。请移除后重新附加。");
     return staged.file;
   }
   async function preview(src: string) {
@@ -36,7 +36,7 @@ export function questionImages(requestId: string) {
     for (const [token, id] of text.matchAll(localImage)) {
       let url = uploaded.get(id!);
       if (!url) {
-        if (!upload) throw new Error("Image uploads are unavailable.");
+        if (!upload) throw new Error("图片上传当前不可用。");
         url = await upload(await read(id!));
         uploaded.set(id!, url);
       }

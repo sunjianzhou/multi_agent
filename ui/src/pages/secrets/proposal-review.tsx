@@ -122,13 +122,13 @@ export function ProposalJustification({
           className,
         )}
       >
-        <span className="sr-only">Reason given by the agent: </span>“{justification}”
+        <span className="sr-only">Agent 给出的原因：</span>“{justification}”
       </p>
     );
   }
   return (
     <div className={cn("space-y-0.5", className)}>
-      <p className="text-(length:--text-micro) text-muted-foreground">Reason given by the agent</p>
+      <p className="text-(length:--text-micro) text-muted-foreground">Agent 给出的原因</p>
       <p className="whitespace-pre-wrap break-words text-xs text-foreground/80">
         “{justification}”
       </p>

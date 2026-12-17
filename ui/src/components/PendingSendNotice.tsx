@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  * request to replay) it only says the outcome is unknown and offers Cancel.
  */
 export function PendingSendNotice({
-  noun = "message",
+  noun = "消息",
   resending,
   stalled,
   persisted = false,
@@ -30,16 +30,16 @@ export function PendingSendNotice({
 }) {
   const replayable = Boolean(onResendNow);
   const title = !replayable
-    ? `We couldn’t confirm whether this ${noun} was sent.`
+    ? `无法确认此${noun}是否已发送。`
     : resending
-      ? "Sending…"
+      ? "正在发送…"
       : stalled
-        ? `Couldn’t send this ${noun} yet.`
-        : "Sending when reconnected…";
+        ? `暂时无法发送此${noun}。`
+        : "重新连接后发送…";
   const detail = replayable
-    ? persisted ? `Your ${noun} is saved on this device.`
-      : "Browser storage is unavailable. Keep this tab open or copy your text before leaving."
-    : "It may already be in the conversation. Check it before sending again; Cancel keeps your text.";
+    ? persisted ? `你的${noun}已保存在此设备上。`
+      : "浏览器存储不可用。请保持此标签页打开，或在离开前复制你的文本。"
+    : "它可能已经出现在对话中。请检查后再发送；取消会保留你的文本。";
   return (
     <div
       role="status"
@@ -55,11 +55,11 @@ export function PendingSendNotice({
       <div className="flex items-center gap-2">
         {onResendNow ? (
           <Button type="button" size="sm" variant="outline" disabled={resending} onClick={onResendNow}>
-            Resend now
+            立即重发
           </Button>
         ) : null}
         <Button type="button" size="sm" variant="ghost" disabled={resending} onClick={onCancel}>
-          Cancel
+          取消
         </Button>
       </div>
     </div>

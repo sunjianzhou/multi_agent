@@ -9,7 +9,7 @@ export function CoordinatorInteractionReceipt({ interaction }: { interaction: Is
   const target = "target" in interaction.payload ? interaction.payload.target : null;
   const accepted = interaction.status === "accepted";
   const answered = interaction.status === "answered";
-  const label = answered ? "Answers recorded" : accepted ? "Approved" : interaction.status === "rejected" ? "Changes requested" : interaction.status.replaceAll("_", " ");
+  const label = answered ? "回答已记录" : accepted ? "已批准" : interaction.status === "rejected" ? "已请求修改" : interaction.status === "cancelled" ? "已取消" : interaction.status === "expired" ? "已过期" : interaction.status === "failed" ? "失败" : interaction.status === "pending" ? "待处理" : interaction.status.replaceAll("_", " ");
   const Icon = answered ? MessageSquare : accepted ? Check : X;
   const answerAnchor = `comment-interaction-response:${interaction.id}`;
   const href = answered ? `#${answerAnchor}` : decisionReceiptHref({ issueHref: `/issues/${interaction.issueId}`, interactionId: interaction.id, target });
@@ -22,8 +22,8 @@ export function CoordinatorInteractionReceipt({ interaction }: { interaction: Is
   } : undefined} className="coordinator-decision-receipt" data-testid="coordinator-decision-receipt">
     <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
     <span className="min-w-0 flex-1">
-      <span className="block truncate text-sm font-medium">{label}{target?.type === "issue_document" && target.revisionNumber ? ` · v${target.revisionNumber}` : ""}</span>
-      <span className="block truncate text-xs text-muted-foreground">{interaction.title ?? target?.label ?? "View decision in task"}</span>
+      <span className="block truncate text-sm font-medium">{label}{target?.type === "issue_document" && target.revisionNumber ? ` · 第 ${target.revisionNumber} 版` : ""}</span>
+      <span className="block truncate text-xs text-muted-foreground">{interaction.title ?? target?.label ?? "在任务中查看决策"}</span>
     </span>
     {interaction.resolvedAt ? <CoordinatorRelativeTime value={interaction.resolvedAt} className="shrink-0 text-xs text-muted-foreground" /> : null}
     <ArrowUpRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

@@ -106,13 +106,13 @@ export function providerActivityPresentation(item: TaskChatProviderActivityItem)
       const query = providerDetail(item, "Query");
       const url = providerDetail(item, "Url");
       if (action === "open_page") {
-        return { icon: Globe, runningLabel: "Opening a web page", completedLabel: "Opened a web page", failedLabel: "Couldn’t open the web page", interruptedLabel: "Stopped opening the web page", detail: url ? compactUrl(url) : detail };
+        return { icon: Globe, runningLabel: "正在打开网页", completedLabel: "已打开网页", failedLabel: "无法打开网页", interruptedLabel: "已停止打开网页", detail: url ? compactUrl(url) : detail };
       }
       if (action === "find_in_page") {
         const pattern = providerDetail(item, "Pattern");
-        return { icon: Search, runningLabel: "Searching the page", completedLabel: "Searched the page", failedLabel: "Page search failed", interruptedLabel: "Page search stopped", detail: [pattern ? `“${pattern}”` : undefined, url ? compactUrl(url) : undefined].filter(Boolean).join(" in ") || detail };
+        return { icon: Search, runningLabel: "正在搜索页面", completedLabel: "已搜索页面", failedLabel: "页面搜索失败", interruptedLabel: "页面搜索已停止", detail: [pattern ? `“${pattern}”` : undefined, url ? compactUrl(url) : undefined].filter(Boolean).join("，位于 ") || detail };
       }
-      return { icon: Search, runningLabel: "Searching the web", completedLabel: "Searched the web", failedLabel: "Web search failed", interruptedLabel: "Web search stopped", detail: query ? `“${query}”` : detail };
+      return { icon: Search, runningLabel: "正在搜索网页", completedLabel: "已搜索网页", failedLabel: "网络搜索失败", interruptedLabel: "网络搜索已停止", detail: query ? `“${query}”` : detail };
     }
     case "tool_execution": {
       const name = providerDetail(item, "Name");
@@ -174,34 +174,34 @@ export function providerActivityPresentation(item: TaskChatProviderActivityItem)
       };
     }
     case "plan_proposal":
-      return { icon: FileText, runningLabel: "Writing a plan", completedLabel: "Proposed a plan", failedLabel: "Plan proposal failed", interruptedLabel: "Plan proposal stopped", detail };
+      return { icon: FileText, runningLabel: "正在编写计划", completedLabel: "已提交计划", failedLabel: "提交计划失败", interruptedLabel: "提交计划已停止", detail };
     case "plan":
-      return { icon: ListChecks, runningLabel: "Updating the plan", completedLabel: "Updated the plan", failedLabel: "Plan update failed", interruptedLabel: "Plan update stopped", detail };
+      return { icon: ListChecks, runningLabel: "正在更新计划", completedLabel: "已更新计划", failedLabel: "更新计划失败", interruptedLabel: "更新计划已停止", detail };
     case "delegation": {
       const action = providerDetail(item, "Action")?.toLowerCase();
-      if (action === "message") return { icon: Users, runningLabel: "Messaging a subagent", completedLabel: "Messaged a subagent", failedLabel: "Subagent message failed", interruptedLabel: "Subagent message stopped", detail };
-      if (action === "resume") return { icon: Users, runningLabel: "Resuming a subagent", completedLabel: "Resumed a subagent", failedLabel: "Couldn’t resume the subagent", interruptedLabel: "Subagent resume stopped", detail };
-      if (action === "close") return { icon: Users, runningLabel: "Closing a subagent", completedLabel: "Closed a subagent", failedLabel: "Couldn’t close the subagent", interruptedLabel: "Subagent close stopped", detail };
-      if (action === "wait") return { icon: Users, runningLabel: "Waiting for subagents", completedLabel: "Finished waiting for subagents", failedLabel: "Subagent wait failed", interruptedLabel: "Stopped waiting for subagents", detail };
-      return { icon: Users, runningLabel: "Starting a subagent", completedLabel: "Started a subagent", failedLabel: "Subagent start failed", interruptedLabel: "Subagent start stopped", detail };
+      if (action === "message") return { icon: Users, runningLabel: "正在给子 Agent 发消息", completedLabel: "已给子 Agent 发消息", failedLabel: "子 Agent 消息发送失败", interruptedLabel: "子 Agent 消息发送已停止", detail };
+      if (action === "resume") return { icon: Users, runningLabel: "正在恢复子 Agent", completedLabel: "已恢复子 Agent", failedLabel: "无法恢复子 Agent", interruptedLabel: "恢复子 Agent 已停止", detail };
+      if (action === "close") return { icon: Users, runningLabel: "正在关闭子 Agent", completedLabel: "已关闭子 Agent", failedLabel: "无法关闭子 Agent", interruptedLabel: "关闭子 Agent 已停止", detail };
+      if (action === "wait") return { icon: Users, runningLabel: "正在等待子 Agent", completedLabel: "已结束等待子 Agent", failedLabel: "等待子 Agent 失败", interruptedLabel: "已停止等待子 Agent", detail };
+      return { icon: Users, runningLabel: "正在启动子 Agent", completedLabel: "已启动子 Agent", failedLabel: "启动子 Agent 失败", interruptedLabel: "启动子 Agent 已停止", detail };
     }
     case "model_identity":
       return item.eventType === "model.route.changed"
-        ? { icon: Bot, runningLabel: "Switching models", completedLabel: "Switched models", failedLabel: "Model switch failed", interruptedLabel: "Model switch stopped", detail: modelRouteDetail(item) ?? detail }
-        : { icon: Bot, runningLabel: "Verifying the model", completedLabel: "Verified the model", failedLabel: "Model verification failed", interruptedLabel: "Model verification stopped", detail };
+        ? { icon: Bot, runningLabel: "正在切换模型", completedLabel: "已切换模型", failedLabel: "切换模型失败", interruptedLabel: "切换模型已停止", detail: modelRouteDetail(item) ?? detail }
+        : { icon: Bot, runningLabel: "正在验证模型", completedLabel: "已验证模型", failedLabel: "模型验证失败", interruptedLabel: "模型验证已停止", detail };
     case "context":
-      return { icon: Database, runningLabel: "Compacting context", completedLabel: "Compacted context", failedLabel: "Context compaction failed", interruptedLabel: "Context compaction stopped", detail };
+      return { icon: Database, runningLabel: "正在压缩上下文", completedLabel: "已压缩上下文", failedLabel: "上下文压缩失败", interruptedLabel: "上下文压缩已停止", detail };
     case "artifact": {
       const viewed = item.eventType === "artifact.viewed";
       return viewed
-        ? { icon: Box, runningLabel: "Viewing an artifact", completedLabel: "Viewed an artifact", failedLabel: "Couldn’t view the artifact", interruptedLabel: "Artifact view stopped", detail }
-        : { icon: Box, runningLabel: "Generating an artifact", completedLabel: "Generated an artifact", failedLabel: "Artifact generation failed", interruptedLabel: "Artifact generation stopped", detail };
+        ? { icon: Box, runningLabel: "正在查看产物", completedLabel: "已查看产物", failedLabel: "无法查看产物", interruptedLabel: "查看产物已停止", detail }
+        : { icon: Box, runningLabel: "正在生成产物", completedLabel: "已生成产物", failedLabel: "生成产物失败", interruptedLabel: "生成产物已停止", detail };
     }
     case "review": {
       const state = providerDetail(item, "State")?.toLowerCase();
       return state === "exited"
-        ? { icon: FileCheck2, runningLabel: "Leaving review mode", completedLabel: "Left review mode", failedLabel: "Couldn’t leave review mode", interruptedLabel: "Review-mode change stopped", detail }
-        : { icon: FileCheck2, runningLabel: "Entering review mode", completedLabel: "Entered review mode", failedLabel: "Couldn’t enter review mode", interruptedLabel: "Review-mode change stopped", detail };
+        ? { icon: FileCheck2, runningLabel: "正在退出评审模式", completedLabel: "已退出评审模式", failedLabel: "无法退出评审模式", interruptedLabel: "评审模式切换已停止", detail }
+        : { icon: FileCheck2, runningLabel: "正在进入评审模式", completedLabel: "已进入评审模式", failedLabel: "无法进入评审模式", interruptedLabel: "评审模式切换已停止", detail };
     }
     case "hook":
     case "safety": {
@@ -218,47 +218,47 @@ export function providerActivityPresentation(item: TaskChatProviderActivityItem)
       };
     }
     case "memory":
-      return { icon: BookOpen, runningLabel: "Checking memory", completedLabel: "Referenced memory", failedLabel: "Memory lookup failed", interruptedLabel: "Memory lookup stopped", detail };
+      return { icon: BookOpen, runningLabel: "正在检查记忆", completedLabel: "已引用记忆", failedLabel: "读取记忆失败", interruptedLabel: "读取记忆已停止", detail };
     case "terminal":
-      return { icon: TerminalSquare, runningLabel: "Sending terminal input", completedLabel: "Sent terminal input", failedLabel: "Terminal input failed", interruptedLabel: "Terminal input stopped", detail };
+      return { icon: TerminalSquare, runningLabel: "正在发送终端输入", completedLabel: "已发送终端输入", failedLabel: "终端输入失败", interruptedLabel: "终端输入已停止", detail };
     case "wait": {
       const planned = durationLabel(providerDetail(item, "Planned Duration Ms"));
       const elapsed = durationLabel(providerDetail(item, "Elapsed Duration Ms"));
       return {
         icon: Clock3,
-        runningLabel: planned ? `Waiting ${planned}` : "Waiting",
-        completedLabel: elapsed ?? planned ? `Waited ${elapsed ?? planned}` : "Finished waiting",
-        failedLabel: "Wait failed",
-        interruptedLabel: elapsed ? `Stopped waiting after ${elapsed}` : "Wait stopped",
+        runningLabel: planned ? `等待 ${planned}` : "等待中",
+        completedLabel: elapsed ?? planned ? `已等待 ${elapsed ?? planned}` : "等待已结束",
+        failedLabel: "等待失败",
+        interruptedLabel: elapsed ? `等待 ${elapsed} 后停止` : "等待已停止",
       };
     }
     case "verification": {
       const status = providerDetail(item, "Status");
       return {
         icon: status === "passed" ? CircleCheck : status === "failed" ? CircleX : CircleDashed,
-        runningLabel: "Running a check",
-        completedLabel: status === "not_run" ? "Check not run" : "Check passed",
-        failedLabel: "Check failed",
-        interruptedLabel: "Check not run",
+        runningLabel: "正在运行检查",
+        completedLabel: status === "not_run" ? "未运行检查" : "检查已通过",
+        failedLabel: "检查失败",
+        interruptedLabel: "未运行检查",
         detail: item.summary,
       };
     }
     case "provider_notice":
-      return { icon: providerNoticeSeverity(item) === "info" ? Info : AlertTriangle, runningLabel: "Provider notice", completedLabel: "Provider notice", failedLabel: "Provider error", interruptedLabel: "Provider notice", detail };
+      return { icon: providerNoticeSeverity(item) === "info" ? Info : AlertTriangle, runningLabel: "服务商通知", completedLabel: "服务商通知", failedLabel: "服务商错误", interruptedLabel: "服务商通知", detail };
   }
 }
 
 function workspaceChangePresentation(item: TaskChatWorkspaceChangeItem): TaskChatActivityPresentation {
   const count = item.totals.files || item.files.length;
-  const detail = count > 0 ? `${count} ${count === 1 ? "file" : "files"}` : undefined;
-  return { icon: FilePenLine, runningLabel: "Editing files", completedLabel: "Edited files", detail };
+  const detail = count > 0 ? `${count} 个文件` : undefined;
+  return { icon: FilePenLine, runningLabel: "正在编辑文件", completedLabel: "已编辑文件", detail };
 }
 
 function workspaceFilePresentation(item: TaskChatWorkspaceFileItem): TaskChatActivityPresentation {
   return {
     icon: FileText,
-    runningLabel: "Referencing a file",
-    completedLabel: "Referenced a file",
+    runningLabel: "正在引用文件",
+    completedLabel: "已引用文件",
     detail: item.line == null ? item.path : `${item.path}:${item.line}`,
   };
 }
@@ -266,8 +266,8 @@ function workspaceFilePresentation(item: TaskChatWorkspaceFileItem): TaskChatAct
 function resourcePresentation(item: TaskChatMaterializedResourceItem): TaskChatActivityPresentation {
   return {
     icon: item.resourceKind === "document" ? FileText : PackageCheck,
-    runningLabel: "Saving a resource",
-    completedLabel: item.resourceKind === "document" ? "Added a document" : "Added a deliverable",
+    runningLabel: "正在保存资源",
+    completedLabel: item.resourceKind === "document" ? "已添加文档" : "已添加交付物",
     detail: item.title,
   };
 }
@@ -296,9 +296,9 @@ export function protocolActivityLabel(item: TaskChatProtocolItem, presentation: 
     return protocolActivityIsRunning(item) ? presentation.runningLabel : presentation.completedLabel;
   }
   if (item.status === "failed") {
-    const failed = presentation.failedLabel ?? `${presentation.completedLabel} · failed`;
+    const failed = presentation.failedLabel ?? `${presentation.completedLabel} · 失败`;
     return item.retried ? retriedLabel(failed) : failed;
   }
-  if (item.status === "interrupted") return presentation.interruptedLabel ?? `${presentation.completedLabel} · interrupted`;
+  if (item.status === "interrupted") return presentation.interruptedLabel ?? `${presentation.completedLabel} · 已中断`;
   return item.status === "running" ? presentation.runningLabel : presentation.completedLabel;
 }

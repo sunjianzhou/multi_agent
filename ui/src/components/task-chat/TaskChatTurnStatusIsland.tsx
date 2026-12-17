@@ -154,10 +154,10 @@ function isProblem(step: TaskChatProtocolStep | undefined): boolean {
 
 export function taskChatTurnPlanHeadline(plan: TaskChatTurnPlanSegment): string {
   const step = plan.steps[plan.currentStepIndex];
-  if (plan.complete) return plan.steps.length === 1 ? "Step done" : `All ${plan.steps.length} steps done`;
-  if (!step) return "Plan";
-  if (isProblem(step)) return `Blocked: ${step.label}`;
-  if (step.status === "pending") return `Up next: ${step.label}`;
+  if (plan.complete) return plan.steps.length === 1 ? "步骤已完成" : `全部 ${plan.steps.length} 个步骤已完成`;
+  if (!step) return "计划";
+  if (isProblem(step)) return `已阻塞：${step.label}`;
+  if (step.status === "pending") return `下一步：${step.label}`;
   return step.label;
 }
 
@@ -185,15 +185,15 @@ function checklistIcon(step: TaskChatProtocolStep) {
 }
 
 const STEP_STATUS_LABEL: Record<TaskChatProtocolStep["status"], string> = {
-  completed: "done",
-  in_progress: "in progress",
-  pending: "not started",
-  blocked: "blocked",
-  failed: "failed",
+  completed: "已完成",
+  in_progress: "进行中",
+  pending: "未开始",
+  blocked: "已阻塞",
+  failed: "失败",
 };
 
 function fileCountLabel(files: number): string {
-  return `${files} ${files === 1 ? "file" : "files"} changed`;
+  return `${files} 个文件已更改`;
 }
 
 function WorkspaceStats({ workspace, compact }: { workspace: WorkspaceSegment; compact?: boolean }) {
@@ -228,7 +228,7 @@ function PlanRow({ row, onShowAll }: { row: TaskChatTurnPlanRow; onShowAll: () =
           {row.allCompleted
             ? <CheckCircle2 className="size-4 shrink-0 text-(--status-task-icon-done)" aria-hidden />
             : <Circle className="size-4 shrink-0" aria-hidden />}
-          <span>{row.count} earlier {row.count === 1 ? "step" : "steps"}{row.allCompleted ? " done" : ""}</span>
+          <span>之前 {row.count} 个步骤{row.allCompleted ? " 已完成" : ""}</span>
         </button>
       </li>
     );
@@ -238,7 +238,7 @@ function PlanRow({ row, onShowAll }: { row: TaskChatTurnPlanRow; onShowAll: () =
       <li>
         <button type="button" className={ROW_BUTTON_CLASS_NAME} onClick={onShowAll} data-testid="task-chat-turn-plan-more">
           <Circle className="size-4 shrink-0 opacity-0" aria-hidden />
-          <span>+{row.count} more {row.count === 1 ? "step" : "steps"}</span>
+          <span>+{row.count} 个步骤</span>
         </button>
       </li>
     );
@@ -304,14 +304,14 @@ export function TaskChatTurnPlan({ plan, workspace = null, defaultCollapsed = fa
         data-testid="task-chat-turn-plan-progress"
       >
         <span aria-hidden>{completed}/{total}</span>
-        <span className="sr-only">{completed} of {total} steps done</span>
+        <span className="sr-only">{total} 个步骤中已完成 {completed} 个</span>
       </span>
     </>
   );
 
   return (
     <section
-      aria-label="Agent plan"
+      aria-label="Agent 计划"
       className="mx-auto w-full max-w-(--sz-turn-status-island) overflow-hidden rounded-xl border border-border bg-popover/95 text-foreground shadow-sm backdrop-blur"
       data-testid="task-chat-turn-status-island"
       data-plan-state={plan.complete ? "complete" : problem ? "blocked" : "active"}
@@ -343,7 +343,7 @@ export function TaskChatTurnPlan({ plan, workspace = null, defaultCollapsed = fa
       <div
         className="h-0.5 w-full bg-muted"
         role="progressbar"
-        aria-label="Plan progress"
+        aria-label="计划进度"
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={completed}
@@ -359,7 +359,7 @@ export function TaskChatTurnPlan({ plan, workspace = null, defaultCollapsed = fa
       {expanded ? (
         <ol
           id={listId}
-          aria-label="Within-turn checklist"
+          aria-label="本轮清单"
           className="flex max-h-(--sz-turn-plan-list-max-h) flex-col gap-0.5 overflow-y-auto p-1.5"
         >
           {rows.map((row) => (
@@ -373,7 +373,7 @@ export function TaskChatTurnPlan({ plan, workspace = null, defaultCollapsed = fa
             <li>
               <button type="button" className={ROW_BUTTON_CLASS_NAME} onClick={() => setShowAll(false)}>
                 <Circle className="size-4 shrink-0 opacity-0" aria-hidden />
-                <span>Show fewer</span>
+                <span>显示更少</span>
               </button>
             </li>
           ) : null}

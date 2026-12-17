@@ -37,7 +37,7 @@ export function turnSummaryMetrics(
   if (summary.durationLabel) parts.push(summary.durationLabel);
   if (summary.toolCount > 0)
     parts.push(
-      `${summary.toolCount} tool${summary.toolCount === 1 ? "" : "s"}`,
+      `${summary.toolCount} 个工具`,
     );
   if (summary.added > 0 || summary.removed > 0)
     parts.push(`+${summary.added} −${summary.removed}`);
@@ -48,7 +48,7 @@ export function turnSummaryMetrics(
 /** "✓ Worked · 38s · 3 tools · +34 −3 · 12.3k tokens" (parts omitted when unknown). */
 export function turnSummaryText(summary: TaskChatTurnItem["summary"]): string {
   const metrics = turnSummaryMetrics(summary);
-  const label = summary.failed ? "Stopped" : "Worked";
+  const label = summary.failed ? "已停止" : "已处理";
   return metrics ? `${label} · ${metrics}` : label;
 }
 
@@ -97,12 +97,12 @@ export function TaskChatTurn({
             status={item.summary.failed ? "failed" : "succeeded"}
             startedAtMs={null}
             statusContent={!item.historical && <span className="min-w-0 truncate text-sm text-muted-foreground">
-              {item.continuedAfterSteering && (completed ? "Continued after steering" : "Continued after steering · ")}
+              {item.continuedAfterSteering && (completed ? "引导后继续" : "引导后继续 · ")}
               {completed ? null : item.summary.durationLabel
-                ? `${item.summary.failed ? "Stopped" : "Worked"} for ${item.summary.durationLabel}`
+                ? `${item.summary.failed ? "已停止" : "已处理"}，用时 ${item.summary.durationLabel}`
                 : item.summary.failed
-                  ? "Stopped"
-                  : "Worked"}
+                  ? "已停止"
+                  : "已处理"}
             </span>}
           />
         </div> : null}
@@ -178,11 +178,11 @@ export function TaskChatTurn({
         <SummaryIcon className="h-3.5 w-3.5 shrink-0" />
       ) : null}
       <span>
-        {item.historical ? "Activity" : item.standaloneHeader && item.summary.durationLabel
-          ? `${item.summary.failed ? "Stopped" : "Worked"} for ${item.summary.durationLabel}`
+        {item.historical ? "活动" : item.standaloneHeader && item.summary.durationLabel
+          ? `${item.summary.failed ? "已停止" : "已处理"}，用时 ${item.summary.durationLabel}`
           : item.summary.failed
-            ? "Stopped"
-            : "Worked"}
+            ? "已停止"
+            : "已处理"}
       </span>
       {!item.standaloneHeader && turnSummaryMetrics(item.summary) ? (
         // Time/tools/tokens is demoted, not deleted (PAP-502): it stays in the

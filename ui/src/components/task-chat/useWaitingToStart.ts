@@ -1,14 +1,14 @@
 import { useEffect, useReducer } from "react";
 
 /**
- * How long a queued turn keeps the startup feedback ("Working" / "Thinking")
+ * How long a queued turn keeps the startup feedback ("正在处理" / "思考中")
  * before it says it is waiting. DESIGN.md keeps that feedback from message
  * submission through admission so a normal start does not flicker. Admission
  * normally claims a run within a few seconds; a run still queued after 30 s
- * with no named hold is not starting, and saying "Working" would be untrue.
+ * with no named hold is not starting, and saying "正在处理" would be untrue.
  */
 export const QUEUED_START_GRACE_MS = 30_000;
-export const WAITING_TO_START_LABEL = "Waiting to start";
+export const WAITING_TO_START_LABEL = "等待开始";
 
 /**
  * True once an eligible queued turn has waited past the grace period since

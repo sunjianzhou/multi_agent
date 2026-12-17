@@ -457,34 +457,34 @@ function durableInputLabel(
   interaction: TaskChatInteractionItem["interaction"],
 ): string {
   if (interaction.kind === "ask_user_questions")
-    return interaction.title ?? "Questions";
+    return interaction.title ?? "问题";
   if (interaction.kind === "suggest_tasks")
-    return interaction.title ?? "Suggested tasks";
+    return interaction.title ?? "建议的任务";
   if (interaction.kind === "request_checkbox_confirmation")
-    return interaction.title ?? "Choose options";
+    return interaction.title ?? "选择选项";
   if (interaction.kind === "request_item_verdicts")
-    return interaction.title ?? "Review items";
+    return interaction.title ?? "审核条目";
   if (interaction.kind === "connection_intent")
-    return interaction.title ?? "Connect service";
+    return interaction.title ?? "连接服务";
   if (interaction.kind === "suggest_routine")
-    return interaction.title ?? "Routine offer";
+    return interaction.title ?? "例行任务提议";
   if (interaction.kind === "propose_responsibility_bar")
-    return interaction.title ?? "Proposed bar";
+    return interaction.title ?? "提议的指标条";
   if (interaction.kind === "propose_automation")
-    return interaction.title ?? "Proposed automation";
+    return interaction.title ?? "提议的自动化";
   if (interaction.kind === "propose_dashboard_changes")
-    return interaction.title ?? "Proposed dashboard changes";
+    return interaction.title ?? "提议的仪表盘变更";
   if (
     interaction.payload.target?.type === "issue_document" &&
     interaction.payload.target.key === "plan"
   ) {
-    return interaction.title ?? "Review plan";
+    return interaction.title ?? "审核计划";
   }
   if (interaction.payload.toolAction)
-    return interaction.title ?? "Approve tool action";
+    return interaction.title ?? "批准工具操作";
   if (interaction.payload.secretProposal)
-    return interaction.title ?? "Review secret proposal";
-  return interaction.title ?? "Confirmation";
+    return interaction.title ?? "审核密钥提案";
+  return interaction.title ?? "确认";
 }
 
 /**
@@ -541,7 +541,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
     showComposer = true,
     composerPause,
     composerDisabledReason,
-    emptyMessage = "No messages yet.",
+    emptyMessage = "暂无消息。",
     companyId,
     linkedRuns,
     liveRuns,
@@ -693,7 +693,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
       assigneeUserId: string | null;
     }) => {
       if (!issueId)
-        throw new Error("The task is not available for reassignment.");
+        throw new Error("此任务无法改派。");
       await issuesApi.update(issueId, {
         ...reassignment,
         deferWakeForGoal: true,
@@ -754,14 +754,14 @@ export function TaskChatThread(props: TaskChatThreadProps) {
   const saveQueuedEdit = useCallback(
     async (commentId: string, body: string) => {
       if (!queuedEdit || queuedEdit.commentId !== commentId) {
-        throw new Error("This queued message is no longer editable.");
+        throw new Error("此排队消息已无法编辑。");
       }
       if (queuedEdit.stale) {
         await onAdd(body);
         return;
       }
       if (!onEditQueuedComment)
-        throw new Error("This queued message is no longer editable.");
+        throw new Error("此排队消息已无法编辑。");
       try {
         await onEditQueuedComment(commentId, body, queuedEdit.revision);
       } catch (error) {
@@ -1574,7 +1574,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
           kind: "protocol",
           surface: "resource",
           resourceKind: "attachment",
-          title: attachment.originalFilename ?? "Agent attachment",
+          title: attachment.originalFilename ?? "Agent 附件",
           subtitle: `${attachment.contentType} · ${formatResourceBytes(attachment.byteSize)}`,
           href: safeNavigableUrl(attachment.openPath ?? attachment.contentPath),
           timestamp: new Date(attachment.createdAt).toISOString(),
@@ -1620,7 +1620,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
           id,
           kind: "browser",
           browser,
-          label: browsers.length > 1 ? `Browser ${index + 1}` : "Browser",
+          label: browsers.length > 1 ? `浏览器 ${index + 1}` : "浏览器",
           timestamp: browser.createdAt,
         },
       });
@@ -1824,8 +1824,8 @@ export function TaskChatThread(props: TaskChatThreadProps) {
             id,
             item: {
               id, kind: "marker", variant: "interrupted", tone: "neutral",
-              label: "Waiting to resume",
-              detail: "The previous execution needs to be checked before work can continue. See the task’s execution hold for the next action. Individual checks remain in the run history.",
+              label: "等待恢复",
+              detail: "继续工作前需要先检查上一次执行。请查看任务的执行暂停状态以了解下一步操作。各项检查仍会保留在运行历史中。",
             },
           });
         }
@@ -1914,53 +1914,53 @@ export function TaskChatThread(props: TaskChatThreadProps) {
             : "native_runner_process_exited");
         const label =
           code === "native_provider_runtime_missing" && source.status === "failed"
-            ? "Runtime missing"
+            ? "缺少运行时"
             : code === "native_provider_model_rejected" && source.status === "failed"
-            ? "Model unavailable"
+            ? "模型不可用"
             : code === "antigravity_swarm_unavailable" && source.status === "failed"
-            ? swarmFailureNeedsAction(meta?.resultJson) ? "Swarm did not start" : "Swarm did not finish"
+            ? swarmFailureNeedsAction(meta?.resultJson) ? "Swarm 未启动" : "Swarm 未完成"
             : code === "native_provider_approval_required" && source.status === "failed"
-            ? "Approval required"
+            ? "需要审批"
             : code === "native_provider_usage_limit" && source.status === "failed"
-            ? "Usage limit reached"
+            ? "已达到用量上限"
             : code === "sandbox_disk_full" && source.status === "failed"
-            ? "Disk full"
+            ? "磁盘已满"
             : source.status === "cancelled"
-              ? "Run cancelled"
+              ? "运行已取消"
               : source.status === "interrupted"
-                ? "Run interrupted"
+                ? "运行已中断"
                 : source.status === "timed_out"
-                  ? "Run timed out"
-                  : "Run failed";
+                  ? "运行超时"
+                  : "运行失败";
         const responseBoundary = sourceHasNativeResponse
-          ? " after returning a final response"
+          ? "，且此前已返回最终回复"
           : "";
         const detail =
           source.status === "cancelled"
-            ? `The run was cancelled${responseBoundary}.`
+            ? `运行已取消${responseBoundary}。`
             : source.status === "interrupted"
-              ? `The run was interrupted${responseBoundary}.`
+              ? `运行已中断${responseBoundary}。`
               : code === "native_provider_runtime_missing"
-                ? "The selected provider runtime is missing a required package. Reinstall or rebuild Paperclip with its bundled provider dependencies, restart the server, then test the agent's runtime before retrying."
+                ? "所选的提供方运行时缺少必需的包。请携带内置的提供方依赖重新安装或重新构建 Paperclip，重启服务器，然后测试 Agent 的运行时再重试。"
               : code === "native_provider_approval_required"
-                ? "This operation requires approval, but this runner has no interactive approval handler. Review the operation and update the agent's permission setting before retrying."
+                ? "此操作需要审批，但此运行器没有交互式审批处理器。请检查此操作并更新 Agent 的权限设置后再重试。"
                 : code === "native_provider_model_rejected"
                 ? `${props.interruption?.observedRunId === source.id && props.interruption.rejectedModel
-                    ? `The provider rejected the model "${props.interruption.rejectedModel}".`
-                    : meta?.error || "The provider rejected the selected model."} Choose a supported model or clear the task's model override, then retry.`
+                    ? `提供方拒绝了模型“${props.interruption.rejectedModel}”。`
+                    : meta?.error || "提供方拒绝了所选模型。"}请选择一个受支持的模型，或清除任务上的模型覆盖设置，然后重试。`
                 : code === "antigravity_swarm_unavailable" && source.status === "failed"
                   // The swarm route's own plain sentence; never the code.
-                  ? meta?.error?.trim() || "Swarm did not start, and nothing was changed. Send /swarm again to try once more."
+                  ? meta?.error?.trim() || "Swarm 未启动，且没有任何变更。请再次发送 /swarm 重试。"
                 : code === "native_provider_usage_limit" &&
                     source.status === "failed"
-                  ? "The model provider has reached its current usage limit. Try again after the limit resets."
+                  ? "模型提供方已达到当前用量上限。请在额度重置后重试。"
                   : code === "sandbox_disk_full" && source.status === "failed"
-                  ? "The agent filled the disk of its computer, so the run stopped. Ask the agent to use less disk space, then retry."
+                  ? "Agent 占满了其计算机的磁盘，因此运行已停止。请让 Agent 减少磁盘占用后重试。"
                   : code === "provider_frame_too_large"
-                    ? "Provider output exceeded the safe limit."
+                    ? "提供方输出超出安全上限。"
                     : source.status === "timed_out"
-                      ? `The runner timed out${responseBoundary} (${code}).`
-                      : `The runner stopped${responseBoundary} (${code}).`;
+                      ? `运行器超时${responseBoundary}（${code}）。`
+                      : `运行器已停止${responseBoundary}（${code}）。`;
         const id = `${source.id}:failure`;
         const runAgent = meta?.agentId
           ? agentMap?.get(meta.agentId)
@@ -2010,10 +2010,10 @@ export function TaskChatThread(props: TaskChatThreadProps) {
         settledRunIds.add(source.id);
         const code = meta?.errorCode ?? "native_runner_process_exited";
         const retryDetail = meta?.scheduledRetryAt
-          ? "Retry scheduled automatically."
+          ? "已自动安排重试。"
           : canRetryFailedRun
-            ? "You can retry this message now."
-            : "Your message is preserved.";
+            ? "你现在可以重试此消息。"
+            : "你的消息已保留。";
         const restoreFailed = hasWorkspaceRestoreFailure(meta?.resultJson);
         const branchUnavailable = (meta?.resultJson?.configurationIncomplete as Record<string, unknown> | undefined)?.reason === "workspace_base_ref_unresolved";
         const savedPlan = Boolean(planDocument && (meta?.resultJson?.savedPlanRevisionId === planDocument.latestRevisionId || interactions?.some((interaction) =>
@@ -2021,22 +2021,22 @@ export function TaskChatThread(props: TaskChatThreadProps) {
         )));
         const aiRequest = interactions?.find((interaction) => interaction.kind === "connection_intent" && interaction.payload.purpose === "ai" && interaction.sourceRunId === source.id);
         const detail = branchUnavailable
-          ? "Repair the starting branch below before retrying."
+          ? "重试前请先修复下方所述起始分支。"
           : restoreFailed
           ? workspaceRestoreMarkerDetail({ result: meta?.resultJson, savedPlan, hasResponse: sourceHasPresentationComment || Boolean(acceptedSummary) })
           : aiRequest
           ? aiRequest.status === "pending"
-            ? "Use the connection card below to continue."
-            : "This run stopped because its AI account was unavailable."
+            ? "请使用下方的连接卡片继续。"
+            : "此运行已停止，因为其 AI 账号不可用。"
           : source.status === "cancelled"
             ? code === "execution_reconciliation_required"
-              ? "The previous execution must be checked before this task can continue. Your message is preserved. View the stopped run for details."
-              : "Execution was stopped."
+              ? "此任务继续前必须先检查上一次执行。你的消息已保留。查看已停止的运行以了解详情。"
+              : "执行已停止。"
             : code === "provider_frame_too_large"
-            ? `Provider output exceeded the safe limit. ${retryDetail}`
+            ? `提供方输出超出安全上限。${retryDetail}`
             : code.startsWith("workspace_git_scan_")
-            ? `Workspace setup failed before the agent started. ${retryDetail}`
-            : `The run failed (${code}). ${retryDetail}`;
+            ? `Agent 启动前工作区设置失败。${retryDetail}`
+            : `运行失败（${code}）。${retryDetail}`;
         const id = `${source.id}:failure`;
         if (!historical && (!props.interruption || credentialAccess)) entriesWithFailures.push({
           ms: toMs(meta?.finishedAt ?? meta?.startedAt ?? meta?.createdAt),
@@ -2046,7 +2046,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
             id,
             kind: "marker",
             variant: "interrupted",
-            label: branchUnavailable ? "Starting branch unavailable" : restoreFailed ? "Workspace restore failed" : aiRequest?.status === "pending" ? "AI connection needed" : source.status === "cancelled" ? (meta?.startedAt ? "Stopped" : "Couldn't start") : "Run failed",
+            label: branchUnavailable ? "起始分支不可用" : restoreFailed ? "工作区恢复失败" : aiRequest?.status === "pending" ? "需要 AI 连接" : source.status === "cancelled" ? (meta?.startedAt ? "已停止" : "无法启动") : "运行失败",
             runId: source.status === "cancelled" ? undefined : source.id,
             ...(branchUnavailable || aiRequest?.status === "pending" ? { retryable: false } : {}),
             ...(restoreFailed ? {
@@ -2080,7 +2080,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
           if (nativeTranscriptErrorsByRun.has(source.id)) retryNativeEvents();
           if (logErrorsByRun?.has(source.id)) retryLogs();
         },
-        message: historyReadFailed ? "Couldn’t load activity." : historyLoaded ? undefined : "Loading activity…",
+        message: historyReadFailed ? "无法加载活动。" : historyLoaded ? undefined : "正在加载活动…",
       } : undefined;
       const deferredAnswer = sourceHasPresentationComment && Boolean(workHistory) && entries.length === 0;
       if (entries.length === 0 && !deferredAnswer) {
@@ -2149,8 +2149,8 @@ export function TaskChatThread(props: TaskChatThreadProps) {
               id,
               kind: "marker",
               variant: "turn_boundary",
-              label: source.status === "cancelled" ? "Stopped" : "Run completed",
-              detail: source.status === "cancelled" ? "This turn was cancelled before it returned a response." : "The runner returned no user-facing response.",
+              label: source.status === "cancelled" ? "已停止" : "运行已完成",
+              detail: source.status === "cancelled" ? "此回合在返回回复前已取消。" : "运行器未返回面向用户的回复。",
             },
           });
         }
@@ -2182,8 +2182,8 @@ export function TaskChatThread(props: TaskChatThreadProps) {
             id,
             kind: "marker",
             variant: "turn_boundary",
-            label: "Run completed",
-            detail: "The runner returned no user-facing response.",
+            label: "运行已完成",
+            detail: "运行器未返回面向用户的回复。",
           },
         });
       }
@@ -2822,14 +2822,14 @@ export function TaskChatThread(props: TaskChatThreadProps) {
         interaction.kind === "ask_user_questions" && interaction.sourceRunId === item.runId &&
         interaction.payload.runtimeRequestId === item.requestId);
       if (projected?.kind === "ask_user_questions") {
-        if (projected.status !== "pending") throw new Error("This question has already been answered or closed.");
+        if (projected.status !== "pending") throw new Error("此问题已回答或已关闭。");
         if (decision.action === "cancel") {
-          if (!onCancelInteraction) throw new Error("Cancelling this question is unavailable.");
+          if (!onCancelInteraction) throw new Error("无法取消此问题。");
           await onCancelInteraction(projected);
           return;
         }
         if (decision.action !== "submit" || !("response" in decision) || !projected.payload.questionSet || !onSubmitInteractionAnswers) {
-          throw new Error("Submit the answer through the saved question card.");
+          throw new Error("请通过已保存的问题卡片提交回答。");
         }
         const response = decision.response;
         await onSubmitInteractionAnswers(projected, projected.payload.questionSet.questions.map(question => {
@@ -2842,7 +2842,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
       }
       if (!item.turnId || !item.requestKind) {
         throw new Error(
-          "This runtime request is missing the provider turn identity needed to resolve it.",
+          "此运行时请求缺少解析所需的提供方回合标识。",
         );
       }
       let resolution: RuntimeRequestResolution;
@@ -2864,7 +2864,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
         resolution = { action: "submit", content: decision.values };
       } else {
         throw new Error(
-          "This runtime permission does not accept submitted form data.",
+          "此运行时权限请求不接受提交的表单数据。",
         );
       }
       await heartbeatsApi.resolveRuntimeRequest({
@@ -2895,8 +2895,8 @@ export function TaskChatThread(props: TaskChatThreadProps) {
         label:
           pendingRuntimeRequest.questionSet?.title ??
           (pendingRuntimeRequest.requestType === "permission"
-            ? "Runtime permission"
-            : "Runtime input"),
+            ? "运行时权限"
+            : "运行时输入"),
       });
     }
     const durable = (interactions ?? [])
@@ -3024,7 +3024,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
         await handleRuntimeRequestDecision(input.item, { action: "cancel" });
       } else {
         if (!onSkipInteraction)
-          throw new Error("Skipping this interaction is unavailable.");
+          throw new Error("无法跳过此交互。");
         await onSkipInteraction(input.interaction);
       }
       setTakeoverMode("normal");
@@ -3142,7 +3142,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
           disabled={isInterrupting}
           onClick={() => void onInterruptQueued(runId)}
         >
-          {isInterrupting ? "Interrupting…" : "Interrupt"}
+          {isInterrupting ? "正在中断…" : "中断"}
         </Button>
       );
     },
@@ -3223,7 +3223,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
   const historyControl = props.historyControl ?? (
     props.compactHistory && props.onExpandHistory
     && (deferredTranscriptRunIds.size > 0 || hasTruncatedTranscriptRuns)
-      ? <Button type="button" variant="ghost" size="sm" onClick={props.onExpandHistory}>More run output</Button>
+      ? <Button type="button" variant="ghost" size="sm" onClick={props.onExpandHistory}>更多运行输出</Button>
       : null
   );
   const renderBrief = useCallback(
@@ -3303,7 +3303,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                   setTakeoverMode("normal");
                 }
               } catch (error) {
-                setDismissError(error instanceof Error ? error.message : "Unable to dismiss this request. Try again.");
+                setDismissError(error instanceof Error ? error.message : "无法关闭此请求，请重试。");
               }
             })();
           },
@@ -3566,10 +3566,10 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                   role="status"
                   className={cn("absolute inset-x-0 top-0 z-20 mx-auto flex w-full max-w-(--tc-shell-max-w) items-center gap-2 border border-border bg-background px-4 py-2 text-sm text-muted-foreground", ANALYTICS_MASK_CLASS)}
                 >
-                  {historyError ? "Some task history could not be loaded." : "Some task history is still loading."}
+                  {historyError ? "部分任务历史无法加载。" : "部分任务历史仍在加载。"}
                   {historyError ? (
                     <Button variant="ghost" size="sm" onClick={retryHistory}>
-                      Retry
+                      重试
                     </Button>
                   ) : null}
                 </div>
@@ -3603,7 +3603,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                           </div>
                         ) : null}
                         <div role={historyPending ? "status" : undefined} className="px-3 py-10 text-center text-sm text-muted-foreground">
-                          {historyPending ? "Loading task history…" : emptyMessage}
+                          {historyPending ? "正在加载任务历史…" : emptyMessage}
                         </div>
                         {bottomBlockerLinks ? (
                           <div
@@ -3663,7 +3663,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                                     agent={tailAgent ?? (tailAgentId ? { id: tailAgentId } : undefined)}
                                     status={optimisticRunnerStartup ? "queued" : tailStatus}
                                     execution={liveRun?.id === tailRunId ? liveRun.execution : null}
-                                    preparationLabel={optimisticRunnerStartup && submissionTakingLonger ? "Taking longer than usual…" : undefined}
+                                    preparationLabel={optimisticRunnerStartup && submissionTakingLonger ? "耗时比往常更久…" : undefined}
                                     startedAtMs={tailStartedAtMs}
                                     finishedAtMs={tailFinishedAtMs}
                                     continuedAfterSteering={paperclipRunnerTail && tailTimelineAnchors.length > 0}
@@ -3691,7 +3691,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                                         inspect: () => inspectRun(tailRunId),
                                       } : undefined}
                                       items={tailItems}
-                                      preparationLabel={optimisticRunnerStartup && submissionTakingLonger ? "Taking longer than usual…" : undefined}
+                                      preparationLabel={optimisticRunnerStartup && submissionTakingLonger ? "耗时比往常更久…" : undefined}
                                       startupStage={liveRun?.id === tailRunId ? liveRun.startupStage : null}
                                       startupSessionResumed={liveRun?.id === tailRunId && liveRun.startupSessionResumed === true}
                                       allowSummaryFallback={!paperclipRunnerTail ||
@@ -3732,9 +3732,9 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                                                 : null) ||
                                               (tailStatus === "failed"
                                                 ? linkedRunMetaById.get(tailRunId ?? "")?.errorCode?.startsWith("workspace_git_scan_")
-                                                  ? "Workspace setup failed before the agent started."
-                                                  : "This run stopped before a response was available. Review the task’s connection or recovery action below."
-                                                : "Waiting for transcript...")
+                                                  ? "Agent 启动前工作区设置失败。"
+                                                  : "此运行在产生回复前已停止。请查看下方的任务连接或恢复操作。"
+                                                : "正在等待对话记录…")
                                         }
                                       />
                                     </TaskChatShimmerScope>
@@ -3804,7 +3804,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                           autoSteerDelayMs={queuedMessageAutoSteerDelayMs}
                           onReorder={async (orderedCommentIds, revision) => {
                             if (!onReorderQueuedComments)
-                              throw new Error("Queue reordering is unavailable.");
+                              throw new Error("无法调整队列顺序。");
                             await onReorderQueuedComments(
                               orderedCommentIds,
                               revision,
@@ -3812,7 +3812,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                           }}
                           onSteer={async (commentId, revision) => {
                             if (!onSteerQueuedComment)
-                              throw new Error("Steering is unavailable.");
+                              throw new Error("无法引导。");
                             await onSteerQueuedComment(commentId, revision);
                           }}
                           onInterrupt={
@@ -3827,12 +3827,12 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                           onDiscard={async (commentId, revision) => {
                             if (commentId.startsWith("optimistic-")) {
                               if (!onCancelQueued)
-                                throw new Error("Discard is unavailable.");
+                                throw new Error("无法丢弃。");
                               onCancelQueued(commentId);
                               return;
                             }
                             if (!onDiscardQueuedComment)
-                              throw new Error("Discard is unavailable.");
+                              throw new Error("无法丢弃。");
                             await onDiscardQueuedComment(commentId, revision);
                             if (queuedEdit?.commentId === commentId)
                               setQueuedEdit(null);
@@ -3887,7 +3887,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                             pendingReminderInputs.length > 0
                               ? {
                                   count: pendingReminderInputs.length,
-                                  label: `${pendingReminderInputs.length} pending input${pendingReminderInputs.length === 1 ? "" : "s"}`,
+                                  label: `${pendingReminderInputs.length} 个待处理输入`,
                                   onOpen: openPendingTakeover,
                                 }
                               : null

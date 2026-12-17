@@ -355,7 +355,7 @@ describe("TaskChatComposer", () => {
       expect(loadDraftSubmission("http-retry")?.attemptId).toBe(attemptId);
       typeText("Next draft");
       await act(async () => rejectSend(new CommentSubmissionUnknownError()));
-      const resend = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Resend now")!;
+      const resend = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "立即重发")!;
       await act(async () => resend.click());
       expect(onAdd).toHaveBeenNthCalledWith(2, "Keep this request", undefined, undefined, undefined, attemptId);
       expect(editable().textContent).toBe("Next draft");
@@ -397,7 +397,7 @@ describe("TaskChatComposer", () => {
     expect(row.querySelector('img')?.alt).toBe("screen.png");
     expect(editable().textContent).toBe(creation.value);
     expect(creation.onChange).not.toHaveBeenCalled();
-    flushSync(() => container.querySelector<HTMLButtonElement>('button[aria-label="Remove screen.png"]')!.click());
+    flushSync(() => container.querySelector<HTMLButtonElement>('button[aria-label="移除 screen.png"]')!.click());
     expect(creation.onRemoveImage).toHaveBeenCalledWith("screen");
     flushSync(() => sendButton().click());
     await flushAsync();
@@ -435,7 +435,7 @@ describe("TaskChatComposer", () => {
     expect(loadDraftSubmission(key)).toBeNull();
     expect(localStorage.getItem(key)).toBeNull();
     render(<TaskChatComposer onAdd={onAdd} workMode="standard" draftKey={key} />);
-    expect(container.textContent).not.toContain("Sending when reconnected…");
+    expect(container.textContent).not.toContain("重新连接后发送…");
     expect(editable().textContent).toBe("");
   });
 
@@ -453,10 +453,10 @@ describe("TaskChatComposer", () => {
     client.setQueryData(queryKeys.auth.session, { user: { id: "user-1" } });
     render(<QueryClientProvider client={client}><TaskChatComposer onAdd={onAdd} workMode="standard" draftKey={key} /></QueryClientProvider>);
     await flushAsync();
-    expect(container.textContent).toContain("We couldn’t confirm whether this message was sent.");
-    expect(container.textContent).not.toContain("Resend now");
+    expect(container.textContent).toContain("无法确认此消息是否已发送。");
+    expect(container.textContent).not.toContain("立即重发");
     expect(onAdd).not.toHaveBeenCalled();
-    const cancel = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Cancel")!;
+    const cancel = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "取消")!;
     flushSync(() => cancel.click());
     await flushAsync();
     expect(editable().textContent).toBe("Keep the comment");
@@ -507,7 +507,7 @@ describe("TaskChatComposer", () => {
     await flushAsync();
     expect(loadDraftSubmission(key)?.attemptId).toBe(requestId);
     expect(editable().textContent).toBe("Accepted before the account changed");
-    const retry = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Resend now")!;
+    const retry = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "立即重发")!;
     flushSync(() => retry.click());
     await flushAsync();
     expect(post).toHaveBeenCalledTimes(2);
@@ -526,7 +526,7 @@ describe("TaskChatComposer", () => {
     const onAdd = vi.fn().mockResolvedValue(undefined);
     render(<QueryClientProvider client={client}><TaskChatComposer onAdd={onAdd} workMode="standard" draftKey={key} /></QueryClientProvider>);
     await flushAsync();
-    const resend = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Resend now")!;
+    const resend = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "立即重发")!;
     flushSync(() => {
       client.setQueryData(queryKeys.auth.session, { user: { id: "user-2" } });
       if (returns) client.setQueryData(queryKeys.auth.session, { user: { id: "user-1" } });
@@ -550,7 +550,7 @@ describe("TaskChatComposer", () => {
     client.setQueryData(queryKeys.auth.session, { user: { id: "user-1" } });
     const show = (confirmedSubmissionIds = new Set<string>()) => render(<QueryClientProvider client={client}><TaskChatComposer onAdd={onAdd} workMode="standard" draftKey={key} confirmedSubmissionIds={confirmedSubmissionIds} /></QueryClientProvider>);
     show(); await flushAsync();
-    const resend = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Resend now")!;
+    const resend = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "立即重发")!;
     flushSync(() => resend.click()); await flushAsync();
     expect(onAdd).toHaveBeenCalledTimes(1);
     show(new Set([attemptId])); await flushAsync();
@@ -691,13 +691,13 @@ describe("TaskChatComposer", () => {
       await flushAsync();
       await flushAsync();
       expect(sendButton().disabled).toBe(true);
-      expect(container.textContent).toContain("Sending when reconnected…");
+      expect(container.textContent).toContain("重新连接后发送…");
       expect(container.textContent).not.toContain("Discard draft");
       pressKey("Enter", { metaKey: true });
       await flushAsync();
       expect(onAdd).toHaveBeenCalledTimes(1);
       const resend = Array.from(container.querySelectorAll("button")).find(
-        (button) => button.textContent === "Resend now",
+        (button) => button.textContent === "立即重发",
       )!;
       flushSync(() => resend.click());
       await flushAsync();
@@ -706,7 +706,7 @@ describe("TaskChatComposer", () => {
       // Same body and same client request ID, so the server dedupes.
       expect(onAdd.mock.calls[1]?.[0]).toBe(onAdd.mock.calls[0]?.[0]);
       expect(onAdd.mock.calls[1]?.[4]).toBe(onAdd.mock.calls[0]?.[4]);
-      expect(container.textContent).not.toContain("Sending when reconnected…");
+      expect(container.textContent).not.toContain("重新连接后发送…");
       expect(editable().textContent).toBe("");
     } finally {
       storage.mockRestore();
@@ -722,11 +722,11 @@ describe("TaskChatComposer", () => {
     await flushAsync();
     expect(loadDraftSubmission("cancel-pending")?.request?.body).toBe("Keep my words");
     const cancel = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Cancel",
+      (button) => button.textContent === "取消",
     )!;
     flushSync(() => cancel.click());
     await flushAsync();
-    expect(container.textContent).not.toContain("Sending when reconnected…");
+    expect(container.textContent).not.toContain("重新连接后发送…");
     expect(editable().textContent).toBe("Keep my words");
     expect(loadDraftSubmission("cancel-pending")).toBeNull();
     expect(sendButton().disabled).toBe(false);
@@ -745,13 +745,13 @@ describe("TaskChatComposer", () => {
     await flushAsync();
     await flushAsync();
     const resend = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Resend now",
+      (button) => button.textContent === "立即重发",
     )!;
     flushSync(() => resend.click());
     await flushAsync();
     await flushAsync();
     expect(onAdd).toHaveBeenCalledTimes(2);
-    expect(container.textContent).not.toContain("Sending when reconnected…");
+    expect(container.textContent).not.toContain("重新连接后发送…");
     expect(editable().textContent).toBe("Rejected later");
     expect(container.textContent).toContain("Forbidden");
     expect(loadDraftSubmission("rejected-resend")).toBeNull();
@@ -774,7 +774,7 @@ describe("TaskChatComposer", () => {
     await flushAsync();
     // Until the account is known the send cannot be replayed.
     const resendButton = () => Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Resend now",
+      (button) => button.textContent === "立即重发",
     );
     expect(resendButton()).toBeUndefined();
 
@@ -784,13 +784,13 @@ describe("TaskChatComposer", () => {
     await flushAsync();
     await flushAsync();
     expect(loadDraftSubmission("owner-late")?.requestOwner).toBe("user-1");
-    expect(container.textContent).toContain("Sending when reconnected…");
+    expect(container.textContent).toContain("重新连接后发送…");
     flushSync(() => resendButton()!.click());
     await flushAsync();
     await flushAsync();
     expect(onAdd).toHaveBeenCalledTimes(2);
     expect(onAdd.mock.calls[1]?.[4]).toBe(onAdd.mock.calls[0]?.[4]);
-    expect(container.textContent).not.toContain("Sending when reconnected…");
+    expect(container.textContent).not.toContain("重新连接后发送…");
     client.clear();
   });
 
@@ -812,7 +812,7 @@ describe("TaskChatComposer", () => {
     );
     await flushAsync();
     expect(Array.from(container.querySelectorAll("button")).some(
-      (button) => button.textContent === "Resend now",
+      (button) => button.textContent === "立即重发",
     )).toBe(false);
     expect(loadDraftSubmission(key)?.requestOwner).toBeUndefined();
     expect(onAdd).not.toHaveBeenCalled();
@@ -891,11 +891,11 @@ describe("TaskChatComposer", () => {
     expect(container.textContent).not.toContain("tenant_app_unavailable");
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(onAttachImage).toHaveBeenCalledTimes(1);
-    const retry = container.querySelector<HTMLButtonElement>('button[aria-label="Retry notes.txt"]')!;
+    const retry = container.querySelector<HTMLButtonElement>('button[aria-label="重试 notes.txt"]')!;
     flushSync(() => retry.click());
     await flushAsync();
     expect(onAttachImage).toHaveBeenCalledTimes(2);
-    expect(container.querySelector('button[aria-label="Retry notes.txt"]')).toBeNull();
+    expect(container.querySelector('button[aria-label="重试 notes.txt"]')).toBeNull();
     expect(container.textContent).not.toContain("Paperclip 正在重启或更新");
     expect(sendButton().disabled).toBe(false);
   });
@@ -976,11 +976,11 @@ describe("TaskChatComposer", () => {
     flushSync(() =>
       container
         .querySelector<HTMLButtonElement>(
-          'button[aria-label="Remove two.txt"]',
+          'button[aria-label="移除 two.txt"]',
         )!
         .click(),
     );
-    flushSync(() => container.querySelector<HTMLButtonElement>('button[aria-label="Remove removed.png"]')!.click());
+    flushSync(() => container.querySelector<HTMLButtonElement>('button[aria-label="移除 removed.png"]')!.click());
     flushSync(() => sendButton().click());
     await flushAsync();
     expect(onAdd.mock.calls[0]?.[3]).toEqual([receipts[0], receipts[2]]);
@@ -1049,7 +1049,7 @@ describe("TaskChatComposer", () => {
     flushSync(() =>
       container
         .querySelector<HTMLButtonElement>(
-          'button[aria-label="Remove pending.png"]',
+          'button[aria-label="移除 pending.png"]',
         )!
         .click(),
     );
@@ -1118,7 +1118,7 @@ describe("TaskChatComposer", () => {
     expect(composer.classList).toContain("dark:shadow-none");
     expect(composer.className).not.toContain("focus-within:ring");
     expect(mode.classList).toContain("rounded-full");
-    expect(mode.getAttribute("aria-label")).toBe("Remove Plan mode");
+    expect(mode.getAttribute("aria-label")).toBe("移除计划模式");
     expect(runner.classList).toContain("border-0");
     expect(runner.classList).not.toContain("border");
     expect(runner.className).not.toContain("ring-2");
@@ -1170,7 +1170,7 @@ describe("TaskChatComposer", () => {
     const onAdd = vi.fn().mockResolvedValue(undefined);
     render(<TaskChatComposer onAdd={onAdd} workMode={workMode} />);
     typeText("hello");
-    expect(sendButton().title).toBe("Send (Enter)");
+    expect(sendButton().title).toBe("发送 (Enter)");
     pressKey("Enter");
     await flushAsync();
     expect(onAdd).toHaveBeenCalledWith("hello", undefined, undefined, undefined, expect.any(String));
@@ -1249,7 +1249,7 @@ describe("TaskChatComposer", () => {
     const onAdd = vi.fn().mockResolvedValue(undefined);
     render(<QueryClientProvider client={client}><TaskChatComposer onAdd={onAdd} workMode="standard" /></QueryClientProvider>);
     typeText("first message");
-    expect(sendButton().title).toBe("Send (⌘/Ctrl+Enter)");
+    expect(sendButton().title).toBe("发送 (⌘/Ctrl+Enter)");
     pressKey("Enter");
     pressKey("Enter", { shiftKey: true });
     await flushAsync();
@@ -1263,7 +1263,7 @@ describe("TaskChatComposer", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
     typeText("second message");
-    expect(sendButton().title).toBe("Send (Enter)");
+    expect(sendButton().title).toBe("发送 (Enter)");
     pressKey("Enter");
     await flushAsync();
     expect(onAdd).toHaveBeenCalledTimes(2);
@@ -1392,7 +1392,7 @@ describe("TaskChatComposer", () => {
 
     if (method === "receipt") show("planning", new Set([intent.attemptId]));
     else {
-      const resend = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Resend now")!;
+      const resend = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "立即重发")!;
       flushSync(() => resend.click());
     }
     await flushAsync();
@@ -1423,7 +1423,7 @@ describe("TaskChatComposer", () => {
       '[data-testid="task-chat-composer-mode"]',
     )!;
     expect(chip.getAttribute("data-pending-work-mode")).toBe("planning");
-    expect(chip.textContent).toContain("Plan");
+    expect(chip.textContent).toContain("计划模式");
 
     typeText("do the plan");
     pressKey("Enter", { metaKey: true });
@@ -1505,11 +1505,11 @@ describe("TaskChatComposer", () => {
     cycleMode();
     const chip = container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-mode"]')!;
     expect(chip.getAttribute("data-pending-work-mode")).toBe("planning");
-    expect(chip.textContent).toContain("Plan");
+    expect(chip.textContent).toContain("计划模式");
 
     cycleMode();
     expect(chip.getAttribute("data-pending-work-mode")).toBe("ask");
-    expect(chip.textContent).toContain("Ask");
+    expect(chip.textContent).toContain("问答模式");
 
     cycleMode();
     expect(container.querySelector('[data-testid="task-chat-composer-mode"]')).toBeNull();
@@ -1521,11 +1521,11 @@ describe("TaskChatComposer", () => {
     openComposerAddMenu();
     expect(document.querySelector('[data-testid="composer-add-file"]')).toBeNull();
     flushSync(() => (document.querySelector('[data-testid="composer-add-plan"]') as HTMLElement).click());
-    expect(container.querySelector('[data-testid="task-chat-composer-mode"]')?.textContent).toContain("Plan mode");
+    expect(container.querySelector('[data-testid="task-chat-composer-mode"]')?.textContent).toContain("计划模式");
 
     openComposerAddMenu();
     flushSync(() => (document.querySelector('[data-testid="composer-add-ask"]') as HTMLElement).click());
-    expect(container.querySelector('[data-testid="task-chat-composer-mode"]')?.textContent).toContain("Ask mode");
+    expect(container.querySelector('[data-testid="task-chat-composer-mode"]')?.textContent).toContain("问答模式");
 
     flushSync(() => (container.querySelector('[data-testid="task-chat-composer-mode"]') as HTMLElement).click());
     expect(container.querySelector('[data-testid="task-chat-composer-mode"]')).toBeNull();
@@ -1545,15 +1545,15 @@ describe("TaskChatComposer", () => {
 
     flushSync(() => container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-add"]')!.click());
     const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
-    expect(dialog?.textContent).toContain("Files and images");
-    expect(dialog?.textContent).toContain("Plan mode");
-    expect(dialog?.textContent).toContain("Ask mode");
+    expect(dialog?.textContent).toContain("文件与图片");
+    expect(dialog?.textContent).toContain("计划模式");
+    expect(dialog?.textContent).toContain("问答模式");
 
     flushSync(() => document.querySelector<HTMLButtonElement>('[data-testid="composer-add-plan"]')!.click());
     const mode = container.querySelector<HTMLElement>('[data-testid="task-chat-composer-mode"]')!;
-    expect(mode.textContent).toContain("Plan mode");
+    expect(mode.textContent).toContain("计划模式");
     expect(actions.contains(mode)).toBe(true);
-    expect(mode.querySelector(".sr-only")?.textContent).toBe("Plan mode");
+    expect(mode.querySelector(".sr-only")?.textContent).toBe("计划模式");
     expect(document.querySelector('[role="dialog"][data-state="open"]')).toBeNull();
   });
 
@@ -1577,7 +1577,7 @@ describe("TaskChatComposer", () => {
     vi.stubGlobal("matchMedia", matchMedia);
     try {
       render(<ComposerAddMenu mode="standard" onModeChange={vi.fn()} />);
-      flushSync(() => container.querySelector<HTMLButtonElement>('[aria-label="Add to composer"]')!.click());
+      flushSync(() => container.querySelector<HTMLButtonElement>('[aria-label="添加到输入框"]')!.click());
       expect(document.querySelector('[role="dialog"]')).not.toBeNull();
       expect(matchMedia).toHaveBeenCalledWith("(max-width: 767px)");
     } finally {
@@ -1604,7 +1604,7 @@ describe("TaskChatComposer", () => {
     const send = sendButton();
 
     expect(add.classList).not.toContain("border");
-    expect(add.getAttribute("aria-label")).toBe("Add to composer");
+    expect(add.getAttribute("aria-label")).toBe("添加到输入框");
     expect(container.querySelector('[data-testid="task-chat-composer-mode"]')).toBeNull();
     expect(assignee.classList).toContain("border-0");
     expect(assignee.classList).toContain("shadow-none");
@@ -1742,7 +1742,7 @@ describe("TaskChatComposer", () => {
     pasteFiles([file]);
     await flushAsync();
     expect(sendButton().disabled).toBe(true);
-    const retry = container.querySelector<HTMLButtonElement>('button[aria-label="Retry retry.png"]')!;
+    const retry = container.querySelector<HTMLButtonElement>('button[aria-label="重试 retry.png"]')!;
     expect(retry).not.toBeNull();
     flushSync(() => retry.click());
     await flushAsync();
@@ -1787,7 +1787,7 @@ describe("TaskChatComposer", () => {
     );
     expect(chips?.textContent).toContain("notes.txt");
     // base/attachment chip: kind · size description and a settled state.
-    expect(chips?.textContent).toContain("Text · 5 B");
+    expect(chips?.textContent).toContain("文本 · 5 B");
     expect(
       chips
         ?.querySelector('[data-slot="attachment"]')
@@ -1896,7 +1896,7 @@ describe("TaskChatComposer", () => {
     expect(onAdd).not.toHaveBeenCalled();
 
     const remove = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Remove notes.txt"]',
+      'button[aria-label="移除 notes.txt"]',
     );
     flushSync(() => remove!.click());
     expect(sendButton().disabled).toBe(false);
@@ -1920,7 +1920,7 @@ describe("TaskChatComposer", () => {
     await flushAsync();
 
     const remove = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Remove notes.txt"]',
+      'button[aria-label="移除 notes.txt"]',
     );
     expect(remove).not.toBeNull();
     flushSync(() => remove!.click());
@@ -2097,7 +2097,7 @@ describe("TaskChatComposer", () => {
       pressKey("Enter", { metaKey: true });
       await flushAsync();
       expect(onAdd).not.toHaveBeenCalled();
-      expect(container.textContent).toContain("Write what the swarm should do after /swarm.");
+      expect(container.textContent).toContain("请在 /swarm 后说明 swarm 要做什么。");
     });
 
     it("refuses a /swarm request longer than a swarm accepts before sending it", async () => {
@@ -2107,7 +2107,7 @@ describe("TaskChatComposer", () => {
       pressKey("Enter", { metaKey: true });
       await flushAsync();
       expect(onAdd).not.toHaveBeenCalled();
-      expect(container.textContent).toContain("This swarm request is too long. Keep what follows /swarm under 16,000 characters.");
+      expect(container.textContent).toContain("此 swarm 请求过长，/swarm 之后的内容请控制在 16,000 个字符以内。");
     });
 
     it("resends a /swarm request with the same request id after a lost receipt and a reload", async () => {
@@ -2121,7 +2121,7 @@ describe("TaskChatComposer", () => {
       expect(loadDraftSubmission("swarm-retry")?.request).toMatchObject({ body: "write a.txt", nativeCommand: "swarm" });
       renderComposer({ onAdd, workMode: "standard", onWorkModeChange: vi.fn(), draftKey: "swarm-retry" });
       await flushAsync();
-      const resend = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Resend now")!;
+      const resend = Array.from(container.querySelectorAll("button")).find(button => button.textContent === "立即重发")!;
       await act(async () => resend.click());
       expect(onAdd).toHaveBeenNthCalledWith(2, "write a.txt", undefined, undefined, undefined, attemptId, undefined, "swarm");
     });
@@ -2133,13 +2133,13 @@ describe("TaskChatComposer", () => {
       pressKey("Enter", { metaKey: true });
       await flushAsync();
       expect(creation.onSubmit).not.toHaveBeenCalled();
-      expect(container.textContent).toContain("Create the task first, then send /swarm in a comment on it.");
+      expect(container.textContent).toContain("请先创建任务，然后在任务评论中发送 /swarm。");
     });
 
     it("refuses /swarm with a different model or effort chosen for the message", async () => {
       const creation = { value: "", onChange: vi.fn(), onSubmit: vi.fn(), submitLabel: "Create", onSelectFiles: vi.fn(),
         runSettings: { model: "gemini-4-argon-medium", effort: null, fast: false }, onRunSettingsChange: vi.fn() };
-      expect(swarmRunSettingsRefusal(creation.runSettings)).toBe("Swarm uses the agent's configured model. Clear the model and effort choices for this message, then send /swarm.");
+      expect(swarmRunSettingsRefusal(creation.runSettings)).toBe("Swarm 使用 Agent 配置的模型。请清除此消息的模型和思考强度选择，然后发送 /swarm。");
       expect(swarmRunSettingsRefusal(null)).toBeNull();
       expect(swarmRunSettingsRefusal({ model: null, effort: null, fast: false })).toBeNull();
     });
@@ -2600,15 +2600,15 @@ describe("TaskChatComposer", () => {
     }
     try {
       render(<QueryClientProvider client={client}><Composer /></QueryClientProvider>);
-      const trigger = container.querySelector<HTMLButtonElement>('[aria-label="Select assignee"]')!;
-      const rows = () => Array.from(document.querySelectorAll<HTMLButtonElement>('[aria-label="Assignees"] [role="option"]'));
+      const trigger = container.querySelector<HTMLButtonElement>('[aria-label="选择负责人"]')!;
+      const rows = () => Array.from(document.querySelectorAll<HTMLButtonElement>('[aria-label="负责人"] [role="option"]'));
       const order = () => rows().map((row) => row.querySelector<HTMLElement>("[data-assignee-identity]")?.dataset.assigneeIdentity ?? row.textContent);
 
       idReads = 0;
       await act(async () => trigger.click());
       expect(order()).toEqual([
         "user:me", "agent:gamma", "agent:beta", "user:sam", "agent:alpha", "agent:delta",
-        ...otherAgents.map(({ id }) => id), "user:lee", "user:older", ...otherPeople.map(({ id }) => id), "No assignee",
+        ...otherAgents.map(({ id }) => id), "user:lee", "user:older", ...otherPeople.map(({ id }) => id), "无负责人",
       ]);
 
       idReads = 0;
@@ -2622,7 +2622,7 @@ describe("TaskChatComposer", () => {
       expect(order()[0]).toBe("agent:delta");
 
       idReads = 0;
-      const search = document.querySelector<HTMLInputElement>('[aria-label="Search assignees"]')!;
+      const search = document.querySelector<HTMLInputElement>('[aria-label="搜索负责人"]')!;
       await act(async () => {
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(search, "Lee");
         search.dispatchEvent(new Event("input", { bubbles: true }));
@@ -2899,15 +2899,15 @@ describe("TaskChatComposer", () => {
     </CoordinatorPresentation.Provider></QueryClientProvider>);
     try {
       paint(false);
-      expect(container.querySelector('[aria-label="Select model and effort"]')).toBeNull();
+      expect(container.querySelector('[aria-label="选择模型与思考强度"]')).toBeNull();
       paint(true);
       await flushAsync();
-      expect(container.querySelector('[aria-label="Select assignee"]')).toBeNull();
-      await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Select model and effort"]')!.click());
-      await act(async () => document.querySelector<HTMLButtonElement>('[aria-label="Choose exact model"]')!.click());
+      expect(container.querySelector('[aria-label="选择负责人"]')).toBeNull();
+      await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="选择模型与思考强度"]')!.click());
+      await act(async () => document.querySelector<HTMLButtonElement>('[aria-label="选择具体模型"]')!.click());
       const option = [...document.querySelectorAll<HTMLButtonElement>('button[role="option"]')].find(item => item.textContent?.startsWith("GPT-6 Astra"))!;
       await act(async () => option.click());
-      const range = document.querySelector<HTMLInputElement>('input[aria-label="Effort"]')!;
+      const range = document.querySelector<HTMLInputElement>('input[aria-label="强度"]')!;
       await act(async () => {
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(range, "3");
         range.dispatchEvent(new Event("change", { bubbles: true }));
@@ -2960,8 +2960,8 @@ describe("TaskChatComposer", () => {
     const click = async (selector: string) =>
       act(async () => document.querySelector<HTMLButtonElement>(selector)!.click());
     const chooseModel = async (label: string) => {
-      await click('[aria-label="Select model and effort"]');
-      await click('[aria-label="Choose exact model"]');
+      await click('[aria-label="选择模型与思考强度"]');
+      await click('[aria-label="选择具体模型"]');
       const option = [...document.querySelectorAll<HTMLButtonElement>('button[role="option"]')]
         .find((item) => item.textContent?.startsWith(label))!;
       await act(async () => option.click());
@@ -2973,13 +2973,13 @@ describe("TaskChatComposer", () => {
     };
     const waitForEffort = () => vi.waitFor(async () => {
       await flushAsync();
-      expect(container.querySelector('[aria-label="Select model and effort"]')?.textContent).toContain("High");
+      expect(container.querySelector('[aria-label="选择模型与思考强度"]')?.textContent).toContain("高");
     });
     try {
       paint("first");
       await flushAsync();
       await chooseModel("Claude Sonnet 4.6");
-      const range = document.querySelector<HTMLInputElement>('input[aria-label="Effort"]')!;
+      const range = document.querySelector<HTMLInputElement>('input[aria-label="强度"]')!;
       await act(async () => {
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(range, "3");
         range.dispatchEvent(new Event("change", { bubbles: true }));
@@ -3021,12 +3021,12 @@ describe("TaskChatComposer", () => {
       expect(onSubmit).toHaveBeenLastCalledWith("Start a task", "standard", explicit);
 
       paint("pending-model-choice");
-      await chooseModel("Use agent default");
+      await chooseModel("使用 Agent 默认");
       expect(document.querySelector('[data-testid="selected-effort"]')).toBeNull();
       await act(async () => finishDiscovery(availableModels));
       await vi.waitFor(async () => {
         await flushAsync();
-        expect(document.querySelector('[data-testid="selected-effort"]')?.textContent).toBe("High");
+        expect(document.querySelector('[data-testid="selected-effort"]')?.textContent).toBe("高");
       });
 
       resetCatalog();
@@ -3053,8 +3053,8 @@ describe("TaskChatComposer", () => {
       expect(onSubmit).toHaveBeenLastCalledWith("Start a task", "standard", { model: "claude-sonnet-4-6", effort: "high", fast: false });
 
       paint("reset");
-      await click('[aria-label="Select model and effort"]');
-      await click('[aria-label="Reset to agent default"]');
+      await click('[aria-label="选择模型与思考强度"]');
+      await click('[aria-label="恢复为 Agent 默认"]');
       expect(getLastComposerEffort("task-company")).toBeNull();
       paint("after-reset");
       await act(async () => sendButton().click());
@@ -3096,8 +3096,8 @@ describe("TaskChatComposer", () => {
       typeText("Please check mobile too.");
       act(() => root!.render(<TaskChatComposer {...props} pause={{ scope: "leaf", onResume }} />));
       expect(container.querySelector('[contenteditable="true"]')).toBeNull();
-      expect(container.querySelector('button[aria-label="Send"]')).toBeNull();
-      expect(container.textContent).toContain("Your draft is saved.");
+      expect(container.querySelector('button[aria-label="发送"]')).toBeNull();
+      expect(container.textContent).toContain("你的草稿已保存。");
       act(() => container.querySelector("button")!.click());
       expect(onResume).toHaveBeenCalledOnce();
       expect(onAdd).not.toHaveBeenCalled();
@@ -3117,9 +3117,9 @@ describe("TaskChatComposer", () => {
         queuedEdit={{ commentId: "queued", body: "Queued draft" }}
         takeover={{ id: "question", label: "Pending input", pendingCount: 1, content: <button>Answer question</button>, onDismiss: vi.fn(), onSkip }}
       />));
-      expect(container.textContent).toContain("Subtree is paused.");
+      expect(container.textContent).toContain("子树已暂停。");
       expect(container.textContent).not.toContain("Answer question");
-      expect(container.textContent).not.toContain("Skip");
+      expect(container.textContent).not.toContain("跳过");
       expect(container.querySelector('[contenteditable="true"]')).toBeNull();
       expect(container.querySelector("button")!.disabled).toBe(true);
     });
@@ -3166,7 +3166,7 @@ describe("TaskChatComposer", () => {
       expect(localStorage.getItem(draftKey)).toBe("Unsent normal draft");
 
       const cancel = Array.from(container.querySelectorAll("button")).find(
-        (button) => button.textContent?.trim() === "Cancel",
+        (button) => button.textContent?.trim() === "取消",
       );
       flushSync(() => cancel?.click());
       await flushAsync();
@@ -3203,7 +3203,7 @@ describe("TaskChatComposer", () => {
 
       await vi.waitFor(() => {
         expect(editable().textContent).toBe("Keep this replacement text");
-        expect(container.textContent).toContain("Editing queued message");
+        expect(container.textContent).toContain("正在编辑排队消息");
       });
     });
 
@@ -3227,7 +3227,7 @@ describe("TaskChatComposer", () => {
           "队列在另一个会话中发生了变化。你的编辑内容仍然保留；请再次保存以应用到最新队列。",
         );
         expect(editable().textContent).toBe("Make the website blue");
-        expect(container.textContent).toContain("Editing queued message");
+        expect(container.textContent).toContain("正在编辑排队消息");
       });
 
       onSave.mockResolvedValueOnce(undefined);
@@ -3244,9 +3244,9 @@ describe("TaskChatComposer", () => {
       await flushAsync();
 
       typeText("  replacement with trailing Markdown  ");
-      expect(container.textContent).toContain("Queued message changed");
+      expect(container.textContent).toContain("排队消息已变更");
       expect(sendButton().getAttribute("aria-label")).toBe(
-        "Queue as new message",
+        "作为新消息排队",
       );
       pressKey("Enter", { metaKey: true });
       await flushAsync();
@@ -3299,7 +3299,7 @@ describe("TaskChatComposer", () => {
           },
       });
       pressKey(".", { metaKey: true });
-      expect(container.querySelector('[data-testid="task-chat-composer-mode"]')?.textContent).toContain("Plan");
+      expect(container.querySelector('[data-testid="task-chat-composer-mode"]')?.textContent).toContain("计划模式");
       expect(container.querySelector('[data-testid="task-chat-composer-takeover"]')).not.toBeNull();
     });
 
@@ -3332,7 +3332,7 @@ describe("TaskChatComposer", () => {
       expect(container.textContent).not.toContain("Write instead");
       const skip = Array.from(
         container.querySelectorAll<HTMLButtonElement>("button"),
-      ).find((button) => button.textContent?.trim() === "Skip");
+      ).find((button) => button.textContent?.trim() === "跳过");
       flushSync(() => skip?.click());
       await flushAsync();
       expect(onSkip).toHaveBeenCalledTimes(1);
@@ -3368,7 +3368,7 @@ describe("TaskChatComposer", () => {
       render(<Harness />);
       const skip = Array.from(
         container.querySelectorAll<HTMLButtonElement>("button"),
-      ).find((button) => button.textContent?.trim() === "Skip");
+      ).find((button) => button.textContent?.trim() === "跳过");
       flushSync(() => skip?.click());
       await flushAsync();
 
@@ -3423,16 +3423,16 @@ describe("TaskChatComposer", () => {
       await flushAsync();
       expect(optionTwo()?.getAttribute("aria-checked")).toBe("true");
 
-      const collapse = header()?.querySelector<HTMLButtonElement>('button[aria-label="Collapse Questions"]');
+      const collapse = header()?.querySelector<HTMLButtonElement>('button[aria-label="收起 Questions"]');
       expect(collapse?.getAttribute("aria-expanded")).toBe("true");
       flushSync(() => collapse?.click());
 
       expect(body()?.classList.contains("hidden")).toBe(true);
       expect(body()?.textContent).toContain("Which approach?");
       expect(header()?.textContent).toContain("Questions");
-      const expand = header()?.querySelector<HTMLButtonElement>('button[aria-label="Expand Questions"]');
+      const expand = header()?.querySelector<HTMLButtonElement>('button[aria-label="展开 Questions"]');
       expect(expand?.getAttribute("aria-expanded")).toBe("false");
-      expect(header()?.querySelector('button[aria-label="Dismiss Questions"]')).not.toBeNull();
+      expect(header()?.querySelector('button[aria-label="关闭 Questions"]')).not.toBeNull();
 
       flushSync(() => expand?.click());
       await flushAsync();
@@ -3452,11 +3452,11 @@ describe("TaskChatComposer", () => {
       const body = () => document.getElementById(toggle().getAttribute("aria-controls")!)!;
       const draft = body().querySelector("input")!;
       draft.value = "Check invitations";
-      expect(toggle().textContent).toBe("See less");
+      expect(toggle().textContent).toBe("收起");
       expect(toggle().getAttribute("aria-expanded")).toBe("true");
       flushSync(() => toggle().click());
       renderComposer({ ...props, takeover: { ...takeover, label: "Updated pilot" } });
-      expect(toggle().textContent).toBe("See more");
+      expect(toggle().textContent).toBe("展开更多");
       expect(toggle().getAttribute("aria-expanded")).toBe("false");
       expect(body().classList.contains("hidden")).toBe(true);
       flushSync(() => toggle().click());
@@ -3512,17 +3512,17 @@ describe("TaskChatComposer", () => {
         '[data-testid="task-chat-composer-takeover-header"]',
       );
       expect(header?.textContent).toContain("Release decisions");
-      expect(header?.textContent).toContain("2 pending");
-      expect(header?.textContent).toContain("1 of 2");
+      expect(header?.textContent).toContain("2 个待处理");
+      expect(header?.textContent).toContain("第 1 题，共 2 题");
       expect(
-        header?.querySelector('button[aria-label="Dismiss Release decisions"]'),
+        header?.querySelector('button[aria-label="关闭 Release decisions"]'),
       ).not.toBeNull();
       expect(
-        header?.querySelector('[aria-label="Question pagination"]'),
+        header?.querySelector('[aria-label="问题分页"]'),
       ).not.toBeNull();
       expect(
         container.querySelector(
-          '[data-testid="task-chat-composer-takeover-body"] [aria-label="Question pagination"]',
+          '[data-testid="task-chat-composer-takeover-body"] [aria-label="问题分页"]',
         ),
       ).toBeNull();
     });
@@ -3579,7 +3579,7 @@ describe("TaskChatComposer", () => {
 
       // A required question cannot be skipped.
       expect(
-        buttons().find((button) => button.textContent?.trim() === "Skip"),
+        buttons().find((button) => button.textContent?.trim() === "跳过"),
       ).toBeUndefined();
 
       // The submit button carries the card's label and does the sending.
@@ -3650,16 +3650,16 @@ describe("TaskChatComposer", () => {
 
       // Page 1: required, so no Skip. Next explains a missing answer only
       // after an attempt; selecting an answer still does not navigate.
-      expect(byLabel("Skip")).toBeUndefined();
-      expect(byLabel("Next")?.disabled).toBe(false);
-      flushSync(() => byLabel("Next")?.click());
-      expect(container.textContent).toContain("This question is required.");
+      expect(byLabel("跳过")).toBeUndefined();
+      expect(byLabel("下一题")?.disabled).toBe(false);
+      flushSync(() => byLabel("下一题")?.click());
+      expect(container.textContent).toContain("此问题为必填项。");
       expect(container.textContent).toContain("Where?");
       flushSync(() => byLabel("Staging")?.click());
       await flushAsync();
       expect(container.textContent).toContain("Where?");
-      expect(byLabel("Next")?.disabled).toBe(false);
-      flushSync(() => byLabel("Next")?.click());
+      expect(byLabel("下一题")?.disabled).toBe(false);
+      flushSync(() => byLabel("下一题")?.click());
       await flushAsync();
       expect(onSubmit).not.toHaveBeenCalled();
       expect(container.textContent).toContain("When?");
@@ -3668,22 +3668,22 @@ describe("TaskChatComposer", () => {
       // Page 2: answer, then Next. Go back to confirm it is saved, then skip.
       flushSync(() => byLabel("Today")?.click());
       await flushAsync();
-      flushSync(() => byLabel("Next")?.click());
+      flushSync(() => byLabel("下一题")?.click());
       await flushAsync();
       expect(container.textContent).toContain("Who?");
-      flushSync(() => container.querySelector<HTMLButtonElement>('button[aria-label="Previous question"]')?.click());
+      flushSync(() => container.querySelector<HTMLButtonElement>('button[aria-label="上一题"]')?.click());
       await flushAsync();
       expect(byLabel("Today")?.getAttribute("aria-checked")).toBe("true");
-      flushSync(() => byLabel("Skip")?.click());
+      flushSync(() => byLabel("跳过")?.click());
       await flushAsync();
       expect(container.textContent).toContain("Who?");
       expect(onSubmit).not.toHaveBeenCalled();
 
       // Last page: primary reads Submit answers and sends everything.
-      expect(byLabel("Next")).toBeUndefined();
+      expect(byLabel("下一题")).toBeUndefined();
       flushSync(() => byLabel("Me")?.click());
       await flushAsync();
-      flushSync(() => byLabel("Submit answers")?.click());
+      flushSync(() => byLabel("提交回答")?.click());
       await flushAsync();
       expect(onSubmit).toHaveBeenCalledTimes(1);
       const response = onSubmit.mock.calls[0]?.[0];
@@ -3712,12 +3712,12 @@ describe("TaskChatComposer", () => {
       const byLabel = (label: string) => Array.from(container.querySelectorAll<HTMLButtonElement>("button"))
         .find((button) => button.textContent?.trim() === label)!;
       // Restoring a selection does not advance. Other needs text first.
-      expect(container.textContent).toContain("1 of 3");
-      flushSync(() => byLabel("Other").click());
+      expect(container.textContent).toContain("第 1 题，共 3 题");
+      flushSync(() => byLabel("其他").click());
       await flushAsync();
-      expect(container.textContent).toContain("1 of 3");
+      expect(container.textContent).toContain("第 1 题，共 3 题");
       expect(container.querySelector('[data-testid="question-other-answer-composer"]')).not.toBeNull();
-      expect(byLabel("Next").disabled).toBe(false);
+      expect(byLabel("下一题").disabled).toBe(false);
       expect(container.querySelector('[role="alert"]')).toBeNull();
       flushSync(() => {
         if (input === "click") byLabel("SQLite").click();
@@ -3725,26 +3725,26 @@ describe("TaskChatComposer", () => {
       });
       await flushAsync();
       // Answering re-enables Next and closes Other, but the reader stays here.
-      expect(container.textContent).toContain("1 of 3");
+      expect(container.textContent).toContain("第 1 题，共 3 题");
       expect(container.querySelector('[data-testid="question-other-answer-composer"]')).toBeNull();
       expect(byLabel("SQLite").getAttribute("aria-checked")).toBe("true");
-      expect(byLabel("Next").disabled).toBe(false);
-      flushSync(() => byLabel("Next").click());
+      expect(byLabel("下一题").disabled).toBe(false);
+      flushSync(() => byLabel("下一题").click());
       await flushAsync();
-      expect(container.textContent).toContain("2 of 3");
+      expect(container.textContent).toContain("第 2 题，共 3 题");
       expect(document.activeElement?.textContent).toBe("Features?");
       flushSync(() => document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "1", repeat: true, bubbles: true })));
       expect(byLabel("Sign in").getAttribute("aria-checked")).toBe("false");
       flushSync(() => byLabel("Sign in").click());
       flushSync(() => byLabel("Search").click());
-      expect(container.textContent).toContain("2 of 3");
+      expect(container.textContent).toContain("第 2 题，共 3 题");
       expect(byLabel("Sign in").getAttribute("aria-checked")).toBe("true");
       expect(byLabel("Search").getAttribute("aria-checked")).toBe("true");
       expect(onSubmit).not.toHaveBeenCalled();
-      flushSync(() => byLabel("Next").click());
+      flushSync(() => byLabel("下一题").click());
       await flushAsync();
-      expect(container.textContent).toContain("3 of 3");
-      flushSync(() => byLabel("Submit answers").click());
+      expect(container.textContent).toContain("第 3 题，共 3 题");
+      flushSync(() => byLabel("提交回答").click());
       await flushAsync();
       expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
         schema: "paperclip.question_response.v1",
@@ -3776,7 +3776,7 @@ describe("TaskChatComposer", () => {
         render(form());
         click('[role="radio"]');
         expect(container.querySelector('[role="radio"]')?.getAttribute("aria-checked")).toBe("true");
-        expect(container.textContent).toContain("1 of 3");
+        expect(container.textContent).toContain("第 1 题，共 3 题");
         expect(container.textContent).toContain("First");
       });
 
@@ -3787,15 +3787,15 @@ describe("TaskChatComposer", () => {
         act(() => { flushSync(() => (radios()[1] as HTMLButtonElement).click()); });
         expect(radios()[0]?.getAttribute("aria-checked")).toBe("false");
         expect(radios()[1]?.getAttribute("aria-checked")).toBe("true");
-        expect(container.textContent).toContain("1 of 3");
+        expect(container.textContent).toContain("第 1 题，共 3 题");
       });
 
       it("advances only on an explicit Next", () => {
         render(form());
         click('[role="radio"]');
-        expect(container.textContent).toContain("1 of 3");
-        act(() => { flushSync(() => buttonByText("Next")!.click()); });
-        expect(container.textContent).toContain("2 of 3");
+        expect(container.textContent).toContain("第 1 题，共 3 题");
+        act(() => { flushSync(() => buttonByText("下一题")!.click()); });
+        expect(container.textContent).toContain("第 2 题，共 3 题");
         expect(document.activeElement?.textContent).toBe("Second");
       });
 
@@ -3809,7 +3809,7 @@ describe("TaskChatComposer", () => {
         });
         expect(Array.from(container.querySelectorAll('[role="radio"]'))[1]?.getAttribute("aria-checked"))
           .toBe("true");
-        expect(container.textContent).toContain("1 of 3");
+        expect(container.textContent).toContain("第 1 题，共 3 题");
       });
 
       // Selection now clears the form error, which it did not do on the last
@@ -3833,7 +3833,7 @@ describe("TaskChatComposer", () => {
         );
         const radios = () => Array.from(container.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
         act(() => { flushSync(() => radios()[0]!.click()); });
-        act(() => { flushSync(() => buttonByText("Submit answers")!.click()); });
+        act(() => { flushSync(() => buttonByText("提交回答")!.click()); });
         await flushAsync();
         expect(onSubmit).toHaveBeenCalledOnce();
         expect(container.textContent).toContain("Network unreachable");
@@ -3870,12 +3870,12 @@ describe("TaskChatComposer", () => {
         // The pagination arrow browses without validating, so the reader can
         // reach the end with the first question still blank. Skip on the last
         // question then sends, which is where the complaint comes from.
-        click('[aria-label="Next question"]');
-        act(() => { flushSync(() => buttonByText("Skip")!.click()); });
+        click('[aria-label="下一题"]');
+        act(() => { flushSync(() => buttonByText("跳过")!.click()); });
         await flushAsync();
-        expect(container.textContent).toContain("Question 1 needs an answer");
+        expect(container.textContent).toContain("第 1 题需要回答后才能发送。");
         act(() => { flushSync(() => radios()[0]!.click()); });
-        expect(container.textContent).not.toContain("Question 1 needs an answer");
+        expect(container.textContent).not.toContain("第 1 题需要回答后才能发送。");
       });
     });
 
@@ -3924,10 +3924,10 @@ describe("TaskChatComposer", () => {
         ).find((button) => button.textContent?.trim() === label);
       flushSync(() => byLabel("Staging")?.click());
       await flushAsync();
-      flushSync(() => byLabel("Next")?.click());
+      flushSync(() => byLabel("下一题")?.click());
       await flushAsync();
       expect(container.textContent).toContain("Anything else?");
-      flushSync(() => byLabel("Skip")?.click());
+      flushSync(() => byLabel("跳过")?.click());
       await flushAsync();
       expect(onSubmit).toHaveBeenCalledTimes(1);
       expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
@@ -3980,19 +3980,19 @@ describe("TaskChatComposer", () => {
         ).find((button) => button.textContent?.trim() === label);
       // The pagination arrow browses past the unanswered required question.
       const arrow = container.querySelector<HTMLButtonElement>(
-        'button[aria-label="Next question"]',
+        'button[aria-label="下一题"]',
       );
       flushSync(() => arrow?.click());
       await flushAsync();
       expect(container.textContent).toContain("Anything else?");
 
       // Skip here would send; instead the form goes back and says why.
-      flushSync(() => byLabel("Skip")?.click());
+      flushSync(() => byLabel("跳过")?.click());
       await flushAsync();
       expect(onSubmit).not.toHaveBeenCalled();
       expect(container.textContent).toContain("Where?");
       expect(container.textContent).toContain(
-        "Question 1 needs an answer before you can send.",
+        "第 1 题需要回答后才能发送。",
       );
     });
 
@@ -4033,7 +4033,7 @@ describe("TaskChatComposer", () => {
 
       const cancel = Array.from(
         container.querySelectorAll<HTMLButtonElement>("button"),
-      ).find((button) => button.textContent?.trim() === "Cancel");
+      ).find((button) => button.textContent?.trim() === "取消");
       expect(cancel).not.toBeUndefined();
       flushSync(() => cancel?.click());
       await flushAsync();
@@ -4081,16 +4081,16 @@ describe("TaskChatComposer", () => {
         container.querySelectorAll<HTMLButtonElement>("button"),
       );
       const skip = buttons.find(
-        (button) => button.textContent?.trim() === "Skip",
+        (button) => button.textContent?.trim() === "跳过",
       );
       const submit = buttons.find(
-        (button) => button.textContent?.trim() === "Submit answers",
+        (button) => button.textContent?.trim() === "提交回答",
       );
       expect(skip).not.toBeUndefined();
       expect(submit).not.toBeUndefined();
       expect(skip?.parentElement).toBe(submit?.parentElement);
       expect(
-        buttons.filter((button) => button.textContent?.trim() === "Skip"),
+        buttons.filter((button) => button.textContent?.trim() === "跳过"),
       ).toHaveLength(1);
       const takeoverBody = container.querySelector(
         '[data-testid="task-chat-composer-takeover-body"]',
@@ -4135,10 +4135,10 @@ describe("TaskChatComposer", () => {
           },
       });
 
-      expect(container.textContent).not.toContain("Skip");
+      expect(container.textContent).not.toContain("跳过");
       expect(
         container.querySelector(
-          'button[aria-label="Dismiss Review the proposed plan"]',
+          'button[aria-label="关闭 Review the proposed plan"]',
         ),
       ).not.toBeNull();
       expect(
@@ -4167,7 +4167,7 @@ describe("TaskChatComposer", () => {
       flushSync(() =>
         container
           .querySelector<HTMLButtonElement>(
-            'button[aria-label="Dismiss Release questions"]',
+            'button[aria-label="关闭 Release questions"]',
           )
           ?.click(),
       );
@@ -4256,7 +4256,7 @@ describe("composer Stop", () => {
     render(<TaskChatComposer workMode="standard" onAdd={onAdd} onStop={onStop} />);
     flushSync(() => stopButton()!.click());
     await flushAsync();
-    expect(stopButton()?.getAttribute("aria-label")).toBe("Stopping…");
+    expect(stopButton()?.getAttribute("aria-label")).toBe("正在停止…");
     expect(getRun).toHaveBeenCalledExactlyOnceWith(requested.id);
     expect(container.querySelector('[role="alert"]')).toBeNull();
 
@@ -4295,7 +4295,7 @@ describe("composer Stop", () => {
     render(<TaskChatComposer workMode="standard" onAdd={onAdd} onStop={onStop} />);
     typeText("it's your job");
     expect(sendButton().disabled).toBe(false);
-    expect(stopButton()?.title).toBe("Stop response");
+    expect(stopButton()?.title).toBe("停止回复");
     flushSync(() => stopButton()!.click());
     await flushAsync();
     expect(onStop).toHaveBeenCalledOnce();
@@ -4307,12 +4307,12 @@ describe("composer Stop", () => {
     const onStop = vi.fn(async () => {});
     const onAdd = vi.fn(async () => {});
     render(<TaskChatComposer workMode="standard" onAdd={onAdd} onStop={onStop} stopScope="subtree" />);
-    expect(stopButton()?.title).toBe("Stop response");
+    expect(stopButton()?.title).toBe("停止回复");
     pressKey("Enter", { metaKey: true });
     expect(onStop).not.toHaveBeenCalled();
     expect(onAdd).not.toHaveBeenCalled();
     typeText("Check mobile too.");
-    expect(stopButton()?.title).toBe("Stop response");
+    expect(stopButton()?.title).toBe("停止回复");
     expect(sendButton().disabled).toBe(false);
     flushSync(() => sendButton().click());
     await flushAsync();
@@ -4331,7 +4331,7 @@ describe("composer Stop", () => {
     flushSync(() => { stop.click(); stop.click(); });
     expect(onStop).toHaveBeenCalledTimes(1);
     expect(stopButton()?.disabled).toBe(true);
-    expect(stopButton()?.getAttribute("aria-label")).toBe("Stopping…");
+    expect(stopButton()?.getAttribute("aria-label")).toBe("正在停止…");
     typeText("Keep this draft.");
     expect(sendButton().disabled).toBe(false);
     resolve();
@@ -4362,7 +4362,7 @@ describe("composer Stop", () => {
   it("never turns a queued edit's save action into Stop", () => {
     render(<TaskChatComposer workMode="standard" onAdd={vi.fn()} onStop={vi.fn()} queuedEdit={{ commentId: "queued", body: "" }} onSaveQueuedEdit={vi.fn()} />);
     expect(stopButton()).toBeNull();
-    expect(sendButton().getAttribute("aria-label")).toBe("Save queued message");
+    expect(sendButton().getAttribute("aria-label")).toBe("保存排队消息");
   });
 
   it.each([false, true])("keeps attachments in send mode after upload while keeping Stop available (failed=%s)", async (failed) => {
@@ -4372,12 +4372,12 @@ describe("composer Stop", () => {
     render(<TaskChatComposer workMode="standard" onAdd={vi.fn()} onStop={vi.fn()} onAttachImage={onAttachImage} />);
     pasteFiles([new File(["notes"], "notes.txt", { type: "text/plain" })]);
     await flushAsync();
-    expect(stopButton()?.title).toBe("Stop response");
+    expect(stopButton()?.title).toBe("停止回复");
     expect(sendButton().disabled).toBe(true);
     if (failed) reject(new Error("Upload failed"));
     else resolve({ id: "attachment", contentPath: "/notes.txt", originalFilename: "notes.txt" } as never);
     await flushAsync();
-    expect(stopButton()?.title).toBe("Stop response");
+    expect(stopButton()?.title).toBe("停止回复");
     expect(sendButton().disabled).toBe(failed);
   });
 });

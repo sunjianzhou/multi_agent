@@ -26,26 +26,26 @@ export function ProjectGitAuthorizationRequestCard({ interaction, onAccept, onRe
     finally { setPending(false); }
   };
   if (interaction.status !== "pending") return <p className="text-sm text-muted-foreground">
-    {interaction.status === "accepted" ? "GitHub access authorized. Paperclip will prepare the repositories and resume this task."
-      : "GitHub access was not authorized."}
+    {interaction.status === "accepted" ? "GitHub 访问已授权。Paperclip 将准备代码仓库并恢复此任务。"
+      : "GitHub 访问未授权。"}
   </p>;
   return <div className="space-y-4">
     <MarkdownBody externalReferences={externalReferences}>{interaction.payload.prompt}</MarkdownBody>
     {onAccept ? <ProjectGitConnectionChoice companyId={interaction.companyId} projectId={interaction.payload.projectGitAuthorization?.projectId} value={selected} onChange={setSelected} disabled={pending} onConnect={() => setConnecting(true)} />
-      : <p className="text-sm text-muted-foreground">Waiting for a project editor to authorize their GitHub connection.</p>}
+      : <p className="text-sm text-muted-foreground">正在等待项目编辑者授权其 GitHub 连接。</p>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     <div className="flex items-center justify-between gap-2">
       {footerSlot ?? <span />}
       <div className="flex items-center gap-2">
-        {onReject && <Button type="button" variant="ghost" disabled={pending} onClick={() => void act(onReject)}>Decline</Button>}
+        {onReject && <Button type="button" variant="ghost" disabled={pending} onClick={() => void act(onReject)}>拒绝</Button>}
         {onAccept && <Button type="button" disabled={!selected || pending} onClick={() => void act(() => onAccept(selected))}>
-          {pending ? "Authorizing…" : "Authorize and continue"}
+          {pending ? "正在授权…" : "授权并继续"}
         </Button>}
       </div>
     </div>
     <Dialog open={connecting} onOpenChange={setConnecting}>
       <DialogContent showCloseButton={false} aria-describedby={undefined} className="max-h-(--sz-calc-18) overflow-y-auto sm:max-w-2xl">
-        <DialogTitle className="sr-only">Connect GitHub</DialogTitle>
+        <DialogTitle className="sr-only">连接 GitHub</DialogTitle>
         {connecting && <ConnectionSetupFlow host="dialog" serviceSlug="github" forceNewConnection
           onCancel={() => setConnecting(false)} onComplete={() => {
             void client.invalidateQueries({ queryKey: ["project-git-authorization-options", interaction.companyId] });

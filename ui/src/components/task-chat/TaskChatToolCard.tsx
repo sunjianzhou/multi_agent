@@ -135,7 +135,7 @@ export function TaskChatToolCard({ item, progress: givenProgress }: {
           />
           {item.status === "interrupted" ? (
             <span className="text-(length:--text-micro) text-muted-foreground">
-              Interrupted
+              已中断
             </span>
           ) : null}
         </span>
@@ -165,7 +165,7 @@ export function TaskChatToolCard({ item, progress: givenProgress }: {
             data-testid="task-chat-tool-change-summary"
           >
             <div className="flex min-w-0 items-center gap-2 text-(length:--text-micro) text-muted-foreground">
-              <span className="shrink-0">Changed</span>
+              <span className="shrink-0">已更改</span>
               {item.diff.path ? (
                 <span className="min-w-0 truncate font-mono text-foreground">
                   {item.diff.path}

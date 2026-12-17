@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { queryKeys } from "@/lib/queryKeys";
 import { Link } from "@/lib/router";
 
-const DEFAULT_OFFER = "This looks like something that comes up regularly. Want me to do it on a schedule?";
+const DEFAULT_OFFER = "这看起来是经常出现的工作。需要我按计划定期执行吗？";
 
 function localTimeZone(): string {
   try {
@@ -64,26 +64,26 @@ export function RoutineSuggestionCard({ interaction }: { interaction: SuggestRou
         <Repeat aria-hidden className="h-4 w-4 shrink-0" />
         {result?.routineId ? (
           <span className="min-w-0">
-            Routine set up:{" "}
+            已设置例行任务：{" "}
             <Link to={`/routines/${result.routineId}`} className="font-medium text-foreground underline-offset-4 hover:underline">
               {result.routineTitle ?? payload.title}
             </Link>
             {" "}· {result.cadenceLabel ?? payload.cadenceLabel}
           </span>
         ) : (
-          <span>Setting up the routine…</span>
+          <span>正在设置例行任务…</span>
         )}
       </div>
     );
   }
   if (interaction.status !== "pending") return null;
 
-  const agentName = agentQuery.data?.name ?? "Your agent";
+  const agentName = agentQuery.data?.name ?? "你的 Agent";
   const busy = accept.isPending || decline.isPending;
   const error = accept.error ?? decline.error;
   return (
     <article id={`interaction-${interaction.id}`} data-testid="routine-suggestion"
-      aria-label={`Offer to repeat ${payload.title}`}
+      aria-label={`提议重复 ${payload.title}`}
       className="rounded-md border border-border bg-card/60 px-3 py-3">
       <div className="flex items-start gap-3">
         <AgentAvatar agent={agentQuery.data ?? undefined} name={agentName} size={24} />
@@ -102,11 +102,11 @@ export function RoutineSuggestionCard({ interaction }: { interaction: SuggestRou
           ) : null}
           <div className="flex flex-wrap items-center justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => decline.mutate()}>
-              No thanks
+              不用了
             </Button>
             <Button type="button" size="sm" disabled={busy} onClick={() => accept.mutate()}>
               {accept.isPending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Repeat aria-hidden className="h-4 w-4" />}
-              Make it a routine
+              设为例行任务
             </Button>
           </div>
         </div>

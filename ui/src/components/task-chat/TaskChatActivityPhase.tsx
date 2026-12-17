@@ -96,7 +96,7 @@ export function TaskChatActivityPhase({
         <button
           type="button"
           aria-expanded={open}
-          aria-label={`${open ? "Collapse" : "Expand"} activity: ${item.summary}`}
+          aria-label={`${open ? "折叠" : "展开"}活动：${item.summary}`}
           onClick={() => setOpen((value) => !value)}
           className={cn(
             runnerAppearance

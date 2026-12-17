@@ -18,7 +18,7 @@ export function RoutineOriginRow({ routineId }: { routineId: string }) {
   if (!title) return null;
 
   return (
-    <PropertyRow label="Routine">
+    <PropertyRow label="例行任务">
       <Link
         to={routinePath(routineId)}
         className={cn(

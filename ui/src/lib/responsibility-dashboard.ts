@@ -74,7 +74,7 @@ export function dashboardChangeWords(change: ResponsibilityDashboardChange): Das
       return {
         before: change.fromName,
         after: change.name,
-        note: change.sharedWith > 0 ? `Also renamed for ${change.sharedWith === 1 ? "1 other person" : `${change.sharedWith} other people`}` : null,
+        note: change.sharedWith > 0 ? `同时为其他 ${change.sharedWith} 人重命名` : null,
       };
     case "remove_area":
       return { before: change.groupName, after: null, note: null };
@@ -83,9 +83,9 @@ export function dashboardChangeWords(change: ResponsibilityDashboardChange): Das
     case "reword_responsibility":
       return { before: change.fromSentence, after: change.sentence, note: null };
     case "move_responsibility":
-      return { before: null, after: change.fromSentence, note: change.fromAreaName ? `Moved from ${change.fromAreaName}` : "Moved here" };
+      return { before: null, after: change.fromSentence, note: change.fromAreaName ? `从 ${change.fromAreaName} 移入` : "移入此处" };
     case "remove_responsibility":
-      return { before: change.fromSentence, after: null, note: "Let go" };
+      return { before: change.fromSentence, after: null, note: "已解除" };
   }
 }
 
@@ -148,15 +148,15 @@ export function dashboardVersionWho(
   version: Pick<ResponsibilityDashboardVersionSummary, "cause" | "actorAgentId"> & { interactionId?: string | null },
   agentName: (id: string) => string | undefined,
 ): string {
-  if (version.cause === "restore") return "Restored";
-  if (version.cause === "person") return "You";
-  const name = (version.actorAgentId ? agentName(version.actorAgentId) : undefined) ?? "An agent";
-  return version.interactionId === null ? `${name}, for you` : name;
+  if (version.cause === "restore") return "已恢复";
+  if (version.cause === "person") return "你";
+  const name = (version.actorAgentId ? agentName(version.actorAgentId) : undefined) ?? "某个 Agent";
+  return version.interactionId === null ? `${name}（代你执行）` : name;
 }
 
 /** The line the Dashboard shows right after a change, beside Undo. */
 export function dashboardChangeLine(version: Pick<ResponsibilityDashboardVersionSummary, "cause" | "summary">): string {
-  if (version.cause === "restore") return "Restored an earlier version.";
+  if (version.cause === "restore") return "恢复了较早的版本。";
   return `${version.summary}.`;
 }
 

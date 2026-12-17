@@ -29,15 +29,15 @@ export type DurableAutosaveResult =
 export function autosaveLabel(status: DurableAutosaveStatus, error: ErrorDescription | null): string | null {
   switch (status) {
     case "saving":
-      return "Saving…";
+      return "正在保存…";
     case "saved":
-      return "Saved";
+      return "已保存";
     case "waiting":
-      return "Will save when reconnected";
+      return "重新连接后将保存";
     case "stalled":
-      return "Automatic saving paused";
+      return "自动保存已暂停";
     case "error":
-      return error ? `Couldn't save (${error.body.replace(/\.$/, "")})` : "Couldn't save";
+      return error ? `无法保存（${error.body.replace(/。$/, "")}）` : "无法保存";
     default:
       return null;
   }

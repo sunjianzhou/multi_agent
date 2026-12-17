@@ -68,7 +68,7 @@ export function parseSwarmCommand(value: string): { request: string } | null {
 /** A swarm runs on the agent's configured model; a per-message model or effort choice cannot apply. */
 export function swarmRunSettingsRefusal(settings: { model: string | null; effort: string | null; fast: boolean } | null | undefined): string | null {
   return settings && (settings.model || settings.effort || settings.fast)
-    ? "Swarm uses the agent's configured model. Clear the model and effort choices for this message, then send /swarm."
+    ? "Swarm 使用 Agent 配置的模型。请清除此消息的模型和思考强度选择，然后发送 /swarm。"
     : null;
 }
 

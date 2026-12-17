@@ -48,7 +48,7 @@ describe("contextual project GitHub consent", () => {
     const accept = vi.fn(); const view = await render(<ProjectGitAuthorizationRequestCard interaction={interaction} onAccept={accept} />);
     try {
       await waitForGrant(view.container);
-      const button = [...view.container.querySelectorAll("button")].find(button => button.textContent === "Authorize and continue")!;
+      const button = [...view.container.querySelectorAll("button")].find(button => button.textContent === "授权并继续")!;
       expect(button.disabled).toBe(true);
       const select = view.container.querySelector("select")!;
       await act(async () => { select.value = "grant"; select.dispatchEvent(new Event("change", { bubbles: true })); });
@@ -219,11 +219,11 @@ describe("contextual project GitHub consent", () => {
       await waitForGrant(view.container);
       const select = view.container.querySelector("select")!;
       await act(async () => { select.value = "grant"; select.dispatchEvent(new Event("change", { bubbles: true })); });
-      const button = [...view.container.querySelectorAll("button")].find(button => button.textContent === "Authorize and continue")!;
+      const button = [...view.container.querySelectorAll("button")].find(button => button.textContent === "授权并继续")!;
       await act(async () => button.click());
       expect(view.container.querySelector('[role="alert"]')?.textContent).toContain("Select your own");
       expect(button.disabled).toBe(false);
-      expect(view.container.textContent).not.toContain("GitHub access authorized");
+      expect(view.container.textContent).not.toContain("GitHub 访问已授权");
     } finally { await view.cleanup(); }
   });
   it("does not fetch personal connection choices for a reader who cannot approve", async () => {

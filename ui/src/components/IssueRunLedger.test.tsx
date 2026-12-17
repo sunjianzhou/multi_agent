@@ -94,10 +94,10 @@ describe("IssueRunLedgerContent self-healed retry folding", () => {
 
     expect(container.textContent).toContain("winner00");
     expect(container.textContent).not.toContain("failed00");
-    expect(container.textContent).toContain("Recovered after 1 automatic retry");
+    expect(container.textContent).toContain("经过 1 次自动重试后恢复");
 
     const toggle = Array.from(container.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Recovered after 1 automatic retry"),
+      button.textContent?.includes("经过 1 次自动重试后恢复"),
     );
     expect(toggle).toBeDefined();
     flushSync(() => toggle!.click());
@@ -121,7 +121,7 @@ describe("IssueRunLedgerContent self-healed retry folding", () => {
       />,
     );
     expect(unhealed.textContent).toContain("realerr0");
-    expect(unhealed.textContent).toContain("Failed");
+    expect(unhealed.textContent).toContain("失败");
 
     const retrying = render(
       <IssueRunLedgerContent
@@ -148,13 +148,13 @@ describe("IssueRunLedgerContent self-healed retry folding", () => {
         agentMap={agentMap}
       />,
     );
-    expect(retrying.textContent).toContain("Retry pending");
-    expect(retrying.textContent).not.toContain("Failed");
+    expect(retrying.textContent).toContain("等待重试");
+    expect(retrying.textContent).not.toContain("失败");
 
     const notice = render(
       <RecoveredAttemptNotice winnerRunId="winner00-1111-2222-3333-444444444444" agentRouteId="codie" />,
     );
-    expect(notice.textContent).toContain("Recovered automatically in run winner00");
+    expect(notice.textContent).toContain("已自动恢复 运行 winner00");
     expect(notice.querySelector('a[href="/agents/codie/runs/winner00-1111-2222-3333-444444444444"]')).not.toBeNull();
   });
 
@@ -234,10 +234,10 @@ describe("IssueRunLedgerContent self-healed retry folding", () => {
     );
     const leftPane = deepLinked.querySelector(".w-72")!;
     expect(leftPane.textContent).toContain("failed00");
-    expect(deepLinked.textContent).toContain("Recovered automatically in run winner00");
+    expect(deepLinked.textContent).toContain("已自动恢复 运行 winner00");
 
     const hideButton = Array.from(leftPane.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Hide attempts"),
+      button.textContent?.includes("隐藏尝试"),
     );
     expect(hideButton).toBeDefined();
     flushSync(() => hideButton!.click());
@@ -336,7 +336,7 @@ describe("IssueRunLedgerContent self-healed retry folding", () => {
       />,
     );
 
-    expect(container.textContent).toContain("Recovered after 1 automatic retry");
-    expect(container.textContent).toContain("older items not shown");
+    expect(container.textContent).toContain("经过 1 次自动重试后恢复");
+    expect(container.textContent).toContain("条更早的记录未显示");
   });
 });

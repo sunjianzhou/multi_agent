@@ -47,7 +47,7 @@ export function PropertyPicker({
       <button
         type="button"
         className={cn(btnCn, "shrink-0")}
-        aria-label={`Edit ${label.toLowerCase()}`}
+        aria-label={`编辑${label}`}
         aria-expanded={open}
         onClick={inline ? () => onOpenChange(!open) : undefined}
       >

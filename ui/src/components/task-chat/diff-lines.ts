@@ -38,5 +38,5 @@ export function hunkLabel(text: string): string {
   const match = text.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@ ?(.*)$/);
   if (!match) return text;
   const context = match[2]?.trim();
-  return context ? `Line ${match[1]} · ${context}` : `Line ${match[1]}`;
+  return context ? `第 ${match[1]} 行 · ${context}` : `第 ${match[1]} 行`;
 }

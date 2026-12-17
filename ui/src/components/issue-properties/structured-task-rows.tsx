@@ -118,18 +118,18 @@ function readCachedIssueComments(
 export function formatLeaseRemaining(remainingMs: number): string {
   const totalSeconds = Math.max(1, Math.ceil(remainingMs / 1000));
   if (totalSeconds < 60) {
-    return `${totalSeconds}s left`;
+    return `剩余 ${totalSeconds} 秒`;
   }
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
   if (minutes < 60) {
     return seconds > 0 && minutes < 10
-      ? `${minutes}m ${seconds}s left`
-      : `${minutes}m left`;
+      ? `剩余 ${minutes} 分 ${seconds} 秒`
+      : `剩余 ${minutes} 分钟`;
   }
   const hours = Math.floor(minutes / 60);
   const remMinutes = minutes % 60;
-  return remMinutes > 0 ? `${hours}h ${remMinutes}m left` : `${hours}h left`;
+  return remMinutes > 0 ? `剩余 ${hours} 小时 ${remMinutes} 分钟` : `剩余 ${hours} 小时`;
 }
 
 export function IssueChannelRow({
@@ -143,7 +143,7 @@ export function IssueChannelRow({
   }
 
   return (
-    <PropertyRow label="Channel">
+    <PropertyRow label="频道">
       <Badge
         variant="outline"
         data-testid="issue-channel-provenance"
@@ -225,11 +225,11 @@ export function IssueKvLabelsRow({
     } catch (err) {
       setLabelsState(previous);
       if (err instanceof ApiError && err.status === 409) {
-        setErrorMessage("Key-value changed concurrently. Refresh and retry.");
+        setErrorMessage("键值已被并发修改，请刷新后重试。");
       } else if (err instanceof Error && err.message) {
         setErrorMessage(err.message);
       } else {
-        setErrorMessage("Unable to update key-values.");
+        setErrorMessage("无法更新键值。");
       }
       return false;
     } finally {
@@ -253,15 +253,15 @@ export function IssueKvLabelsRow({
     const key = newKey.trim();
     const value = newValue.trim();
     if (!isValidKvLabelKey(key)) {
-      setErrorMessage("Key must use lowercase letters, numbers, '.', '_', or '-'.");
+      setErrorMessage("Key 只能包含小写字母、数字、'.'、'_' 或 '-'。");
       return;
     }
     if (isReservedKvLabelKey(key)) {
-      setErrorMessage("Keys starting with 'paperclip.' are reserved.");
+      setErrorMessage("以 'paperclip.' 开头的 Key 为保留字段。");
       return;
     }
     if (!isValidKvLabelValue(value)) {
-      setErrorMessage("Value must be non-empty and at most 256 bytes.");
+      setErrorMessage("Value 不能为空，且不超过 256 字节。");
       return;
     }
     const existingValue = Object.prototype.hasOwnProperty.call(labelsState, key)
@@ -295,7 +295,7 @@ export function IssueKvLabelsRow({
       return;
     }
     if (!isValidKvLabelValue(nextValue)) {
-      setErrorMessage("Value must be non-empty and at most 256 bytes.");
+      setErrorMessage("Value 不能为空，且不超过 256 字节。");
       return;
     }
     const next = { ...labelsState, [key]: nextValue };
@@ -340,7 +340,7 @@ export function IssueKvLabelsRow({
   }
 
   return (
-    <PropertyRow label="Key-values" wrap>
+    <PropertyRow label="键值" wrap>
       <div
         className="flex w-full min-w-0 flex-col items-start gap-1.5"
         data-testid="issue-kv-labels-row"
@@ -360,7 +360,7 @@ export function IssueKvLabelsRow({
                     <span className="shrink-0 text-muted-foreground">{key}=</span>
                     <input
                       type="text"
-                      aria-label={`Value for ${key}`}
+                      aria-label={`${key} 的值`}
                       value={editingValue}
                       onChange={(e) => setEditingValue(e.target.value)}
                       onKeyDown={(e) => {
@@ -379,7 +379,7 @@ export function IssueKvLabelsRow({
                     />
                     <button
                       type="button"
-                      aria-label={`Save ${key}`}
+                      aria-label={`保存 ${key}`}
                       disabled={saving}
                       onClick={() => void handleEditSave(key)}
                       className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
@@ -388,7 +388,7 @@ export function IssueKvLabelsRow({
                     </button>
                     <button
                       type="button"
-                      aria-label={`Cancel editing ${key}`}
+                      aria-label={`取消编辑 ${key}`}
                       onClick={() => {
                         setEditingKey(null);
                         setErrorMessage(null);
@@ -417,7 +417,7 @@ export function IssueKvLabelsRow({
                         setEditingValue(value);
                       }}
                       className="inline-flex max-w-full min-w-0 flex-wrap items-baseline gap-0.5 text-left hover:underline disabled:opacity-50"
-                      aria-label={`Edit ${key} key-value`}
+                      aria-label={`编辑 ${key} 键值`}
                     >
                       <span className="break-all text-muted-foreground">{key}</span>
                       <span className="text-muted-foreground/70">=</span>
@@ -435,7 +435,7 @@ export function IssueKvLabelsRow({
                       type="button"
                       disabled={saving}
                       onClick={() => void handleDelete(key)}
-                      aria-label={`Remove ${key} key-value`}
+                      aria-label={`移除 ${key} 键值`}
                       className="ml-0.5 rounded p-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
                     >
                       <X className="h-2.5 w-2.5" aria-hidden="true" />
@@ -451,7 +451,7 @@ export function IssueKvLabelsRow({
                   setErrorMessage(null);
                   setAdding(true);
                 }}
-                aria-label="Add key-value"
+                aria-label="添加键值"
                 className="inline-flex items-center gap-0.5 rounded-sm border border-dashed border-border px-1.5 py-0.5 font-mono text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
               >
                 <Plus className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -466,8 +466,8 @@ export function IssueKvLabelsRow({
             <div className="flex items-center gap-1">
               <input
                 type="text"
-                aria-label="Key"
-                placeholder="key"
+                aria-label="键"
+                placeholder="键"
                 value={newKey}
                 onChange={(e) => handleKeyInputChange(e.target.value)}
                 onKeyDown={(e) => {
@@ -487,8 +487,8 @@ export function IssueKvLabelsRow({
               <span className="font-mono text-xs text-muted-foreground">=</span>
               <input
                 type="text"
-                aria-label="Value"
-                placeholder="value"
+                aria-label="值"
+                placeholder="值"
                 value={newValue}
                 onChange={(e) => setNewValue(e.target.value)}
                 onKeyDown={(e) => {
@@ -516,7 +516,7 @@ export function IssueKvLabelsRow({
                 }}
                 className="rounded-sm px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent/50 hover:text-foreground"
               >
-                Cancel
+                取消
               </button>
               <button
                 type="button"
@@ -524,7 +524,7 @@ export function IssueKvLabelsRow({
                 onClick={() => void handleAddSubmit()}
                 className="rounded-sm border border-border bg-background px-2 py-0.5 text-xs font-medium text-foreground hover:bg-accent/50 disabled:opacity-50"
               >
-                Save
+                保存
               </button>
             </div>
           </div>
@@ -632,14 +632,14 @@ export function IssueClaimLeaseRow({
         ? formatLeaseRemaining(validExpiresAtMs - effectiveNow)
         : null;
     const summaryParts = [
-      holder ? `Claimed by ${holder}` : "Claimed",
-      `epoch ${Math.max(1, epoch)}`,
+      holder ? `${holder} 已认领` : "已认领",
+      `轮次 ${Math.max(1, epoch)}`,
       ...(remainingText ? [remainingText] : []),
     ];
     const summary = summaryParts.join(" · ");
 
     return (
-      <PropertyRow label="Lease" wrap>
+      <PropertyRow label="租约" wrap>
         <span
           data-testid="issue-claim-lease"
           data-lease-state="active"
@@ -660,11 +660,11 @@ export function IssueClaimLeaseRow({
   if (isTerminal) {
     if (!holder) return null;
     const terminalSummary = [
-      `Released (${holder})`,
-      ...(epoch > 0 ? [`epoch ${epoch}`] : []),
+      `已释放（${holder}）`,
+      ...(epoch > 0 ? [`轮次 ${epoch}`] : []),
     ].join(" · ");
     return (
-      <PropertyRow label="Lease">
+      <PropertyRow label="租约">
         <span
           data-testid="issue-claim-lease"
           data-lease-state="released"
@@ -679,13 +679,13 @@ export function IssueClaimLeaseRow({
 
   const displayAttempt = Math.max(1, attemptCount || epoch || 1);
   const expiredSummary = [
-    "Expired",
+    "已过期",
     ...(holder ? [holder] : []),
-    `attempt ${displayAttempt}`,
+    `第 ${displayAttempt} 次尝试`,
   ].join(" · ");
 
   return (
-    <PropertyRow label="Lease" wrap>
+    <PropertyRow label="租约" wrap>
       <span
         data-testid="issue-claim-lease"
         data-lease-state="expired"
@@ -779,7 +779,7 @@ export function IssueResultSchemaRow({
   });
 
   return (
-    <PropertyRow label="Result schema" wrap>
+    <PropertyRow label="结果结构" wrap>
       <div
         data-testid="issue-result-schema"
         className="flex flex-wrap items-center gap-1.5"
@@ -798,10 +798,10 @@ export function IssueResultSchemaRow({
             style={scStyle("--status-task-done")}
           >
             <CheckCircle2 className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-            Matched
+            已匹配
           </Badge>
         ) : matchState === "unverified" ? (
-          <span className="text-xs text-muted-foreground">Scan limit reached</span>
+          <span className="text-xs text-muted-foreground">已达扫描上限</span>
         ) : issue.status === "done" ? (
           <Badge
             variant="outline"
@@ -809,10 +809,10 @@ export function IssueResultSchemaRow({
             style={scStyle("--status-task-todo")}
           >
             <AlertCircle className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-            Missing block
+            缺少结果块
           </Badge>
         ) : (
-          <span className="text-xs text-muted-foreground">Awaiting result</span>
+          <span className="text-xs text-muted-foreground">等待结果</span>
         )}
       </div>
     </PropertyRow>
@@ -841,7 +841,7 @@ export function IssueProfileAttributionRow({
     : null;
 
   return (
-    <PropertyRow label="Originating" wrap>
+    <PropertyRow label="来源画像" wrap>
       <span
         data-testid="issue-created-by-profile"
         className="inline-flex min-w-0 flex-wrap items-center gap-1.5"
@@ -851,7 +851,7 @@ export function IssueProfileAttributionRow({
         </span>
         {humanLabel ? (
           <span className="truncate text-xs text-muted-foreground">
-            via {humanLabel}
+            经由 {humanLabel}
           </span>
         ) : (
           <Badge
@@ -859,7 +859,7 @@ export function IssueProfileAttributionRow({
             className="gap-1 px-1.5 py-0 font-mono text-(length:--text-nano) font-normal text-muted-foreground"
           >
             <Terminal className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-            (profile)
+            （画像）
           </Badge>
         )}
       </span>

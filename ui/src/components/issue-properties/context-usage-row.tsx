@@ -37,7 +37,7 @@ export function contextCompactState(
   if (!compaction) return null;
   if (requesting || compaction.status === "pending") return { status: "pending" };
   if (compaction.status === "unavailable") {
-    return { status: "unavailable", reason: compaction.reason ?? "Compaction is unavailable right now." };
+    return { status: "unavailable", reason: compaction.reason ?? "当前无法压缩上下文。" };
   }
   return { status: "available", onCompact };
 }
@@ -83,8 +83,8 @@ export function IssueContextUsageRow({
     },
     onError: (error) => {
       toast?.pushToast({
-        title: "Could not compact the context",
-        body: error instanceof Error ? error.message : "Try again in a moment.",
+        title: "无法压缩上下文",
+        body: error instanceof Error ? error.message : "请稍后重试。",
         tone: "error",
       });
     },
@@ -104,7 +104,7 @@ export function IssueContextUsageRow({
 
   if (view.data) {
     return (
-      <PropertyRow label="Context">
+      <PropertyRow label="上下文">
         <ContextUsageMeter
           usage={contextUsageFromIssue(view.data)}
           compact={contextCompactState(view.data.compaction, compact.isPending, () => compact.mutate())}
@@ -114,11 +114,11 @@ export function IssueContextUsageRow({
   }
   if (view.kind !== "error") return null;
   return (
-    <PropertyRow label="Context">
+    <PropertyRow label="上下文">
       <QueryErrorState
         error={view.error}
         size="inline"
-        action="load the context window"
+        action="加载上下文窗口"
         onRetry={view.retry}
         retrying={view.isFetching}
       />

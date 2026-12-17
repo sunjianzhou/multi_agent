@@ -1376,7 +1376,7 @@ describe("context compaction", () => {
     ]);
     const items = transcriptToTaskChatItems(transcript, { runId: RUN_ID, agentName: "Claude", running: false });
     const flat = JSON.stringify(items);
-    expect(flat).toContain('"label":"Context compacted"');
+    expect(flat).toContain('"label":"上下文已压缩"');
     expect(flat).not.toContain("tokens");
   });
 });

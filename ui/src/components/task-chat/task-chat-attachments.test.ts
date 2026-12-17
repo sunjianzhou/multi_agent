@@ -16,12 +16,12 @@ describe("fileKindForName", () => {
     expect(fileKindForName("report.pdf").label).toBe("PDF");
     expect(fileKindForName("data.csv").label).toBe("CSV");
     expect(fileKindForName("bundle.zip").label).toBe("ZIP");
-    expect(fileKindForName("script.ts").label).toBe("Code");
+    expect(fileKindForName("script.ts").label).toBe("代码");
   });
 
   it("falls back to File for unknown or missing extensions", () => {
-    expect(fileKindForName("mystery.xyz").label).toBe("File");
-    expect(fileKindForName("README").label).toBe("File");
+    expect(fileKindForName("mystery.xyz").label).toBe("文件");
+    expect(fileKindForName("README").label).toBe("文件");
   });
 });
 

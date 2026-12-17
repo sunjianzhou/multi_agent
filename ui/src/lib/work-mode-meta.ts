@@ -45,21 +45,21 @@ export function workModeMetaList(): WorkModeMeta[] {
   return [
     {
       value: "standard",
-      label: "Auto mode",
+      label: "自动模式",
       icon: Hammer,
       tone: "neutral",
       classes: STANDARD_CLASSES,
     },
     {
       value: "planning",
-      label: "Plan mode",
+      label: "计划模式",
       icon: ClipboardList,
       tone: "planning",
       classes: PLANNING_CLASSES,
     },
     {
       value: "ask",
-      label: "Ask mode",
+      label: "问答模式",
       icon: MessageCircleQuestion,
       tone: "ask",
       classes: ASK_CLASSES,
@@ -80,10 +80,10 @@ export function nextWorkMode(mode: IssueWorkMode): IssueWorkMode {
 
 export function titleForPendingWorkMode(mode: IssueWorkMode): string {
   if (mode === "ask") {
-    return "Ask mode for this submission. Click to change. The responsible will answer in this thread; no implementation work.";
+    return "本次提交使用问答模式。点击切换。负责人会在此对话中回答，不进行实现工作。";
   }
   if (mode === "planning") {
-    return "Plan mode is on for this submission. Click to change.";
+    return "本次提交已开启计划模式。点击切换。";
   }
-  return "Auto mode for this submission. Click to change.";
+  return "本次提交使用自动模式。点击切换。";
 }

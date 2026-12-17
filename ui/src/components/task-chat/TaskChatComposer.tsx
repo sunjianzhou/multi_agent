@@ -275,17 +275,17 @@ function AssigneeIdentityAvatar({
 /** v7 per-mode placeholder copy; `{agent}` is the pending assignee's name. */
 function modePlaceholder(mode: IssueWorkMode, agentName: string, mobile: boolean): string {
   if (mobile) {
-    if (mode === "planning") return `Plan with ${agentName}…`;
-    if (mode === "ask") return `Ask ${agentName}…`;
-    return `Work with ${agentName}`;
+    if (mode === "planning") return `与 ${agentName} 一起规划…`;
+    if (mode === "ask") return `向 ${agentName} 提问…`;
+    return `与 ${agentName} 协作`;
   }
   switch (mode) {
     case "planning":
-      return `Plan with ${agentName} — shapes the plan doc, no code changes…`;
+      return `与 ${agentName} 一起规划——只编写计划文档，不改动代码…`;
     case "ask":
-      return `Ask ${agentName} a question — read-only, nothing runs…`;
+      return `向 ${agentName} 提问——只读，不会运行任何内容…`;
     default:
-      return `Work with ${agentName}`;
+      return `与 ${agentName} 协作`;
   }
 }
 
@@ -640,18 +640,18 @@ export function TaskChatComposer({
     antigravitySwarmAvailable(modelAgents?.get(assigneeValue.slice(6)), swarmSetting, pendingMode) &&
     Boolean(parseSwarmCommand(body)?.request);
   const assigneeLabel =
-    reassignOptions?.find((o) => o.id === assigneeValue)?.label ?? "Unassigned";
+    reassignOptions?.find((o) => o.id === assigneeValue)?.label ?? "未分配";
   const assigneeName =
-    assigneeLabel === "Unassigned" ? "the agent" : assigneeLabel;
+    assigneeLabel === "未分配" ? "该 Agent" : assigneeLabel;
   const effectivePlaceholder = queuedEdit
-    ? "Edit queued message…"
+    ? "编辑排队消息…"
     : (placeholder ?? modePlaceholder(pendingMode, assigneeName, mobile));
   const planCommandOption: ActionCommandOption = {
     id: "action:plan",
     kind: "action",
     command: "plan",
-    name: "Plan",
-    description: "Plan before acting. Nothing changes until you accept the plan.",
+    name: "计划",
+    description: "先计划再行动。接受计划前不会做任何更改。",
     aliases: ["plan", "planning"],
   };
   const goalUnavailable = runnerGoalCapability?.availability !== "available";
@@ -659,16 +659,16 @@ export function TaskChatComposer({
     id: "action:goal",
     kind: "action",
     command: "goal",
-    name: "Goal",
+    name: "目标",
     description:
       !runnerGoalCapability || runnerGoalCapability.verified === false
-        ? "Support will be verified when the session starts."
-        : "Pursue work across turns.",
+        ? "会话开始时会验证是否支持。"
+        : "跨多轮持续推进工作。",
     aliases: ["goal", "pursue", "continue"],
     disabled: goalUnavailable && runnerGoalCapability !== null,
     disabledReason:
       runnerGoalCapability?.reason ??
-      "Session goals are unsupported by this agent.",
+      "此 Agent 不支持会话目标。",
   };
 
   function updatePendingAssignee(value: string | null) {
@@ -707,9 +707,9 @@ export function TaskChatComposer({
       const url = onAttachImage
         ? attachment?.contentPath
         : await onImageUpload?.(file);
-      if (!url) throw new Error("Upload did not return a file URL");
+      if (!url) throw new Error("上传未返回文件 URL");
       if (!attachmentsRef.current.some((item) => item.id === id))
-        throw new Error("Attachment was removed");
+        throw new Error("附件已被移除");
       setAttachments((prev) =>
         prev.map((item) =>
           item.id === id
@@ -730,7 +730,7 @@ export function TaskChatComposer({
             ? {
                 ...item,
                 status: "error",
-                error: describeError(err, { action: "upload the file" }).body,
+                error: describeError(err, { action: "上传文件" }).body,
                 file,
               }
             : item,
@@ -755,7 +755,7 @@ export function TaskChatComposer({
               ? {
                   ...item,
                   status: "error",
-                  error: "This file type cannot be attached here",
+                  error: "此处无法附加此类型的文件",
                 }
               : item,
           ),
@@ -764,7 +764,7 @@ export function TaskChatComposer({
       }
       const attachment = await onAttachImage(file);
       if (!attachment?.contentPath)
-        throw new Error("Upload did not return a file URL");
+        throw new Error("上传未返回文件 URL");
       const name = attachment?.originalFilename ?? file.name;
       setAttachments((prev) =>
         prev.map((item) =>
@@ -786,7 +786,7 @@ export function TaskChatComposer({
             ? {
                 ...item,
                 status: "error",
-                error: describeError(err, { action: "upload the file" }).body,
+                error: describeError(err, { action: "上传文件" }).body,
                 file,
               }
             : item,
@@ -909,7 +909,7 @@ export function TaskChatComposer({
     if (creation) {
       // A swarm is started from a comment on an existing task; never create an ordinary task from it.
       if (parseSwarmCommand(bodyRef.current)) {
-        setActionError("Create the task first, then send /swarm in a comment on it.");
+        setActionError("请先创建任务，然后在任务评论中发送 /swarm。");
         return;
       }
       // Only a composer that offers Plan mode reads /plan; elsewhere it stays text.
@@ -929,7 +929,7 @@ export function TaskChatComposer({
       try {
         await creation.onSubmit(plan.kind === "send" ? plan.text : bodyRef.current, plan.kind === "send" ? "planning" : pendingMode, runSettings);
       } catch (error) {
-        setActionError(describeError(error, { action: "create the task" }).body);
+        setActionError(describeError(error, { action: "创建任务" }).body);
       } finally {
         submittingRef.current = false;
         setSubmitting(false);
@@ -963,11 +963,11 @@ export function TaskChatComposer({
     // A queued edit keeps its exact text; everywhere else a leading /swarm is a request.
     const swarmCommand = queuedEdit ? null : parseSwarmCommand(submittedBody);
     if (swarmCommand && !swarmCommand.request) {
-      setActionError("Write what the swarm should do after /swarm.");
+      setActionError("请在 /swarm 后说明 swarm 要做什么。");
       return;
     }
     if (swarmCommand && swarmCommand.request.length > SWARM_REQUEST_MAX_CHARS) {
-      setActionError(`This swarm request is too long. Keep what follows /swarm under ${SWARM_REQUEST_MAX_CHARS.toLocaleString("en-US")} characters.`);
+      setActionError(`此 swarm 请求过长，/swarm 之后的内容请控制在 ${SWARM_REQUEST_MAX_CHARS.toLocaleString("en-US")} 个字符以内。`);
       return;
     }
     const swarmSettingsRefusal = swarmCommand ? swarmRunSettingsRefusal(runSettings) : null;
@@ -976,7 +976,7 @@ export function TaskChatComposer({
       return;
     }
     if (swarmCommand && showAssignee && assigneeValue !== currentAssigneeValue) {
-      setActionError("Send /swarm without changing the assignee.");
+      setActionError("发送 /swarm 时请不要更改负责人。");
       return;
     }
     const trimmed = swarmCommand ? swarmCommand.request : planCommand.kind === "send" ? planCommand.text : submittedBody.trim();
@@ -984,7 +984,7 @@ export function TaskChatComposer({
       ? ({ matched: false } as const)
       : parseRunnerGoalCommand(submittedBody);
     if (goalCommand.matched && conversationMode) {
-      setActionError("Create a separate task for work that needs an ongoing execution goal.");
+      setActionError("如需持续的长期执行目标，请单独创建任务。");
       return;
     }
     if (goalCommand.matched) {
@@ -993,13 +993,13 @@ export function TaskChatComposer({
         return;
       }
       if (attachmentsRef.current.length > 0) {
-        setActionError("Remove attachments before using /goal.");
+        setActionError("使用 /goal 前请先移除附件。");
         return;
       }
       if (!onRunnerGoalCommand) {
         setActionError(
           runnerGoalCapability?.reason ??
-            "Session goals are unsupported by this agent.",
+            "此 Agent 不支持会话目标。",
         );
         return;
       }
@@ -1009,7 +1009,7 @@ export function TaskChatComposer({
       ) {
         setActionError(
           runnerGoalCapability.reason ??
-            "Session goals are unsupported by this agent.",
+            "此 Agent 不支持会话目标。",
         );
         return;
       }
@@ -1019,7 +1019,7 @@ export function TaskChatComposer({
         if (hasReassignment && goalCommand.command.action !== "focus") {
           const reassignment = parseAssigneeValue(assigneeValue);
           if (!reassignment?.assigneeAgentId || !onRunnerGoalReassign) {
-            setActionError("Select an agent before starting a session goal.");
+            setActionError("启动会话目标前请先选择 Agent。");
             return;
           }
           await onRunnerGoalReassign(reassignment);
@@ -1037,7 +1037,7 @@ export function TaskChatComposer({
         setActionError(
           error instanceof Error
             ? error.message
-            : "The goal action could not be applied.",
+            : "无法应用目标操作。",
         );
       }
       return;
@@ -1303,7 +1303,7 @@ export function TaskChatComposer({
       setTakeoverError(
         cause instanceof Error
           ? cause.message
-          : "This request could not be skipped.",
+          : "无法跳过此请求。",
       );
     });
   }
@@ -1319,7 +1319,7 @@ export function TaskChatComposer({
       {takeoverBusy ? (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
       ) : null}
-      Skip
+      跳过
     </Button>
   ) : null;
 
@@ -1373,7 +1373,7 @@ export function TaskChatComposer({
               onWelcomeChoicesRevealed?.();
             }
           }}
-          aria-label={mobileSummary ? "Pending decision" : takeover.label}
+          aria-label={mobileSummary ? "待处理决策" : takeover.label}
         >
           <div
             ref={takeoverHeaderRef}
@@ -1389,7 +1389,7 @@ export function TaskChatComposer({
           >
             {(mobileSummary || scrubbedCompact) && <CircleHelp aria-hidden className={cn("shrink-0 text-muted-foreground", mobileSummary ? "size-5" : "size-4")} />}
             <div className="min-w-0 flex-1">
-              {mobileSummary && <div className="text-xs text-muted-foreground">Pending decision</div>}
+              {mobileSummary && <div className="text-xs text-muted-foreground">待处理决策</div>}
               {mobileSummary ? (
                 <div className="truncate text-sm font-medium">{takeover.label}</div>
               ) : !takeoverHeaderClaimed || scrubbedCompact ? (
@@ -1408,7 +1408,7 @@ export function TaskChatComposer({
             <div className="ml-auto flex shrink-0 items-center gap-1" onClick={scrubbedCompact ? (event) => event.stopPropagation() : undefined}>
               {takeover.pendingCount > 1 && !mobileSummary ? (
                 <Button type="button" size="sm" variant="ghost" className="h-7 px-2" onClick={takeover.onShowNext}>
-                  {takeover.pendingCount} pending
+                  {takeover.pendingCount} 个待处理
                 </Button>
               ) : null}
               <div ref={setTakeoverControlsSlot} className={cn("flex shrink-0 items-center", takeoverCompact && "hidden")} data-testid="task-chat-composer-takeover-controls-slot" />
@@ -1417,18 +1417,18 @@ export function TaskChatComposer({
                   aria-controls={takeoverBodyId}
                   aria-expanded={!takeoverCompact}
                   onClick={toggleTakeoverExpanded}>
-                  {takeoverCompact ? "See more" : "See less"}
+                  {takeoverCompact ? "展开更多" : "收起"}
                 </Button>
               ) : (
                 <Button type="button" size="icon-xs" variant="ghost" className="text-muted-foreground hover:text-foreground"
-                  aria-label={takeoverCompact ? `Expand ${takeover.label}` : `Collapse ${takeover.label}`}
+                  aria-label={takeoverCompact ? `展开 ${takeover.label}` : `收起 ${takeover.label}`}
                   aria-expanded={!takeoverCompact}
                   onClick={toggleTakeoverExpanded}>
                   {takeoverCompact ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
                 </Button>
               )}
               <Button type="button" size="icon-xs" variant="ghost" className="text-muted-foreground hover:text-foreground"
-                hidden={mobileSummary} aria-label={`Dismiss ${takeover.label}`} disabled={takeoverBusy} onClick={takeover.onDismiss}>
+                hidden={mobileSummary} aria-label={`关闭 ${takeover.label}`} disabled={takeoverBusy} onClick={takeover.onDismiss}>
                 <X aria-hidden />
               </Button>
             </div>
@@ -1463,7 +1463,7 @@ export function TaskChatComposer({
           className="flex h-11 min-w-0 items-center gap-2 px-2.5"
           data-testid="task-chat-composer-context"
           role="group"
-          aria-label="Task project and worktrees"
+          aria-label="任务项目与工作树"
         >
           {creation.contextBar}
         </TaskChatComposerBar>
@@ -1496,7 +1496,7 @@ export function TaskChatComposer({
         {uncertainSubmission ? (
           <PendingSendNotice
             className="mb-3"
-            noun="message"
+            noun="消息"
             persisted={Boolean(draftKey && loadDraftSubmission(draftKey)?.attemptId === uncertainSubmission.attemptId && replayableRequest(loadDraftSubmission(draftKey), draftOwner))}
             resending={autoResend.resending}
             stalled={autoResend.stalled}
@@ -1513,17 +1513,17 @@ export function TaskChatComposer({
         >
           <CircleHelp className="h-4 w-4 shrink-0" aria-hidden />
           <span className="min-w-0 flex-1 truncate">
-            {pendingTakeover?.label ?? takeover?.label ?? "Pending input"}
+            {pendingTakeover?.label ?? takeover?.label ?? "待处理输入"}
           </span>
           <span className="shrink-0 font-medium">
-            {pendingTakeover?.count ?? takeover?.pendingCount ?? 1} pending
+            {pendingTakeover?.count ?? takeover?.pendingCount ?? 1} 个待处理
           </span>
         </button>
       ) : null}
           {pause && conversationMode ? (
             <div className="space-y-2">
               <TaskChatPausedTakeover {...pause} hasDraft={Boolean(body.trim() || attachments.length)} />
-              <p className="text-xs text-muted-foreground">Send /new to start a fresh session and resume this conversation.</p>
+              <p className="text-xs text-muted-foreground">发送 /new 以开启新会话并恢复此对话。</p>
             </div>
           ) : null}
           <ComposerImageAttachments
@@ -1545,14 +1545,14 @@ export function TaskChatComposer({
               onChange={changeBody}
               placeholder={
                 disabled
-                  ? (disabledReason ?? "Composer disabled")
+                  ? (disabledReason ?? "输入框已禁用")
                   : effectivePlaceholder
               }
               readOnly={disabled || !!uncertainSubmission || Boolean(creation && (submitting || creation.readOnly))}
               mentions={mentions}
               actionCommands={conversationMode ? [{
-                id: "action:new", kind: "action", command: "new", name: "New session",
-                description: "Start fresh context here, preserving conversation history.", aliases: ["new"],
+                id: "action:new", kind: "action", command: "new", name: "新会话",
+                description: "在此开启全新上下文，保留对话历史。", aliases: ["new"],
                 disabled,
               }] : creation ? (onWorkModeChange ? [planCommandOption] : [])
                 // A queued edit keeps its exact text, so /plan cannot select Plan mode there.
@@ -1584,7 +1584,7 @@ export function TaskChatComposer({
                 variant="ghost"
                 size="icon-xs"
                 className="shrink-0 text-muted-foreground"
-                aria-label="Dismiss"
+                aria-label="关闭"
                 data-testid="task-chat-composer-error-dismiss"
                 onClick={() => setActionError(null)}
               >
@@ -1593,7 +1593,7 @@ export function TaskChatComposer({
             </div>
           ) : showSwarmHint ? (
             <p className="px-1 text-xs text-muted-foreground" data-testid="task-chat-swarm-hint">
-              Sends as a swarm: helpers work on this together in the task folder.
+              将作为 swarm 发送：协作者会在任务文件夹中共同处理。
             </p>
           ) : null}
 
@@ -1631,9 +1631,9 @@ export function TaskChatComposer({
                       </AttachmentTitle>
                       <AttachmentDescription className="max-w-48">
                         {attachment.status === "uploading"
-                          ? "Uploading…"
+                          ? "正在上传…"
                           : attachment.status === "error"
-                            ? (attachment.error ?? "Upload failed")
+                            ? (attachment.error ?? "上传失败")
                             : [kind.label, sizeLabel]
                                 .filter(Boolean)
                                 .join(" · ")}
@@ -1642,7 +1642,7 @@ export function TaskChatComposer({
                     <AttachmentActions>
                       {attachment.status === "error" && attachment.file ? (
                         <AttachmentAction
-                          aria-label={`Retry ${attachment.name}`}
+                          aria-label={`重试 ${attachment.name}`}
                           disabled={!!uncertainSubmission}
                           onClick={() => retryUpload(attachment)}
                         >
@@ -1650,7 +1650,7 @@ export function TaskChatComposer({
                         </AttachmentAction>
                       ) : null}
                       <AttachmentAction
-                        aria-label={`Remove ${attachment.name}`}
+                        aria-label={`移除 ${attachment.name}`}
                         disabled={!!uncertainSubmission}
                         onClick={() =>
                           setAttachments((prev) =>
@@ -1694,8 +1694,8 @@ export function TaskChatComposer({
             {queuedEdit ? (
               <span className="px-1 text-xs font-medium text-muted-foreground">
                 {queuedEdit.stale
-                  ? "Queued message changed"
-                  : "Editing queued message"}
+                  ? "排队消息已变更"
+                  : "正在编辑排队消息"}
               </span>
             ) : (
               <ComposerModeChip mode={pendingMode} onRemove={onWorkModeChange ? () => changeMode("standard") : undefined}
@@ -1734,11 +1734,11 @@ export function TaskChatComposer({
               <InlineEntitySelector
                 value={assigneeValue}
                 options={reassignOptions ?? []}
-                placeholder="Assignee"
-                mobileTitle="Select assignee"
-                noneLabel="No assignee"
-                searchPlaceholder="Search assignees…"
-                emptyMessage="No matches."
+                placeholder="负责人"
+                mobileTitle="选择负责人"
+                noneLabel="无负责人"
+                searchPlaceholder="搜索负责人…"
+                emptyMessage="没有匹配项。"
                 onChange={(value) => {
                   if (value && companyId) trackRecentAssigneeSelection(value, companyId);
                   updatePendingAssignee(value);
@@ -1788,7 +1788,7 @@ export function TaskChatComposer({
                 disabled={submitting}
                 className="h-8 shrink-0 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
               >
-                Cancel
+                取消
               </button>
             ) : null}
             {showSecondaryStop ? (
@@ -1818,28 +1818,28 @@ export function TaskChatComposer({
               title={
                 showStop
                   ? stopControl.stopping
-                    ? "Stopping…"
-                    : "Stop response"
+                    ? "正在停止…"
+                    : "停止回复"
                   : queuedEdit
                     ? queuedEdit.stale
-                      ? "Queue as new message"
-                      : "Save queued message"
+                      ? "作为新消息排队"
+                      : "保存排队消息"
                     : uploadPending
-                      ? "Waiting for upload to finish"
+                      ? "等待上传完成"
                       : uploadFailed
-                        ? "Remove the failed attachment to send"
-                        : `${creation?.submitLabel ?? "Send"} (${submitKey === "mod-enter" ? "⌘/Ctrl+Enter" : "Enter"})`
+                        ? "请移除失败的附件后再发送"
+                        : `${creation?.submitLabel ?? "发送"} (${submitKey === "mod-enter" ? "⌘/Ctrl+Enter" : "Enter"})`
               }
               aria-label={
                 showStop
                   ? stopControl.stopping
-                    ? "Stopping…"
-                    : "Stop"
+                    ? "正在停止…"
+                    : "停止"
                   : queuedEdit
                     ? queuedEdit.stale
-                      ? "Queue as new message"
-                      : "Save queued message"
-                    : creation?.submitLabel ?? "Send"
+                      ? "作为新消息排队"
+                      : "保存排队消息"
+                    : creation?.submitLabel ?? "发送"
               }
               aria-busy={submitting}
               className={cn(

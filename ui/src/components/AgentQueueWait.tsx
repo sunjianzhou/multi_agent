@@ -40,9 +40,9 @@ export function AgentQueueWait({
           <Link
             to={agentQueueConfigureHref(queue)}
             className="text-foreground/80 underline-offset-2 hover:text-foreground hover:underline"
-            aria-label={`Configure ${queue.agentName}'s concurrent run limit`}
+            aria-label={`配置 ${queue.agentName} 的并发运行上限`}
           >
-            Configure
+            配置
           </Link>
         </>
       ) : null}
@@ -52,7 +52,7 @@ export function AgentQueueWait({
 
 /** List-row form: one muted word, the full sentence on hover. */
 export function AgentQueueWaitChip({ queue }: { queue: ExecutionAgentQueue | null }) {
-  const title = queue ? agentQueueWaitParts(queue).join(" · ") : "Waiting to start";
+  const title = queue ? agentQueueWaitParts(queue).join(" · ") : "等待开始";
   return (
     <span
       className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground"
@@ -61,7 +61,7 @@ export function AgentQueueWaitChip({ queue }: { queue: ExecutionAgentQueue | nul
       data-testid="agent-queue-wait-chip"
     >
       <Hourglass className="size-3" aria-hidden="true" />
-      Waiting
+      等待中
     </span>
   );
 }

@@ -10,7 +10,7 @@ export interface SourceResolvedFoldBadgeProps {
 
 export function SourceResolvedFoldBadge({
   className,
-  title = "System folded this run as a source-resolved false positive.",
+  title = "系统将此运行归为源已解决的误报。",
   showIcon = true,
 }: SourceResolvedFoldBadgeProps) {
   return (
@@ -22,10 +22,10 @@ export function SourceResolvedFoldBadge({
         className,
       )}
       title={title}
-      aria-label="Source-resolved watchdog fold"
+      aria-label="源已解决看门狗归类"
     >
       {showIcon ? <Sparkles className="h-3 w-3 text-emerald-700 dark:text-emerald-300" aria-hidden /> : null}
-      Source-resolved
+      源已解决
     </span>
   );
 }

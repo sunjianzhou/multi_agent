@@ -95,11 +95,11 @@ export function buildMonitorSurfaceCopy(
   if (derived.source === "monitor" && areAutomaticMonitorChecksPaused({ status: issueStatus })) {
     const canCheckNow = canCheckIssueMonitorNow({ status: issueStatus }, derived.serviceName);
     const hint = canCheckNow
-      ? "This task is blocked. You can ask the agent to check now."
-      : "Resume this task to continue checking.";
+      ? "此任务已阻塞。你可以让 Agent 立即检查。"
+      : "恢复此任务以继续检查。";
     return {
-      bannerTitle: "Automatic checks paused",
-      stripTitle: "Automatic checks paused",
+      bannerTitle: "自动检查已暂停",
+      stripTitle: "自动检查已暂停",
       bannerMeta: [hint],
       stripMeta: [hint],
       tone: "info",
@@ -109,11 +109,11 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "environment_provider_wait") {
     return {
-      bannerTitle: "Waiting for the sandbox provider",
-      stripTitle: "Waiting for the sandbox provider",
-      bannerMeta: ["The sandbox provider is unavailable. Work continues automatically when it is back."],
-      stripMeta: ["Work continues automatically when the sandbox provider is back."],
-      stripHint: "You can keep sending instructions while the agent waits.",
+      bannerTitle: "正在等待沙箱服务商",
+      stripTitle: "正在等待沙箱服务商",
+      bannerMeta: ["沙箱服务商暂不可用。恢复后工作会自动继续。"],
+      stripMeta: ["沙箱服务商恢复后工作会自动继续。"],
+      stripHint: "Agent 等待期间你可以继续发送指令。",
       tone: "info",
       workspaceWait: true,
     };
@@ -121,11 +121,11 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "runtime_update_wait") {
     return {
-      bannerTitle: "Waiting for computer update",
-      stripTitle: "Waiting for computer update",
-      bannerMeta: ["The agent computer is applying an update. Work starts automatically when it finishes."],
-      stripMeta: ["Work starts automatically when the computer update finishes."],
-      stripHint: "You can keep sending instructions while the agent waits.",
+      bannerTitle: "正在等待计算机更新",
+      stripTitle: "正在等待计算机更新",
+      bannerMeta: ["Agent 计算机正在应用更新，完成后会自动开始工作。"],
+      stripMeta: ["计算机更新完成后会自动开始工作。"],
+      stripHint: "Agent 等待期间你可以继续发送指令。",
       tone: "info",
       workspaceWait: true,
     };
@@ -133,11 +133,11 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "runner_revision_wait") {
     return {
-      bannerTitle: "Waiting for Runner update",
-      stripTitle: "Waiting for Runner update",
-      bannerMeta: ["The remote Runner is updating to match this Paperclip version. Work starts automatically when it finishes."],
-      stripMeta: ["Work starts automatically when the Runner update finishes."],
-      stripHint: "You can keep sending instructions while the agent waits.",
+      bannerTitle: "正在等待 Runner 更新",
+      stripTitle: "正在等待 Runner 更新",
+      bannerMeta: ["远程 Runner 正在更新以匹配当前 Paperclip 版本，完成后会自动开始工作。"],
+      stripMeta: ["Runner 更新完成后会自动开始工作。"],
+      stripHint: "Agent 等待期间你可以继续发送指令。",
       tone: "info",
       workspaceWait: true,
     };
@@ -145,11 +145,11 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "workspace_busy") {
     return {
-      bannerTitle: "Waiting for workspace",
-      stripTitle: "Waiting for workspace",
-      bannerMeta: ["Another task is using this workspace. Work starts automatically when it is available."],
-      stripMeta: ["Work starts automatically when the workspace is available."],
-      stripHint: "You can keep sending instructions while the agent waits.",
+      bannerTitle: "正在等待工作区",
+      stripTitle: "正在等待工作区",
+      bannerMeta: ["另一个任务正在使用此工作区，可用后会自动开始工作。"],
+      stripMeta: ["工作区可用后会自动开始工作。"],
+      stripHint: "Agent 等待期间你可以继续发送指令。",
       tone: "info",
       workspaceWait: true,
     };
@@ -157,11 +157,11 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && derived.state !== "overdue" && scheduledRetryReason === "storage_unavailable_wait") {
     return {
-      bannerTitle: "Waiting for file storage",
-      stripTitle: "Waiting for file storage",
-      bannerMeta: ["File storage is temporarily unavailable. Work resumes automatically when it recovers."],
-      stripMeta: ["Work resumes automatically when file storage recovers."],
-      stripHint: "You can keep sending instructions while the agent waits.",
+      bannerTitle: "正在等待文件存储",
+      stripTitle: "正在等待文件存储",
+      bannerMeta: ["文件存储暂时不可用，恢复后会自动继续工作。"],
+      stripMeta: ["文件存储恢复后会自动继续工作。"],
+      stripHint: "Agent 等待期间你可以继续发送指令。",
       tone: "info",
       workspaceWait: true,
     };
@@ -169,11 +169,11 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && derived.state !== "overdue" && scheduledRetryReason === "ai_connection_busy") {
     return {
-      bannerTitle: "Waiting for AI connection",
-      stripTitle: "Waiting for AI connection",
-      bannerMeta: ["Another task is using this AI connection. Work starts automatically when it is free."],
-      stripMeta: ["Work starts automatically when the AI connection is free."],
-      stripHint: "You can keep sending instructions while the agent waits.",
+      bannerTitle: "正在等待 AI 连接",
+      stripTitle: "正在等待 AI 连接",
+      bannerMeta: ["另一个任务正在使用此 AI 连接，空闲后会自动开始工作。"],
+      stripMeta: ["AI 连接空闲后会自动开始工作。"],
+      stripHint: "Agent 等待期间你可以继续发送指令。",
       tone: "info",
       workspaceWait: true,
     };
@@ -181,11 +181,11 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && derived.state !== "overdue" && scheduledRetryReason === "agent_directory_wait") {
     return {
-      bannerTitle: "Waiting for agent files",
-      stripTitle: "Waiting for agent files",
-      bannerMeta: ["Another run is finishing up with this agent’s files. Work starts automatically when it is done."],
-      stripMeta: ["Work starts automatically when the agent’s files are ready."],
-      stripHint: "You can keep sending instructions while the agent waits.",
+      bannerTitle: "正在等待 Agent 文件",
+      stripTitle: "正在等待 Agent 文件",
+      bannerMeta: ["另一个运行正在结束并释放此 Agent 的文件，完成后会自动开始工作。"],
+      stripMeta: ["Agent 文件就绪后会自动开始工作。"],
+      stripHint: "Agent 等待期间你可以继续发送指令。",
       tone: "info",
       workspaceWait: true,
     };
@@ -193,10 +193,10 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && derived.state !== "overdue" && scheduledRetryReason === "interrupted_preparation") {
     return {
-      bannerTitle: "Restarting interrupted setup",
-      stripTitle: "Restarting interrupted setup",
-      bannerMeta: ["Task setup was interrupted before work started. Retrying automatically."],
-      stripMeta: ["Task setup was interrupted before work started. Retrying automatically."],
+      bannerTitle: "正在重启被中断的初始化",
+      stripTitle: "正在重启被中断的初始化",
+      bannerMeta: ["任务初始化在工作开始前被中断，正在自动重试。"],
+      stripMeta: ["任务初始化在工作开始前被中断，正在自动重试。"],
       tone: "info",
       workspaceWait: true,
     };
@@ -204,10 +204,10 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && derived.state !== "overdue" && scheduledRetryReason === "server_restart") {
     return {
-      bannerTitle: "Resuming after server update",
-      stripTitle: "Resuming after server update",
-      bannerMeta: ["The server updated before work finished. Resuming automatically."],
-      stripMeta: ["Work resumes automatically after the server update."],
+      bannerTitle: "服务器更新后继续",
+      stripTitle: "服务器更新后继续",
+      bannerMeta: ["服务器在工作完成前更新，正在自动继续。"],
+      stripMeta: ["服务器更新后会自动继续工作。"],
       tone: "info",
       workspaceWait: true,
     };
@@ -218,32 +218,32 @@ export function buildMonitorSurfaceCopy(
   const awaitingPullRequestReview = derived.source === "monitor" && derived.serviceName?.toLowerCase() === "github" && pendingPullRequestReviews > 0;
   if (awaitingPullRequestReview) {
     return {
-      bannerTitle: "Pull request review requested",
-      stripTitle: "Pull request review requested",
-      bannerMeta: [`Next check ${eta} · ${absolute} (your time)`],
-      stripMeta: [`Next check ${eta} · ${absolute}`],
-      stripHint: "Review on GitHub, then check status to have the agent verify the result.",
+      bannerTitle: "已请求 Pull Request 评审",
+      stripTitle: "已请求 Pull Request 评审",
+      bannerMeta: [`下次检查 ${eta} · ${absolute}（你的时间）`],
+      stripMeta: [`下次检查 ${eta} · ${absolute}`],
+      stripHint: "在 GitHub 上评审后，点击检查状态让 Agent 验证结果。",
       tone: derived.state === "overdue" ? "warning" : "info",
       pullRequestReview: true,
     };
   }
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "provider_limit_wait") {
     return {
-      bannerTitle: "Provider usage limit",
-      stripTitle: "Provider usage limit",
-      bannerMeta: [`Usage recheck ${eta} · ${absolute} (your time)`, "Work resumes when provider usage resets or the agent uses a different account."],
-      stripMeta: [`Usage recheck ${eta} · ${absolute}`],
-      stripHint: "Sending a reply checks usage again now. The agent starts as soon as usage is available.",
+      bannerTitle: "服务商用量上限",
+      stripTitle: "服务商用量上限",
+      bannerMeta: [`用量复查 ${eta} · ${absolute}（你的时间）`, "服务商用量重置或 Agent 切换账户后会自动继续工作。"],
+      stripMeta: [`用量复查 ${eta} · ${absolute}`],
+      stripHint: "发送回复会立即重新检查用量，用量可用后 Agent 会立即开始。",
       tone: "info",
     };
   }
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "ai_connection_pool_wait") {
     return {
-      bannerTitle: "Pool exhausted",
-      stripTitle: "Pool exhausted",
-      bannerMeta: [`Usage recheck ${eta} · ${absolute} (your time)`, "Tasks with a selected account keep it while waiting. Work resumes when usage permits or the agent uses a different account."],
-      stripMeta: [`Usage recheck ${eta} · ${absolute}`, "Tasks with a selected account keep it while waiting."],
-      stripHint: "Sending a reply checks usage again now. The agent starts as soon as usage is available.",
+      bannerTitle: "连接池已耗尽",
+      stripTitle: "连接池已耗尽",
+      bannerMeta: [`用量复查 ${eta} · ${absolute}（你的时间）`, "已选择账户的任务会保持该账户等待，用量允许或 Agent 切换账户后会自动继续。"],
+      stripMeta: [`用量复查 ${eta} · ${absolute}`, "已选择账户的任务会保持该账户等待。"],
+      stripHint: "发送回复会立即重新检查用量，用量可用后 Agent 会立即开始。",
       tone: "info",
     };
   }
@@ -256,26 +256,26 @@ export function buildMonitorSurfaceCopy(
   switch (derived.state) {
     case "scheduled":
     case "retrying":
-      bannerTitle = isScheduledRetryOnly ? `Agent resumes ${eta}` : `Waiting on monitor — resumes ${eta}`;
-      stripTitle = `Resumes ${eta}`;
+      bannerTitle = isScheduledRetryOnly ? `Agent 将在 ${eta} 后继续` : `等待监控中——将在 ${eta} 后继续`;
+      stripTitle = `${eta} 后继续`;
       break;
     case "due-now":
-      bannerTitle = isScheduledRetryOnly ? "Agent retry due now" : "Waiting on monitor — due now";
-      stripTitle = "Due now";
-      statusHint = "Checking momentarily…";
+      bannerTitle = isScheduledRetryOnly ? "Agent 重试即将到期" : "等待监控中——即将到期";
+      stripTitle = "即将到期";
+      statusHint = "稍后检查…";
       break;
     case "overdue":
     default:
-      bannerTitle = isScheduledRetryOnly ? `Agent retry ${eta}` : `Waiting on monitor — ${eta}`;
+      bannerTitle = isScheduledRetryOnly ? `Agent 重试 ${eta}` : `等待监控中——${eta}`;
       stripTitle = capitalize(eta);
-      statusHint = "Fires on next tick";
+      statusHint = "将在下一个时钟周期触发";
       break;
   }
 
-  const attemptLabel = derived.attemptCount >= 1 ? `Attempt ${derived.attemptCount}` : null;
-  const serviceLabel = derived.serviceName ? `Watching: ${derived.serviceName}` : null;
+  const attemptLabel = derived.attemptCount >= 1 ? `第 ${derived.attemptCount} 次尝试` : null;
+  const serviceLabel = derived.serviceName ? `正在监控：${derived.serviceName}` : null;
 
-  const bannerMeta = [statusHint, `${absolute} (your time)`, attemptLabel, serviceLabel].filter(
+  const bannerMeta = [statusHint, `${absolute}（你的时间）`, attemptLabel, serviceLabel].filter(
     (piece): piece is string => Boolean(piece),
   );
   const stripMeta = [statusHint, absolute, attemptLabel, serviceLabel].filter(
@@ -322,7 +322,7 @@ function CheckNowButton({
       onClick={onCheckNow}
       disabled={checkingNow}
     >
-      {checkingNow ? "Checking…" : reviewRequested ? "Check status" : "Check now"}
+      {checkingNow ? "正在检查…" : reviewRequested ? "检查状态" : "立即检查"}
     </Button>
   );
 }
@@ -338,7 +338,7 @@ function CancelMonitorButton({ onCancel }: { onCancel: () => Promise<unknown> })
       await onCancel();
       setOpen(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to cancel the monitor. Try again.");
+      setError(err instanceof Error ? err.message : "无法取消监控，请重试。");
     } finally {
       setPending(false);
     }
@@ -346,19 +346,19 @@ function CancelMonitorButton({ onCancel }: { onCancel: () => Promise<unknown> })
   return (
     <AlertDialog open={open} onOpenChange={(next) => { if (!pending) { setOpen(next); setError(null); } }}>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-2" aria-label="Cancel monitor" title="Cancel monitor">
+        <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-2" aria-label="取消监控" title="取消监控">
           <X className="h-4 w-4" aria-hidden="true" />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Cancel monitor?</AlertDialogTitle>
-          <AlertDialogDescription>This removes the scheduled monitor check. The agent will no longer resume from this monitor. You can send a message to continue the task.</AlertDialogDescription>
+          <AlertDialogTitle>取消监控？</AlertDialogTitle>
+          <AlertDialogDescription>这将移除已安排的监控检查，Agent 不会再由此监控恢复。你可以发送消息来继续任务。</AlertDialogDescription>
         </AlertDialogHeader>
         {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Keep monitor</AlertDialogCancel>
-          <Button type="button" variant="destructive" disabled={pending} onClick={() => void cancel()}>{pending ? "Cancelling…" : "Cancel monitor"}</Button>
+          <AlertDialogCancel disabled={pending}>保留监控</AlertDialogCancel>
+          <Button type="button" variant="destructive" disabled={pending} onClick={() => void cancel()}>{pending ? "正在取消…" : "取消监控"}</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

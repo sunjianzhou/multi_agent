@@ -51,14 +51,14 @@ describe("resolver policy vocabulary", () => {
   });
 
   it("labels each canonical policy in plain language", () => {
-    expect(resolverPolicyLabel("anyone")).toBe("Anyone");
-    expect(resolverPolicyLabel("not_creator")).toBe("Anyone except creator");
-    expect(resolverPolicyLabel("human_only")).toBe("Human only");
+    expect(resolverPolicyLabel("anyone")).toBe("任何人");
+    expect(resolverPolicyLabel("not_creator")).toBe("除创建者外的任何人");
+    expect(resolverPolicyLabel("human_only")).toBe("仅限人类");
   });
 
   it("maps deprecated board aliases onto canonical copy", () => {
-    expect(resolverPolicyLabel("board_or_agents")).toBe("Anyone");
-    expect(resolverPolicyLabel("board_only")).toBe("Human only");
+    expect(resolverPolicyLabel("board_or_agents")).toBe("任何人");
+    expect(resolverPolicyLabel("board_only")).toBe("仅限人类");
     expect(resolverPolicyEffect("board_only")).toBe(resolverPolicyEffect("human_only"));
   });
 
@@ -75,18 +75,18 @@ describe("describeInteractionAudience", () => {
     const audience = describeInteractionAudience({ interaction: confirmation() });
     expect(audience.policy).toBe("anyone");
     expect(audience.isOpen).toBe(true);
-    expect(audience.label).toBe("Anyone");
+    expect(audience.label).toBe("任何人");
     expect(audience.narrowedBy).toBeNull();
     expect(audience.narrowedNote).toBeNull();
     expect(audience.summary).toBe(
-      "Any user or agent in the organization can respond, including the agent that asked.",
+      "组织内的任何用户或 Agent 都可以回复，包括发起提问的 Agent。",
     );
   });
 
   it("does not present an open card as board-required", () => {
     const audience = describeInteractionAudience({ interaction: confirmation() });
-    expect(audience.summary).not.toMatch(/only .*board/i);
-    expect(audience.summary).toMatch(/any user or agent in the organization/i);
+    expect(audience.summary).not.toMatch(/仅限/);
+    expect(audience.summary).toMatch(/组织内的任何用户或 Agent 都可以回复/);
   });
 
   it("names the excluded creator for an explicit not_creator restriction", () => {
@@ -100,9 +100,9 @@ describe("describeInteractionAudience", () => {
       creatorLabel: "ClaudeCoder",
     });
     expect(audience.isOpen).toBe(false);
-    expect(audience.label).toBe("Anyone except creator");
+    expect(audience.label).toBe("除创建者外的任何人");
     expect(audience.narrowedBy).toBe("requested");
-    expect(audience.summary).toBe("Anyone in the organization except ClaudeCoder can respond.");
+    expect(audience.summary).toBe("除ClaudeCoder外，组织内任何人都可以回复。");
     // An explicitly requested restriction needs no extra explanation.
     expect(audience.narrowedNote).toBeNull();
   });
@@ -117,8 +117,8 @@ describe("describeInteractionAudience", () => {
       interaction: confirmation({ addresseeUserId: "user-me" }),
       addresseeLabel: "You",
     });
-    expect(addressed.summary).toBe("Only you can respond.");
-    expect(addressed.shortSummary).toBe("Only you can respond");
+    expect(addressed.summary).toBe("只有你可以回复。");
+    expect(addressed.shortSummary).toBe("只有你可以回复");
 
     const excluded = describeInteractionAudience({
       interaction: confirmation({
@@ -128,7 +128,7 @@ describe("describeInteractionAudience", () => {
       }),
       creatorLabel: "You",
     });
-    expect(excluded.summary).toBe("Anyone in the organization except you can respond.");
+    expect(excluded.summary).toBe("除你外，组织内任何人都可以回复。");
   });
 
   it("falls back to a generic creator phrase when the creator label is unknown", () => {
@@ -140,7 +140,7 @@ describe("describeInteractionAudience", () => {
       }),
     });
     expect(audience.summary).toBe(
-      "Anyone in the organization except the agent that created it can respond.",
+      "除创建此卡片的 Agent外，组织内任何人都可以回复。",
     );
   });
 
@@ -153,10 +153,10 @@ describe("describeInteractionAudience", () => {
         legacyResolverPolicyAliases: { requested: "board_only", effective: "board_only" },
       }),
     });
-    expect(audience.label).toBe("Human only");
+    expect(audience.label).toBe("仅限人类");
     expect(audience.isOpen).toBe(false);
     expect(audience.summary).toBe(
-      "Only users in the organization can respond.",
+      "只有组织内的用户可以回复。",
     );
   });
 
@@ -167,9 +167,9 @@ describe("describeInteractionAudience", () => {
     });
     expect(audience.isOpen).toBe(false);
     expect(audience.narrowedBy).toBe("addressee");
-    expect(audience.summary).toBe("Only ReleaseBot or a user in the organization can respond.");
+    expect(audience.summary).toBe("只有ReleaseBot或组织内的用户可以回复。");
     // The label must not claim "Anyone" next to a sentence naming one agent.
-    expect(audience.label).toBe("Addressed");
+    expect(audience.label).toBe("定向");
   });
 
   it("keeps named ownership visible while human_only controls authorization", () => {
@@ -182,10 +182,10 @@ describe("describeInteractionAudience", () => {
       addresseeLabel: "ReleaseBot",
     });
     expect(audience.summary).toBe(
-      "Assigned to ReleaseBot. Only users in the organization can respond.",
+      "已指派给ReleaseBot。只有组织内的用户可以回复。",
     );
-    expect(audience.shortSummary).toBe("Assigned to ReleaseBot · users only");
-    expect(audience.label).toBe("Human only");
+    expect(audience.shortSummary).toBe("已指派给ReleaseBot · 仅限用户");
+    expect(audience.label).toBe("仅限人类");
   });
 
   it("names one addressed user instead of the whole board", () => {
@@ -197,9 +197,9 @@ describe("describeInteractionAudience", () => {
       }),
       addresseeLabel: "Alice",
     });
-    expect(audience.summary).toBe("Only Alice can respond.");
-    expect(audience.shortSummary).toBe("Only Alice can respond");
-    expect(audience.label).toBe("Addressed");
+    expect(audience.summary).toBe("只有Alice可以回复。");
+    expect(audience.shortSummary).toBe("只有Alice可以回复");
+    expect(audience.label).toBe("定向");
   });
 
   it("explains a governed-action clamp", () => {
@@ -214,7 +214,7 @@ describe("describeInteractionAudience", () => {
     expect(audience.requestedPolicy).toBe("anyone");
     expect(audience.narrowedBy).toBe("governed_action");
     expect(audience.narrowedNote).toBe(
-      "This card runs a governed action, so it stays human-only whatever audience was requested.",
+      "此卡片执行受管控的操作，因此无论请求的受众是谁，都仅限人类处理。",
     );
   });
 
@@ -228,7 +228,7 @@ describe("describeInteractionAudience", () => {
     });
     expect(audience.narrowedBy).toBe("company_cap");
     expect(audience.narrowedNote).toBe(
-      "Organization interaction governance narrowed this from Anyone to Human only.",
+      "组织交互治理已将此受众从「任何人」收窄为「仅限人类」。",
     );
   });
 
@@ -243,9 +243,9 @@ describe("describeInteractionAudience", () => {
     });
     expect(audience.narrowedBy).toBe("legacy_restriction");
     expect(audience.narrowedNote).toBe(
-      "Created before Anyone became the default, so it stays restricted. A new card would be open.",
+      "创建于「任何人」成为默认之前，因此保持受限。新建卡片将开放给所有人。",
     );
-    expect(audience.summary).toBe("Anyone in the organization except ClaudeCoder can respond.");
+    expect(audience.summary).toBe("除ClaudeCoder外，组织内任何人都可以回复。");
   });
 });
 
@@ -276,27 +276,27 @@ function attentionItem(
 describe("glanceable audience copy", () => {
   it("states the open default in one clause", () => {
     expect(describeInteractionAudience({ interaction: confirmation() }).shortSummary)
-      .toBe("Anyone can respond");
+      .toBe("任何人都可以回复");
   });
 
   it("names the excluded creator", () => {
     expect(describeInteractionAudience({
       interaction: confirmation({ requestedResolverPolicy: "not_creator", effectiveResolverPolicy: "not_creator" }),
       creatorLabel: "Watchdog",
-    }).shortSummary).toBe("Anyone except Watchdog can respond");
+    }).shortSummary).toBe("除Watchdog外任何人都可以回复");
   });
 
   it("names the addressed responder", () => {
     expect(describeInteractionAudience({
       interaction: confirmation({ addresseeAgentId: "agent-codex" }),
       addresseeLabel: "CodexCoder",
-    }).shortSummary).toBe("Only CodexCoder or a user can respond");
+    }).shortSummary).toBe("只有CodexCoder或用户可以回复");
   });
 
   it("keeps human-only ownership with the board", () => {
     expect(describeInteractionAudience({
       interaction: confirmation({ requestedResolverPolicy: "human_only", effectiveResolverPolicy: "human_only" }),
-    }).shortSummary).toBe("Only users can respond");
+    }).shortSummary).toBe("只有用户可以回复");
   });
 });
 
@@ -305,8 +305,8 @@ describe("describeAttentionResolverAudience", () => {
     const audience = describeAttentionResolverAudience(attentionItem(attentionAudience()));
     expect(audience?.policy).toBe("anyone");
     expect(audience?.isOpen).toBe(true);
-    expect(audience?.label).toBe("Anyone");
-    expect(audience?.shortSummary).toBe("Anyone can respond");
+    expect(audience?.label).toBe("任何人");
+    expect(audience?.shortSummary).toBe("任何人都可以回复");
   });
 
   it("names the addressed agent the server recorded", () => {
@@ -314,8 +314,8 @@ describe("describeAttentionResolverAudience", () => {
       addresseeAgentId: "agent-codex",
       addresseeName: "CodexCoder",
     })));
-    expect(audience?.label).toBe("Addressed");
-    expect(audience?.shortSummary).toBe("Only CodexCoder or a user can respond");
+    expect(audience?.label).toBe("定向");
+    expect(audience?.shortSummary).toBe("只有CodexCoder或用户可以回复");
   });
 
   it("names the excluded creator the server recorded", () => {
@@ -323,7 +323,7 @@ describe("describeAttentionResolverAudience", () => {
       requestedResolverPolicy: "not_creator",
       effectiveResolverPolicy: "not_creator",
     })));
-    expect(audience?.shortSummary).toBe("Anyone except Watchdog can respond");
+    expect(audience?.shortSummary).toBe("除Watchdog外任何人都可以回复");
   });
 
   it("carries the narrowing explanation for a company cap", () => {
@@ -333,7 +333,7 @@ describe("describeAttentionResolverAudience", () => {
     })));
     expect(audience?.narrowedBy).toBe("company_cap");
     expect(audience?.narrowedNote).toBe(
-      "Organization interaction governance narrowed this from Anyone to Human only.",
+      "组织交互治理已将此受众从「任何人」收窄为「仅限人类」。",
     );
   });
 

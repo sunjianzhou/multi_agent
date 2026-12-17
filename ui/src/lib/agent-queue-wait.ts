@@ -17,9 +17,9 @@ export function isWaitingToStart(run: { status: string; startedAt?: string | Dat
 /** "Waiting for Codie", "20 slots max", "41 of 295 in line". */
 export function agentQueueWaitParts(queue: ExecutionAgentQueue): [string, string, string] {
   return [
-    `Waiting for ${queue.agentName}`,
-    `${queue.maxConcurrentRuns} ${queue.maxConcurrentRuns === 1 ? "slot" : "slots"} max`,
-    `${queue.position} of ${queue.queuedCount} in line`,
+    `正在等待 ${queue.agentName}`,
+    `最多 ${queue.maxConcurrentRuns} 个并发名额`,
+    `排队 ${queue.position}/${queue.queuedCount}`,
   ];
 }
 

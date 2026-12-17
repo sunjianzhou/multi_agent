@@ -35,9 +35,9 @@ export const DEFAULT_RESOLVER_POLICY: IssueThreadInteractionCanonicalResolverPol
 
 /** Short label for a resolver audience — badges, select options, table cells. */
 const RESOLVER_POLICY_LABELS: Record<IssueThreadInteractionCanonicalResolverPolicy, string> = {
-  anyone: "Anyone",
-  not_creator: "Anyone except creator",
-  human_only: "Human only",
+  anyone: "任何人",
+  not_creator: "除创建者外的任何人",
+  human_only: "仅限人类",
 };
 
 /**
@@ -48,10 +48,10 @@ const RESOLVER_POLICY_LABELS: Record<IssueThreadInteractionCanonicalResolverPoli
  */
 const RESOLVER_POLICY_EFFECTS: Record<IssueThreadInteractionCanonicalResolverPolicy, string> = {
   anyone:
-    "Any user or agent in the organization can respond, including the agent that asked.",
+    "组织内的任何用户或 Agent 都可以回复，包括发起提问的 Agent。",
   not_creator:
-    "Anyone in the organization except the agent that created the card, and its run. Use this when the answer has to come from someone else.",
-  human_only: "Only users in the organization can respond.",
+    "组织内除创建此卡片的 Agent 及其运行之外的任何人都可以回复。当答案必须来自其他人时使用。",
+  human_only: "仅组织内的用户可以回复。",
 };
 
 /** Accepts canonical values and the deprecated `board_*` compatibility aliases. */
@@ -180,35 +180,35 @@ export function describeResolverAudience({
   // `formatAssigneeUserLabel` returns the display-cased "You" for the signed-in
   // reader, which is right for a badge and wrong mid-sentence ("Only You can
   // respond."). Every use below is inside a sentence.
-  const midSentence = (label: string) => (label === "You" ? "you" : label);
+  const midSentence = (label: string) => (label === "You" || label === "你" ? "你" : label);
   const addressee = midSentence(
-    addresseeLabel?.trim() || (isUserAddressee ? "the addressed user" : "the addressed agent"),
+    addresseeLabel?.trim() || (isUserAddressee ? "指定用户" : "指定 Agent"),
   );
-  const creator = midSentence(creatorLabel?.trim() || "the agent that created it");
+  const creator = midSentence(creatorLabel?.trim() || "创建此卡片的 Agent");
 
   const summary = isUserAddressee
-    ? `Only ${addressee} can respond.`
+    ? `只有${addressee}可以回复。`
     : policy === "human_only"
-    ? `${hasAddressee ? `Assigned to ${addressee}. ` : ""}Only users in the organization can respond.`
+    ? `${hasAddressee ? `已指派给${addressee}。` : ""}只有组织内的用户可以回复。`
     : hasAddressee
-      ? `Only ${addressee} or a user in the organization can respond.`
+      ? `只有${addressee}或组织内的用户可以回复。`
       : policy === "not_creator"
-        ? `Anyone in the organization except ${creator} can respond.`
-        : "Any user or agent in the organization can respond, including the agent that asked.";
+        ? `除${creator}外，组织内任何人都可以回复。`
+        : "组织内的任何用户或 Agent 都可以回复，包括发起提问的 Agent。";
 
   // Same fact, fewer words: a collapsed row has to answer "is this mine to
   // decide?" in one glance, next to the buttons that act on the answer.
   const shortSummary = isUserAddressee
-    ? `Only ${addressee} can respond`
+    ? `只有${addressee}可以回复`
     : policy === "human_only"
     ? hasAddressee
-      ? `Assigned to ${addressee} · users only`
-      : "Only users can respond"
+      ? `已指派给${addressee} · 仅限用户`
+      : "只有用户可以回复"
     : hasAddressee
-      ? `Only ${addressee} or a user can respond`
+      ? `只有${addressee}或用户可以回复`
       : policy === "not_creator"
-        ? `Anyone except ${creator} can respond`
-        : "Anyone can respond";
+        ? `除${creator}外任何人都可以回复`
+        : "任何人都可以回复";
 
   const source = facts.effectiveResolverPolicySource;
   const provenance = facts.resolverPolicyProvenance;
@@ -218,11 +218,11 @@ export function describeResolverAudience({
   // open resolution existed. An explicitly requested restriction is already
   // fully described by `summary`.
   const narrowedNote = source === "governed_action"
-    ? "This card runs a governed action, so it stays human-only whatever audience was requested."
+    ? "此卡片执行受管控的操作，因此无论请求的受众是谁，都仅限人类处理。"
     : source === "company_cap"
-      ? `Organization interaction governance narrowed this from ${RESOLVER_POLICY_LABELS[requestedPolicy]} to ${RESOLVER_POLICY_LABELS[policy]}.`
+      ? `组织交互治理已将此受众从「${RESOLVER_POLICY_LABELS[requestedPolicy]}」收窄为「${RESOLVER_POLICY_LABELS[policy]}」。`
       : provenance === "legacy_inherited_restriction"
-        ? "Created before Anyone became the default, so it stays restricted. A new card would be open."
+        ? "创建于「任何人」成为默认之前，因此保持受限。新建卡片将开放给所有人。"
         : null;
 
   const narrowedBy: InteractionAudienceNarrowing | null = source === "governed_action"
@@ -244,7 +244,7 @@ export function describeResolverAudience({
     // while the sentence next to it names one actor. `human_only` wins for an
     // agent addressee, while a user addressee is the narrower human audience.
     label: (policy !== "human_only" || isUserAddressee) && hasAddressee
-      ? "Addressed"
+      ? "定向"
       : RESOLVER_POLICY_LABELS[policy],
     summary,
     shortSummary,

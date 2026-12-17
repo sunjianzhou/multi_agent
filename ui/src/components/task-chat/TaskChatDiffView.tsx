@@ -101,7 +101,7 @@ export function TaskChatDiffView({
                       line.kind === "context" ? "text-muted-foreground" : "text-foreground",
                     )}
                   >
-                    <span className="sr-only">{line.kind === "add" ? "Added: " : line.kind === "remove" ? "Removed: " : ""}</span>
+                    <span className="sr-only">{line.kind === "add" ? "新增：" : line.kind === "remove" ? "删除：" : ""}</span>
                     {line.text || " "}
                   </td>
                 </tr>
@@ -121,7 +121,7 @@ export function TaskChatDiffView({
               Show {hidden} more {hidden === 1 ? "line" : "lines"}
             </button>
           ) : null}
-          {truncated && hidden === 0 ? <span>Diff shortened for display.</span> : null}
+          {truncated && hidden === 0 ? <span>已为显示精简差异内容。</span> : null}
         </div>
       ) : null}
     </div>

@@ -380,8 +380,8 @@ describe("commentsToTaskChatItems", () => {
       id: "session-reset-1",
       kind: "marker",
       variant: "session_start",
-      label: "New session",
-      detail: "Earlier messages and files are still available.",
+      label: "新会话",
+      detail: "此前的消息和文件仍可用。",
     });
     expect(items[2]).toMatchObject({
       id: "fast-gen-1",

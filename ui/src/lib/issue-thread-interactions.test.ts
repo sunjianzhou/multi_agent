@@ -152,7 +152,7 @@ describe("issue thread interaction helpers", () => {
     } satisfies AskUserQuestionsInteraction;
 
     expect(buildAnsweredQuestionsDeliveryText(interaction)).toBe([
-      "Answered questions",
+      "已回答的问题",
       "",
       "- Purpose — What is it for?: Internal API",
       "- Runtime — Which runtime?: Node.js",
@@ -178,7 +178,7 @@ describe("issue thread interaction helpers", () => {
           { clientKey: "task-2", title: "Two" },
         ],
       },
-    })).toBe("Suggested 2 tasks");
+    })).toBe("建议了 2 个任务");
 
     expect(buildIssueThreadInteractionSummary({
       id: "interaction-accepted",
@@ -202,7 +202,7 @@ describe("issue thread interaction helpers", () => {
         createdTasks: [{ clientKey: "task-1", issueId: "child-1" }],
         skippedClientKeys: ["task-2"],
       },
-    })).toBe("Accepted 1 of 2 tasks");
+    })).toBe("已接受 1 / 2 个任务");
 
     expect(buildIssueThreadInteractionSummary({
       id: "interaction-2",
@@ -225,7 +225,7 @@ describe("issue thread interaction helpers", () => {
           },
         ],
       },
-    })).toBe("Asked 1 question");
+    })).toBe("提出了 1 个问题");
 
     expect(buildIssueThreadInteractionSummary({
       id: "interaction-answered",
@@ -252,7 +252,7 @@ describe("issue thread interaction helpers", () => {
         version: 1,
         answers: [{ questionId: "question-1", optionIds: ["option-1"] }],
       },
-    })).toBe("Answered 1 question");
+    })).toBe("已回答 1 个问题");
 
     expect(buildIssueThreadInteractionSummary({
       id: "interaction-expired",
@@ -281,7 +281,7 @@ describe("issue thread interaction helpers", () => {
         expirationReason: "superseded_by_comment",
         commentId: "11111111-1111-4111-8111-111111111111",
       },
-    })).toBe("Question expired after comment");
+    })).toBe("评论后问题已过期");
   });
 
   it("summarizes checkbox confirmation interactions by count", () => {
@@ -306,25 +306,25 @@ describe("issue thread interaction helpers", () => {
     };
 
     expect(buildIssueThreadInteractionSummary({ ...base, status: "pending" }))
-      .toBe("Requested a selection from 3 options");
+      .toBe("请求从 3 个选项中选择");
 
     expect(buildIssueThreadInteractionSummary({
       ...base,
       status: "accepted",
       result: { version: 1, outcome: "accepted", selectedOptionIds: ["a", "c"] },
-    })).toBe("Confirmed 2 of 3 options");
+    })).toBe("已确认 2 / 3 个选项");
 
     expect(buildIssueThreadInteractionSummary({
       ...base,
       status: "accepted",
       result: { version: 1, outcome: "accepted", selectedOptionIds: [] },
-    })).toBe("Confirmed with no options selected");
+    })).toBe("已确认，未选择任何选项");
 
     expect(buildIssueThreadInteractionSummary({
       ...base,
       status: "expired",
       result: { version: 1, outcome: "stale_target" },
-    })).toBe("Selection expired after target changed");
+    })).toBe("目标变更后选择已过期");
   });
 
   it("uses a confirmation's explicit rejection action in its receipt", () => {
@@ -348,7 +348,7 @@ describe("issue thread interaction helpers", () => {
         prompt: "Is this task ready to complete?",
         rejectLabel: "Continue work",
       },
-    })).toBe("Selected “Continue work”");
+    })).toBe("选择了「Continue work」");
 
     expect(buildIssueThreadInteractionSummary({
       ...base,
@@ -356,7 +356,7 @@ describe("issue thread interaction helpers", () => {
         version: 1 as const,
         prompt: "Proceed?",
       },
-    })).toBe("Declined request");
+    })).toBe("已拒绝请求");
   });
 
   it("maps selected checkbox option ids back to labels", () => {
@@ -492,7 +492,7 @@ describe("per-item verdict helpers", () => {
   });
 
   it("summarizes pending, complete, and superseded verdict cards", () => {
-    expect(buildIssueThreadInteractionSummary(verdictInteraction())).toBe("0 of 3 decided");
+    expect(buildIssueThreadInteractionSummary(verdictInteraction())).toBe("已决定 0 / 3 项");
 
     expect(buildIssueThreadInteractionSummary(verdictInteraction({
       status: "answered",
@@ -506,7 +506,7 @@ describe("per-item verdict helpers", () => {
           { id: "c", verdict: "reject", reason: "no", resolvedByUserId: "u", resolvedAt: "2026-04-06T12:01:00.000Z" },
         ],
       },
-    }))).toBe("3 decided · 2 approved · 1 rejected");
+    }))).toBe("已决定 3 项 · 批准 2 项 · 拒绝 1 项");
 
     expect(buildIssueThreadInteractionSummary(verdictInteraction({
       status: "expired",
@@ -516,7 +516,7 @@ describe("per-item verdict helpers", () => {
         complete: false,
         items: [],
       },
-    }))).toBe("Verdicts expired after comment");
+    }))).toBe("评论后评审结论已过期");
   });
 });
 

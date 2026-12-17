@@ -186,7 +186,7 @@ export function TaskChatMessageBody({ item, text = item.text, testId, onImageCli
       )}
     >
       {questions && response ? <div data-testid="question-answer-receipt" className="grid gap-2">
-        <p>Answered questions</p>
+        <p>已回答的问题</p>
         <QuestionResponseSummary onAccent={ownMessage} questionSet={questions} response={response} />
       </div> : <MarkdownBody className={ownMessage ? "paperclip-markdown-on-accent" : undefined}
         softBreaks linkIssueReferences onImageClick={onImageClick}
@@ -256,7 +256,7 @@ function TaskChatBubbleContent({
   // Short notes before the timestamp: the message ran as a swarm, or came from iMessage.
   const footerNotes = [
     isHuman && item.nativeCommand === "swarm" ? "Swarm" : null,
-    sentFromIMessage ? "Sent from iMessage" : null,
+    sentFromIMessage ? "来自 iMessage" : null,
   ].filter((note): note is string => note !== null);
   const footerLine = (
     <>
@@ -371,7 +371,7 @@ function TaskChatBubbleContent({
                   key={ref.url}
                   type="button"
                   className="group aspect-video min-w-0 overflow-hidden rounded-md bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-label={`Open ${ref.name || `image ${index + 1}`}`}
+                  aria-label={`打开 ${ref.name || `image ${index + 1}`}`}
                   onClick={() => openImage(ref.url)}
                 >
                   <img
@@ -386,7 +386,7 @@ function TaskChatBubbleContent({
               <button
                 type="button"
                 className="aspect-video min-w-0 rounded-md bg-muted text-sm font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={`Open ${imageRefs.length - 3} more screenshots`}
+                aria-label={`再打开 ${imageRefs.length - 3} 张截图`}
                 onClick={() => openImage(imageRefs[3].url)}
               >
                 +{imageRefs.length - 3}
@@ -423,7 +423,7 @@ function TaskChatBubbleContent({
                     </AttachmentDescription>
                   </AttachmentContent>
                   <AttachmentTrigger
-                    aria-label={`Open ${ref.name}`}
+                    aria-label={`打开 ${ref.name}`}
                     onClick={video ? () => openImage(ref.url) : undefined}
                     render={video ? <button type="button" /> :
                       <a
@@ -450,7 +450,7 @@ function TaskChatBubbleContent({
           data-testid="task-chat-verification-caveats"
         >
           <p className="font-medium text-amber-800 dark:text-amber-200">
-            Verification caveat
+            验证注意事项
           </p>
           <ul className="mt-1 space-y-1 text-muted-foreground">
             {item.verificationCaveats.map((caveat, index) => (
@@ -472,7 +472,7 @@ function TaskChatBubbleContent({
       {coordinator && recordedTimestamp && attachedTurn ? <span className="px-1 text-(length:--text-micro) text-muted-foreground"><CoordinatorRelativeTime value={recordedTimestamp!} /></span> : null}
       {item.optimistic ? (
         <span className="flex min-h-7 items-center gap-1 px-1 text-(length:--text-micro) text-muted-foreground">
-          <span>{item.optimistic === "queued" ? "Queued" : "Sending…"}</span>
+          <span>{item.optimistic === "queued" ? "排队中" : "发送中…"}</span>
           {item.optimistic === "queued" ? queuedAction : null}
         </span>
       ) : attachedTurn ? (

@@ -13,8 +13,8 @@ export interface ComposerRunSettings {
 
 export const DEFAULT_COMPOSER_RUN_SETTINGS: ComposerRunSettings = { model: null, effort: null, fast: false };
 export const EFFORT_LABELS: Record<string, string> = {
-  off: "Off", minimal: "Minimal", low: "Low", medium: "Medium", high: "High",
-  xhigh: "Extra High", max: "Max", ultra: "Ultra",
+  off: "关闭", minimal: "最低", low: "低", medium: "中", high: "高",
+  xhigh: "超高", max: "最高", ultra: "极致",
 };
 
 const MODEL_ADAPTERS = new Set([

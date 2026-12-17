@@ -23,8 +23,8 @@ export function ComposerStopButton({
       type="button"
       onClick={onStop}
       disabled={disabled || stopping}
-      title={stopping ? "Stopping…" : "Stop response"}
-      aria-label={stopping ? "Stopping…" : "Stop"}
+      title={stopping ? "正在停止…" : "停止回复"}
+      aria-label={stopping ? "正在停止…" : "停止"}
       className={cn(
         "flex size-8 min-h-8 min-w-8 shrink-0 aspect-square items-center justify-center rounded-full transition-transform hover:scale-105 disabled:scale-100 disabled:opacity-50",
         variant === "secondary"

@@ -6,13 +6,13 @@ import { codexReasoningEffortOptions } from "./codex-reasoning-effort";
 describe("codexReasoningEffortOptions", () => {
   it.each(["gpt-6-astra", "gpt-6.1-sol", "gpt-6-sol", "gpt-5.6-sol", "gpt-5.6-terra"])("exposes only the supported %s reasoning efforts", (model) => {
     expect(codexReasoningEffortOptions(model)).toEqual([
-      { value: "", label: "Default" },
-      { value: "low", label: "Low" },
-      { value: "medium", label: "Medium" },
-      { value: "high", label: "High" },
-      { value: "xhigh", label: "X-High" },
-      { value: "max", label: "Max" },
-      { value: "ultra", label: "Ultra" },
+      { value: "", label: "默认" },
+      { value: "low", label: "低" },
+      { value: "medium", label: "中" },
+      { value: "high", label: "高" },
+      { value: "xhigh", label: "超高" },
+      { value: "max", label: "最高" },
+      { value: "ultra", label: "极致" },
     ]);
   });
 

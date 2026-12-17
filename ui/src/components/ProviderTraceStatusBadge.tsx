@@ -31,23 +31,23 @@ export function ProviderTraceStatusBadge({
     ? new Date(trace.expiresAt).getTime() <= Date.now()
     : false;
   const label = expired
-    ? "Trace expired"
+    ? "Trace 已过期"
     : status === "capturing"
-      ? "Raw tracing enabled"
+      ? "已启用原始追踪"
       : status === "complete"
-        ? "Trace captured"
+        ? "Trace 已捕获"
         : status === "incomplete"
-          ? "Trace incomplete"
+          ? "Trace 不完整"
           : status === "truncated"
-            ? "Trace truncated"
+            ? "Trace 已截断"
             : status === "expired"
-              ? "Trace expired"
+              ? "Trace 已过期"
               : status === "deleted"
-                ? "Trace deleted"
+                ? "Trace 已删除"
                 : requested
-                  ? "Trace requested"
+                  ? "已请求 Trace"
                   : showOff
-                    ? "Trace off"
+                    ? "Trace 已关闭"
                     : null;
   if (!label) return null;
   const warning =
@@ -56,12 +56,12 @@ export function ProviderTraceStatusBadge({
     status === "expired" ||
     status === "deleted" ||
     expired;
-  const Icon = label === "Trace off" ? CircleOff : Bug;
+  const Icon = label === "Trace 已关闭" ? CircleOff : Bug;
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-(length:--text-micro) font-medium",
-        label === "Trace off" || label === "Trace deleted" || label === "Trace expired"
+        label === "Trace 已关闭" || label === "Trace 已删除" || label === "Trace 已过期"
           ? "border-border bg-background text-muted-foreground"
           : warning
             ? "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300"
@@ -70,10 +70,10 @@ export function ProviderTraceStatusBadge({
       )}
       title={
         trace
-          ? `${trace.frameCount} frames · ${trace.byteCount} bytes · expires ${new Date(trace.expiresAt).toLocaleString()}`
+          ? `${trace.frameCount} 帧 · ${trace.byteCount} 字节 · 过期时间 ${new Date(trace.expiresAt).toLocaleString()}`
           : requested
-            ? "This run requested sensitive provider-frame capture."
-            : "Raw provider-frame capture was disabled for this run."
+            ? "此运行请求了敏感的服务商帧捕获。"
+            : "此运行已禁用原始服务商帧捕获。"
       }
     >
       <Icon className="h-3 w-3" />

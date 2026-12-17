@@ -436,7 +436,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
 
-    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="More task actions"]');
+    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="更多任务操作"]');
     expect(moreButton).not.toBeNull();
     expect(moreButton!.closest(".hidden")).toBeNull();
 
@@ -444,11 +444,11 @@ describe("IssueDetail & AgentChat mobile parity", () => {
       moreButton!.click();
     });
     await flush();
-    expect(document.body.textContent).toContain("Add subtask");
-    expect(document.body.textContent).toContain("Copy as markdown");
-    expect(document.body.textContent).toContain("Hide this task");
+    expect(document.body.textContent).toContain("添加子任务");
+    expect(document.body.textContent).toContain("复制为 Markdown");
+    expect(document.body.textContent).toContain("隐藏此任务");
 
-    const mobilePropsBtn = container.querySelector<HTMLButtonElement>('button[aria-label="Properties"]');
+    const mobilePropsBtn = container.querySelector<HTMLButtonElement>('button[aria-label="属性"]');
     expect(mobilePropsBtn).not.toBeNull();
     expect(document.querySelector('[data-testid="mobile-task-side-panel"]')).toBeNull();
 
@@ -459,7 +459,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     expect(document.querySelector('[data-testid="mobile-task-side-panel"]')).not.toBeNull();
     expect(document.querySelector('[data-testid="task-side-panel-sentinel"]')?.textContent).toContain("PAP-6794");
 
-    const hideToggle = container.querySelector<HTMLButtonElement>('button[aria-label="Hide properties"]');
+    const hideToggle = container.querySelector<HTMLButtonElement>('button[aria-label="隐藏属性"]');
     expect(hideToggle).not.toBeNull();
     await act(async () => {
       hideToggle!.click();
@@ -467,7 +467,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     await flush();
     expect(document.querySelector('[data-testid="mobile-task-side-panel"]')).toBeNull();
 
-    const showToggle = container.querySelector<HTMLButtonElement>('button[aria-label="Show properties"]');
+    const showToggle = container.querySelector<HTMLButtonElement>('button[aria-label="显示属性"]');
     expect(showToggle).not.toBeNull();
     await act(async () => {
       showToggle!.click();
@@ -492,7 +492,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     await flush();
 
     const breadcrumbHost = container.querySelector('[data-testid="breadcrumb-host"]')!;
-    const statusTrigger = breadcrumbHost.querySelector<HTMLButtonElement>('button[aria-label^="Change status"]');
+    const statusTrigger = breadcrumbHost.querySelector<HTMLButtonElement>('button[aria-label^="更改状态"]');
     expect(statusTrigger).not.toBeNull();
 
     await act(async () => {
@@ -500,7 +500,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
     const doneOption = Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
-      .find((button) => button.textContent?.trim().endsWith("Done") && button.closest("[data-radix-popper-content-wrapper]"));
+      .find((button) => button.textContent?.trim().endsWith("已完成") && button.closest("[data-radix-popper-content-wrapper]"));
     expect(doneOption).toBeDefined();
 
     await act(async () => {
@@ -535,13 +535,13 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
 
-    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="More task actions"]');
+    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="更多任务操作"]');
     expect(moreButton).not.toBeNull();
     await act(async () => {
       moreButton!.click();
     });
     const archiveButton = Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
-      .find((button) => button.textContent?.trim() === "Archive from inbox");
+      .find((button) => button.textContent?.trim() === "从收件箱归档");
     expect(archiveButton).toBeDefined();
     await act(async () => {
       archiveButton!.click();
@@ -570,7 +570,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
 
-    const showToggle = container.querySelector<HTMLButtonElement>('button[aria-label="Show properties"]');
+    const showToggle = container.querySelector<HTMLButtonElement>('button[aria-label="显示属性"]');
     expect(showToggle).not.toBeNull();
     expect(document.querySelector('[data-testid="mobile-task-side-panel"]')).toBeNull();
 
@@ -581,7 +581,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
 
     expect(document.querySelector('[data-testid="mobile-task-side-panel"]')).not.toBeNull();
     expect(document.querySelector('[data-testid="task-side-panel-sentinel"]')?.textContent).toContain("PAP-9001");
-    expect(container.querySelector<HTMLButtonElement>('button[aria-label="Hide properties"]')).not.toBeNull();
+    expect(container.querySelector<HTMLButtonElement>('button[aria-label="隐藏属性"]')).not.toBeNull();
   });
 
   it("does not move an existing Recents task to the top when opened passively", async () => {
@@ -869,7 +869,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     await flush();
 
     const note = container.querySelector<HTMLTextAreaElement>('[data-testid="execution-stage-decision-note"]')!;
-    const statusTrigger = container.querySelector<HTMLButtonElement>('button[aria-label^="Change status"]')!;
+    const statusTrigger = container.querySelector<HTMLButtonElement>('button[aria-label^="更改状态"]')!;
     expect(note).not.toBeNull();
     expect(statusTrigger).not.toBeNull();
 
@@ -879,7 +879,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
     const doneOption = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(
-      (btn) => btn.textContent?.trim().endsWith("Done") && btn.closest("[data-radix-popper-content-wrapper]"),
+      (btn) => btn.textContent?.trim().endsWith("已完成") && btn.closest("[data-radix-popper-content-wrapper]"),
     );
     expect(doneOption).toBeDefined();
     await act(async () => {
@@ -896,7 +896,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
     const inProgressOption = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(
-      (btn) => btn.textContent?.trim().endsWith("In Progress") && btn.closest("[data-radix-popper-content-wrapper]"),
+      (btn) => btn.textContent?.trim().endsWith("进行中") && btn.closest("[data-radix-popper-content-wrapper]"),
     );
     expect(inProgressOption).toBeDefined();
     await act(async () => {
@@ -908,7 +908,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
 
     // Opening Properties and triggering the wired jump action focuses the decision note.
     note.blur();
-    const mobilePropsBtn = container.querySelector<HTMLButtonElement>('button[aria-label="Properties"]')!;
+    const mobilePropsBtn = container.querySelector<HTMLButtonElement>('button[aria-label="属性"]')!;
     await act(async () => {
       mobilePropsBtn.click();
     });

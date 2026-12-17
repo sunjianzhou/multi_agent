@@ -60,7 +60,7 @@ describe("TaskChatRunnerActivityGroup disclosure carets", () => {
     const el = renderGroup(phase);
     const toggle = el.querySelector<HTMLButtonElement>('[data-testid="task-chat-activity-phase-toggle"]');
     expect(toggle).not.toBeNull();
-    expect(toggle?.textContent).toContain("Ran commands, searched files");
+    expect(toggle?.textContent).toContain("执行了命令, 搜索了文件");
     expect(toggle?.classList.contains("group/activity-phase")).toBe(true);
 
     const caret = toggle?.querySelector<SVGElement>('[data-testid="task-chat-activity-phase-caret"]');

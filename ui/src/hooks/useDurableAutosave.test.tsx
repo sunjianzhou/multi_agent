@@ -211,7 +211,7 @@ describe("useDurableAutosave", () => {
       await act(async () => { expect(await saving).toEqual({ kind: "waiting" }); });
       await advance(200);
       expect(current.status).toBe("waiting");
-      expect(current.label).toBe("Will save when reconnected");
+      expect(current.label).toBe("重新连接后将保存");
       expect(save).not.toHaveBeenCalled();
       lookup.mockResolvedValue({ user: { id: "user-1" } } as never);
       await advance(2_000);
@@ -513,14 +513,14 @@ describe("useDurableAutosave", () => {
     });
     expect(result).toEqual({ kind: "waiting" });
     expect(current.status).toBe("waiting");
-    expect(current.label).toBe("Will save when reconnected");
+    expect(current.label).toBe("重新连接后将保存");
     expect(store.getSnapshot().pendingWrites).toBe(1);
 
     await advance(1_000);
     expect(save).toHaveBeenCalledTimes(2);
     expect(matchesServer).toHaveBeenCalledWith(expect.any(ApiError), "New text");
     expect(current.status).toBe("saved");
-    expect(current.label).toBe("Saved");
+    expect(current.label).toBe("已保存");
     expect(store.getSnapshot().pendingWrites).toBe(0);
   });
 
@@ -533,7 +533,7 @@ describe("useDurableAutosave", () => {
     });
     expect(result).toMatchObject({ kind: "failed" });
     expect(current.status).toBe("error");
-    expect(current.label).toBe("Couldn't save (Document was updated by someone else)");
+    expect(current.label).toBe("无法保存（Document was updated by someone else）");
   });
 
   it("holds the draft during an outage and saves the newest one after recovery", async () => {
@@ -551,7 +551,7 @@ describe("useDurableAutosave", () => {
     });
     // Nothing is sent into the outage.
     expect(save).not.toHaveBeenCalled();
-    expect(current.label).toBe("Will save when reconnected");
+    expect(current.label).toBe("重新连接后将保存");
 
     probe.mockResolvedValue({ reachable: true });
     await act(async () => {
@@ -614,7 +614,7 @@ describe("useDurableAutosave", () => {
     await expect(current.run("Text")).resolves.toMatchObject({ kind: "failed" });
     await advance(0);
     expect(current.status).toBe("error");
-    expect(current.label).toBe("Couldn't save (你没有执行该操作的权限。)");
+    expect(current.label).toBe("无法保存（你没有执行该操作的权限）");
     await advance(60_000);
     expect(save).toHaveBeenCalledTimes(1);
   });
@@ -636,9 +636,9 @@ describe("useDurableAutosave", () => {
 
   it("labels each state", () => {
     expect(autosaveLabel("idle", null)).toBeNull();
-    expect(autosaveLabel("saving", null)).toBe("Saving…");
-    expect(autosaveLabel("saved", null)).toBe("Saved");
-    expect(autosaveLabel("waiting", null)).toBe("Will save when reconnected");
-    expect(autosaveLabel("error", { title: "x", body: "Not allowed.", retryable: false })).toBe("Couldn't save (Not allowed)");
+    expect(autosaveLabel("saving", null)).toBe("正在保存…");
+    expect(autosaveLabel("saved", null)).toBe("已保存");
+    expect(autosaveLabel("waiting", null)).toBe("重新连接后将保存");
+    expect(autosaveLabel("error", { title: "x", body: "Not allowed.", retryable: false })).toBe("无法保存（Not allowed.）");
   });
 });

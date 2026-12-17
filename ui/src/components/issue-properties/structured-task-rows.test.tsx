@@ -142,28 +142,28 @@ describe("IssueKvLabelsRow", () => {
       />,
     );
 
-    expect(dom.querySelector('[data-property-label="Key-values"]')?.textContent).toBe("Key-values");
+    expect(dom.querySelector('[data-property-label="键值"]')?.textContent).toBe("键值");
     expect(dom.textContent).toContain("role=worker");
     expect(dom.textContent).toContain("env=staging");
     expect(dom.textContent).toContain("paperclip.internal=1");
-    expect(dom.querySelector('[aria-label="Remove paperclip.internal key-value"]')).toBeNull();
+    expect(dom.querySelector('[aria-label="移除 paperclip.internal 键值"]')).toBeNull();
 
     // Edit `role` value
     const editRoleBtn = dom.querySelector(
-      '[aria-label="Edit role key-value"]',
+      '[aria-label="编辑 role 键值"]',
     ) as HTMLButtonElement;
     await act(() => {
       editRoleBtn.click();
     });
 
     const editInput = dom.querySelector(
-      '[aria-label="Value for role"]',
+      '[aria-label="role 的值"]',
     ) as HTMLInputElement;
     expect(editInput.value).toBe("worker");
     await act(() => {
       setNativeInputValue(editInput, "reviewer");
     });
-    const saveRoleBtn = dom.querySelector('[aria-label="Save role"]') as HTMLButtonElement;
+    const saveRoleBtn = dom.querySelector('[aria-label="保存 role"]') as HTMLButtonElement;
     await act(async () => {
       saveRoleBtn.click();
     });
@@ -175,7 +175,7 @@ describe("IssueKvLabelsRow", () => {
 
     // Remove `env`
     const removeEnvBtn = dom.querySelector(
-      '[aria-label="Remove env key-value"]',
+      '[aria-label="移除 env 键值"]',
     ) as HTMLButtonElement;
     await act(async () => {
       removeEnvBtn.click();
@@ -188,17 +188,17 @@ describe("IssueKvLabelsRow", () => {
 
     // Add `step=verify` via key=value auto-split
     const addBtn = dom.querySelector(
-      '[aria-label="Add key-value"]',
+      '[aria-label="添加键值"]',
     ) as HTMLButtonElement;
     await act(() => {
       addBtn.click();
     });
-    const keyInput = dom.querySelector('[aria-label="Key"]') as HTMLInputElement;
+    const keyInput = dom.querySelector('[aria-label="键"]') as HTMLInputElement;
     await act(() => {
       setNativeInputValue(keyInput, "step=verify");
     });
     const saveNewBtn = Array.from(dom.querySelectorAll("button")).find(
-      (btn) => btn.textContent === "Save",
+      (btn) => btn.textContent === "保存",
     )!;
     await act(async () => {
       saveNewBtn.click();
@@ -220,7 +220,7 @@ describe("IssueKvLabelsRow", () => {
     expect(singleRender.container.textContent).toContain("tier=canary");
 
     const removeTierBtn = singleRender.container.querySelector(
-      '[aria-label="Remove tier key-value"]',
+      '[aria-label="移除 tier 键值"]',
     ) as HTMLButtonElement;
     await act(async () => {
       removeTierBtn.click();
@@ -267,18 +267,18 @@ describe("IssueKvLabelsRow", () => {
     );
 
     const editRoleBtn = dom.querySelector(
-      '[aria-label="Edit role key-value"]',
+      '[aria-label="编辑 role 键值"]',
     ) as HTMLButtonElement;
     await act(() => {
       editRoleBtn.click();
     });
     const editInput = dom.querySelector(
-      '[aria-label="Value for role"]',
+      '[aria-label="role 的值"]',
     ) as HTMLInputElement;
     await act(() => {
       setNativeInputValue(editInput, "lead");
     });
-    const saveRoleBtn = dom.querySelector('[aria-label="Save role"]') as HTMLButtonElement;
+    const saveRoleBtn = dom.querySelector('[aria-label="保存 role"]') as HTMLButtonElement;
     await act(async () => {
       saveRoleBtn.click();
     });
@@ -296,18 +296,18 @@ describe("IssueKvLabelsRow", () => {
 
     // Trigger 409 conflict and verify rollback + alert message
     const editAgainBtn = dom.querySelector(
-      '[aria-label="Edit role key-value"]',
+      '[aria-label="编辑 role 键值"]',
     ) as HTMLButtonElement;
     await act(() => {
       editAgainBtn.click();
     });
     const conflictInput = dom.querySelector(
-      '[aria-label="Value for role"]',
+      '[aria-label="role 的值"]',
     ) as HTMLInputElement;
     await act(() => {
       setNativeInputValue(conflictInput, "stale");
     });
-    const saveConflictBtn = dom.querySelector('[aria-label="Save role"]') as HTMLButtonElement;
+    const saveConflictBtn = dom.querySelector('[aria-label="保存 role"]') as HTMLButtonElement;
     await act(async () => {
       saveConflictBtn.click();
     });
@@ -317,10 +317,10 @@ describe("IssueKvLabelsRow", () => {
       ifMatch: { role: "lead" },
     });
     expect(dom.querySelector('[role="alert"]')?.textContent).toBe(
-      "Key-value changed concurrently. Refresh and retry.",
+      "键值已被并发修改，请刷新后重试。",
     );
     const cancelBtn = dom.querySelector(
-      '[aria-label="Cancel editing role"]',
+      '[aria-label="取消编辑 role"]',
     ) as HTMLButtonElement;
     await act(() => {
       cancelBtn.click();
@@ -349,7 +349,7 @@ describe("IssueClaimLeaseRow", () => {
       />,
     );
     expect(dom.textContent).toBe("");
-    expect(formatLeaseRemaining(14 * 60_000)).toBe("14m left");
+    expect(formatLeaseRemaining(14 * 60_000)).toBe("剩余 14 分钟");
   });
 
   it("renders active lease with inline status dot on the same text flow (no flex-wrap separating dot and text)", async () => {
@@ -367,7 +367,7 @@ describe("IssueClaimLeaseRow", () => {
     );
     const leaseEl = dom.querySelector('[data-testid="issue-claim-lease"]') as HTMLElement;
     expect(leaseEl?.getAttribute("data-lease-state")).toBe("active");
-    expect(leaseEl?.textContent).toBe("Claimed by worker-1 · epoch 2 · 14m left");
+    expect(leaseEl?.textContent).toBe("worker-1 已认领 · 轮次 2 · 剩余 14 分钟");
     expect(leaseEl?.className).not.toContain("flex-wrap");
     const dotEl = leaseEl?.querySelector(".status-fill") as HTMLElement;
     expect(dotEl).not.toBeNull();
@@ -389,7 +389,7 @@ describe("IssueClaimLeaseRow", () => {
     );
     const leaseEl = dom.querySelector('[data-testid="issue-claim-lease"]') as HTMLElement;
     expect(leaseEl?.getAttribute("data-lease-state")).toBe("expired");
-    expect(leaseEl?.textContent).toBe("Expired · scanner-2 · attempt 3");
+    expect(leaseEl?.textContent).toBe("已过期 · scanner-2 · 第 3 次尝试");
     expect(leaseEl?.className).not.toContain("flex-wrap");
     const dotEl = leaseEl?.querySelector(".status-fill") as HTMLElement;
     expect(dotEl).not.toBeNull();
@@ -434,7 +434,7 @@ describe("IssueClaimLeaseRow", () => {
       expect(
         dom.querySelector('[data-testid="issue-claim-lease"]')?.getAttribute("data-lease-state"),
       ).toBe("active");
-      expect(dom.textContent).toContain("2s left");
+      expect(dom.textContent).toContain("剩余 2 秒");
 
       await act(() => {
         vi.advanceTimersByTime(2_100);
@@ -442,7 +442,7 @@ describe("IssueClaimLeaseRow", () => {
 
       const expiredEl = dom.querySelector('[data-testid="issue-claim-lease"]');
       expect(expiredEl?.getAttribute("data-lease-state")).toBe("expired");
-      expect(expiredEl?.textContent).toBe("Expired · worker-live · attempt 1");
+      expect(expiredEl?.textContent).toBe("已过期 · worker-live · 第 1 次尝试");
     } finally {
       vi.useRealTimers();
     }
@@ -507,7 +507,7 @@ describe("IssueResultSchemaRow and IssueProfileAttributionRow", () => {
     expect(dom.textContent).toContain("test-report@1");
     expect(dom.textContent).toContain("git-commit@1");
     expect(dom.textContent).toContain("finding@1");
-    expect(dom.textContent).toContain("Missing block");
+    expect(dom.textContent).toContain("缺少结果块");
 
     await act(() => {
       qc.setQueryData(queryKeys.issues.comments("issue-res-missing"), {
@@ -523,7 +523,7 @@ describe("IssueResultSchemaRow and IssueProfileAttributionRow", () => {
       });
     });
 
-    expect(dom.textContent).not.toContain("Missing block");
+    expect(dom.textContent).not.toContain("缺少结果块");
   });
 
   it("formats createdByProfile with via human user or (profile) badge instead of local-board", async () => {
@@ -544,9 +544,9 @@ describe("IssueResultSchemaRow and IssueProfileAttributionRow", () => {
 
     const rows = dom.querySelectorAll('[data-testid="issue-created-by-profile"]');
     expect(rows[0]?.textContent).toContain("lead");
-    expect(rows[0]?.textContent).toContain("via Ada");
+    expect(rows[0]?.textContent).toContain("经由 Ada");
     expect(rows[1]?.textContent).toContain("triage-bot");
-    expect(rows[1]?.textContent).toContain("(profile)");
+    expect(rows[1]?.textContent).toContain("（画像）");
     expect(dom.textContent).not.toContain("local-board");
   });
 });

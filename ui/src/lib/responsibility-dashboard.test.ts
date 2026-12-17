@@ -74,14 +74,14 @@ describe("version words", () => {
   it("names who caused a version and the line beside Undo", () => {
     const name = (id: string) => (id === "agent-1" ? "Chief" : undefined);
     expect(dashboardVersionWho({ cause: "change_set", actorAgentId: "agent-1" }, name)).toBe("Chief");
-    expect(dashboardVersionWho({ cause: "change_set", actorAgentId: "agent-gone" }, name)).toBe("An agent");
+    expect(dashboardVersionWho({ cause: "change_set", actorAgentId: "agent-gone" }, name)).toBe("某个 Agent");
     // A change the agent made with its responsibility tools, not a proposal the person applied.
-    expect(dashboardVersionWho({ cause: "change_set", actorAgentId: "agent-1", interactionId: null }, name)).toBe("Chief, for you");
+    expect(dashboardVersionWho({ cause: "change_set", actorAgentId: "agent-1", interactionId: null }, name)).toBe("Chief（代你执行）");
     expect(dashboardVersionWho({ cause: "change_set", actorAgentId: "agent-1", interactionId: "card-1" }, name)).toBe("Chief");
-    expect(dashboardVersionWho({ cause: "person", actorAgentId: null }, name)).toBe("You");
-    expect(dashboardVersionWho({ cause: "restore", actorAgentId: null }, name)).toBe("Restored");
+    expect(dashboardVersionWho({ cause: "person", actorAgentId: null }, name)).toBe("你");
+    expect(dashboardVersionWho({ cause: "restore", actorAgentId: null }, name)).toBe("已恢复");
     expect(dashboardChangeLine({ cause: "change_set", summary: "Added 1 area" })).toBe("Added 1 area.");
-    expect(dashboardChangeLine({ cause: "restore", summary: "Let go of 2 responsibilities" })).toBe("Restored an earlier version.");
+    expect(dashboardChangeLine({ cause: "restore", summary: "Let go of 2 responsibilities" })).toBe("恢复了较早的版本。");
   });
 
   it("summarizes what changed between two snapshots in one line", () => {

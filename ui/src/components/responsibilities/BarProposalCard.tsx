@@ -16,7 +16,7 @@ import { Link } from "@/lib/router";
 import { ResponsibilityHealthBadge } from "./ResponsibilityHealthBadge";
 import { MetricTile } from "./ResponsibilityMetricSet";
 
-const DEFAULT_NOT_RIGHT = "That bar isn't right yet.";
+const DEFAULT_NOT_RIGHT = "这个标准还不太对。";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -38,15 +38,15 @@ function ProposedMetricSet({ interaction }: { interaction: ProposeResponsibility
   if (!preview) return null;
   const evidence = (interaction.payload.metrics ?? []).map((metric) => metric.readingsEvidence).filter(Boolean);
   return (
-    <section aria-label="Proposed metrics" className="flex flex-col gap-3 border-t border-border pt-3" data-proposed-metrics="">
+    <section aria-label="提议的指标" className="flex flex-col gap-3 border-t border-border pt-3" data-proposed-metrics="">
       <div className="flex flex-col gap-0.5">
         <h4 className="text-xs font-medium text-muted-foreground">
-          {preview.metrics.length === 1 ? "The metric" : `${preview.metrics.length} metrics`} on the page
+          页面上的 {preview.metrics.length} 项指标
         </h4>
         {preview.keepsSupporting ? (
-          <p className="text-xs text-muted-foreground">Keeps the supporting metrics it has.</p>
+          <p className="text-xs text-muted-foreground">保留现有的辅助指标。</p>
         ) : preview.metrics.length === 1 ? (
-          <p className="text-xs text-muted-foreground">Only the bar’s own metric; any supporting metrics are removed.</p>
+          <p className="text-xs text-muted-foreground">仅保留标准本身对应的指标；所有辅助指标将被移除。</p>
         ) : null}
       </div>
       <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2" data-metric-layout="proposal">
@@ -56,14 +56,14 @@ function ProposedMetricSet({ interaction }: { interaction: ProposeResponsibility
             metric={metric}
             now={now}
             primary={metric.role === "primary" ? preview.primary : null}
-            caption={`${metric.role === "primary" ? "The bar’s metric · " : ""}${RESPONSIBILITY_METRIC_DISPLAY_LABEL[metric.display]}`}
+            caption={`${metric.role === "primary" ? "标准指标 · " : ""}${RESPONSIBILITY_METRIC_DISPLAY_LABEL[metric.display]}`}
             showReadLine={false}
             className="rounded-md border border-border px-3 py-2.5"
           />
         ))}
       </div>
       {evidence.length > 0 ? (
-        <p className="text-xs text-muted-foreground">Starting readings: {evidence.join(" ")}</p>
+        <p className="text-xs text-muted-foreground">初始读数：{evidence.join(" ")}</p>
       ) : null}
     </section>
   );
@@ -120,7 +120,7 @@ export function NotRightForm({
   onSend,
   onBack,
   defaultText = DEFAULT_NOT_RIGHT,
-  placeholder = "e.g. Count only paying customers, and the target should be higher",
+  placeholder = "例如：只统计付费客户，并且提高目标值",
 }: {
   busy: boolean;
   sending: boolean;
@@ -139,7 +139,7 @@ export function NotRightForm({
   };
   return (
     <form className="flex flex-col gap-2" onSubmit={submit}>
-      <label htmlFor={reasonId} className="text-xs text-muted-foreground">What should change? (optional)</label>
+      <label htmlFor={reasonId} className="text-xs text-muted-foreground">需要修改什么？（可选）</label>
       <Textarea
         id={reasonId}
         rows={2}
@@ -150,11 +150,11 @@ export function NotRightForm({
       />
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onBack}>
-          Back
+          返回
         </Button>
         <Button type="submit" size="sm" variant="outline" disabled={busy}>
           {sending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}
-          Send
+          发送
         </Button>
       </div>
     </form>
@@ -208,9 +208,9 @@ export function BarProposalCard({
         className="flex min-w-0 items-start gap-2 text-sm text-muted-foreground">
         <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
         <span className="min-w-0">
-          Bar set{responsibilityLink ? <> for {responsibilityLink}</> : null}: {payload.bar.standard}
+          已为{responsibilityLink ? <> {responsibilityLink}</> : null}设置标准：{payload.bar.standard}
           {keptSupporting > 0
-            ? ` With ${keptSupporting === 1 ? "1 supporting metric" : `${keptSupporting} supporting metrics`}.`
+            ? ` 包含 ${keptSupporting} 项辅助指标。`
             : null}
         </span>
       </div>
@@ -219,24 +219,24 @@ export function BarProposalCard({
   if (interaction.status === "rejected" || result?.outcome === "replaced") {
     return (
       <p id={`interaction-${interaction.id}`} data-testid="bar-proposal-closed" className="text-sm text-muted-foreground">
-        {result?.outcome === "replaced" ? "Proposed bar, replaced by a newer one: " : "Not this bar: "}
+        {result?.outcome === "replaced" ? "提议的标准已被更新的版本替换：" : "不采用此标准："}
         {payload.bar.standard}
       </p>
     );
   }
   if (interaction.status !== "pending") return null;
 
-  const agentName = agentQuery.data?.name ?? "Your agent";
+  const agentName = agentQuery.data?.name ?? "你的 Agent";
   return (
     <article id={`interaction-${interaction.id}`} data-testid="bar-proposal"
-      aria-label={`Proposed bar for ${payload.responsibilityTitle}`}
+      aria-label={`为 ${payload.responsibilityTitle} 提议的标准`}
       className="rounded-md border border-border bg-card/60 px-3 py-3">
       <div className="flex items-start gap-3">
         <AgentAvatar agent={agentQuery.data ?? undefined} name={agentName} size={24} />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex min-w-0 flex-col gap-1">
             <p className="text-sm font-medium text-foreground">
-              {agentName} proposed a bar{responsibilityLink ? <> for {responsibilityLink}</> : null}
+              {agentName} 提议了一个标准{responsibilityLink ? <>：{responsibilityLink}</> : null}
             </p>
             {payload.message ? <p className="text-sm text-foreground">{payload.message}</p> : null}
           </div>
@@ -245,18 +245,18 @@ export function BarProposalCard({
             <p className="text-base text-foreground">{payload.bar.standard}</p>
           </div>
           <dl className="flex flex-col gap-2">
-            <Row label="Kind of measure">{payload.templateLabel}</Row>
-            <Row label="What is measured">{payload.bar.metricName}</Row>
-            <Row label="The bar">{payload.targetLabel}</Row>
+            <Row label="衡量类型">{payload.templateLabel}</Row>
+            <Row label="衡量内容">{payload.bar.metricName}</Row>
+            <Row label="标准">{payload.targetLabel}</Row>
             {payload.readingLabel ? (
-              <Row label="Where it is now">
+              <Row label="当前读数">
                 <span className="tabular-nums">{payload.readingLabel}</span>
                 {payload.currentEvidence ? <span className="text-muted-foreground"> · {payload.currentEvidence}</span> : null}
               </Row>
             ) : null}
-            <Row label="How status is read">{payload.statusRule}</Row>
+            <Row label="状态判定方式">{payload.statusRule}</Row>
             {payload.preview ? (
-              <Row label="Status with it">
+              <Row label="应用后的状态">
                 <span className="flex flex-wrap items-center gap-2">
                   <ResponsibilityHealthBadge health={payload.preview.health} />
                   <span className="text-muted-foreground">{payload.preview.statusSentence}</span>
@@ -279,15 +279,15 @@ export function BarProposalCard({
             <div className="flex flex-wrap items-center justify-end gap-2">
               {showConversationLink ? (
                 <Button asChild type="button" variant="ghost" size="sm">
-                  <Link to={`/issues/${interaction.issueId}`}>Open the conversation</Link>
+                  <Link to={`/issues/${interaction.issueId}`}>打开对话</Link>
                 </Button>
               ) : null}
               <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setNotRight(true)}>
-                Not right
+                不对
               </Button>
               <Button type="button" size="sm" disabled={busy} onClick={() => accept.mutate(undefined)}>
                 {accept.isPending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Check aria-hidden className="h-4 w-4" />}
-                Use this bar
+                采用此标准
               </Button>
             </div>
           )}

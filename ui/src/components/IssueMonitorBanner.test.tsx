@@ -52,7 +52,7 @@ function findButton(container: HTMLElement, label: string): HTMLButtonElement | 
 }
 
 function findCheckNowButton(container: HTMLElement): HTMLButtonElement | undefined {
-  return findButton(container, "Check now");
+  return findButton(container, "立即检查");
 }
 
 function waitingIssue(scheduledRetryReason: string) {
@@ -101,11 +101,11 @@ it("tells a user that a reply rechecks usage and keeps Check now vertically cent
     <IssueMonitorComposerStrip issue={waitingIssue("ai_connection_pool_wait")} onCheckNow={() => {}} />,
   );
   const strip = container.querySelector('[data-testid="issue-monitor-composer-strip"]');
-  expect(strip?.textContent).toContain("Pool exhausted");
+  expect(strip?.textContent).toContain("连接池已耗尽");
   expect(strip?.textContent).not.toContain("wakes the agent now");
 
   const hint = Array.from(container.querySelectorAll("p")).find((node) =>
-    node.textContent?.includes("Sending a reply checks usage again now."),
+    node.textContent?.includes("发送回复会立即重新检查用量，用量可用后 Agent 会立即开始。"),
   );
   const button = findCheckNowButton(container);
   expect(hint).toBeDefined();
@@ -119,7 +119,7 @@ it("tells a user that a reply rechecks usage and keeps Check now vertically cent
   expect(leftColumn).not.toBeNull();
   expect(leftColumn).not.toBe(row);
   expect(leftColumn!.parentElement).toBe(row);
-  expect(leftColumn!.textContent).toContain("Pool exhausted");
+  expect(leftColumn!.textContent).toContain("连接池已耗尽");
   expect(leftColumn!.contains(hint!)).toBe(true);
   expect(leftColumn!.contains(button!)).toBe(false);
   expect(row!.contains(hint!)).toBe(true);
@@ -147,7 +147,7 @@ it("omits the reply wake copy and centers Check now for a scheduled monitor", ()
   const stripContainer = render(
     <IssueMonitorComposerStrip issue={monitoredIssue()} onCheckNow={() => {}} />,
   );
-  expect(stripContainer.textContent).toContain("Watching: github_pr_checks");
+  expect(stripContainer.textContent).toContain("正在监控：github_pr_checks");
   expect(stripContainer.textContent).not.toContain("wakes the agent now");
   expect(stripContainer.textContent).not.toContain("before the scheduled check");
   expect(stripContainer.querySelector("p")).toBeNull();
@@ -181,9 +181,9 @@ it("renders the pull request review hint inside the centered row", () => {
     />,
   );
   const reviewHint = Array.from(reviewContainer.querySelectorAll("p")).find((node) =>
-    node.textContent?.includes("Review on GitHub, then check status to have the agent verify the result."),
+    node.textContent?.includes("在 GitHub 上评审后，点击检查状态让 Agent 验证结果。"),
   );
-  const checkStatusButton = findButton(reviewContainer, "Check status");
+  const checkStatusButton = findButton(reviewContainer, "检查状态");
   expect(reviewHint).toBeDefined();
   expect(checkStatusButton).toBeDefined();
   const reviewRow = checkStatusButton!.parentElement;
@@ -236,23 +236,23 @@ it("restores the PR review links and Check status after the active run ends", ()
   expect(container.innerHTML).toBe("");
 
   rerender(container, surfaces(false));
-  expect(container.textContent).toContain("Pull request review requested");
+  expect(container.textContent).toContain("已请求 Pull Request 评审");
   expect(container.querySelectorAll('a[href="https://github.com/paperclipai/paperclip/pull/23763"]')).toHaveLength(2);
   expect(Array.from(container.querySelectorAll("button")).map((button) => button.textContent)).toEqual([
-    "Check status", "Check status",
+    "检查状态", "检查状态",
   ]);
 });
 
 it.each([
-  ["workspace_busy", "Waiting for workspace"],
-  ["ai_connection_pool_wait", "Pool exhausted"],
-  ["provider_limit_wait", "Provider usage limit"],
-  ["runtime_update_wait", "Waiting for computer update"],
-  ["runner_revision_wait", "Waiting for Runner update"],
-  ["storage_unavailable_wait", "Waiting for file storage"],
-  ["ai_connection_busy", "Waiting for AI connection"],
-  ["interrupted_preparation", "Restarting interrupted setup"],
-  ["server_restart", "Resuming after server update"],
+  ["workspace_busy", "正在等待工作区"],
+  ["ai_connection_pool_wait", "连接池已耗尽"],
+  ["provider_limit_wait", "服务商用量上限"],
+  ["runtime_update_wait", "正在等待计算机更新"],
+  ["runner_revision_wait", "正在等待 Runner 更新"],
+  ["storage_unavailable_wait", "正在等待文件存储"],
+  ["ai_connection_busy", "正在等待 AI 连接"],
+  ["interrupted_preparation", "正在重启被中断的初始化"],
+  ["server_restart", "服务器更新后继续"],
 ] as const)("keeps the %s retry wait visible when a run is present", (reason, expectedTitle) => {
   const issue = waitingIssue(reason);
   expect(hasVisibleMonitorSurface(issue, true)).toBe(true);
@@ -270,7 +270,7 @@ it("keeps top pinned IssueMonitorBanner quiet for on-schedule transient retries 
   overdue.scheduledRetry!.scheduledRetryAt = new Date(Date.now() - 5 * 60_000).toISOString();
   const overdueContainer = render(<IssueMonitorBanner issue={overdue} onCheckNow={() => {}} />);
   expect(overdueContainer.querySelector('[role="note"]')).not.toBeNull();
-  expect(overdueContainer.textContent).toContain("Agent retry overdue");
+  expect(overdueContainer.textContent).toContain("Agent 重试 已逾期");
 });
 
 it("hides IssueScheduledRetryCard for quiet infrastructure waits and tucks raw errors behind disclosure for transient retries", () => {
@@ -311,7 +311,7 @@ it("hides IssueScheduledRetryCard for quiet infrastructure waits and tucks raw e
     overdueWait.scheduledRetry!.scheduledRetryAt = new Date(Date.now() - 5 * 60_000).toISOString();
     const checkNow = vi.fn();
     const overdueBanner = render(<IssueMonitorBanner issue={overdueWait} onCheckNow={checkNow} />);
-    expect(overdueBanner.textContent).toContain("Agent retry overdue");
+    expect(overdueBanner.textContent).toContain("Agent 重试 已逾期");
     expect(findCheckNowButton(overdueBanner)).toBeDefined();
 
     const overdueCard = render(
@@ -326,14 +326,14 @@ it("hides IssueScheduledRetryCard for quiet infrastructure waits and tucks raw e
         </QueryClientProvider>
       </MemoryRouter>,
     );
-    expect(overdueCard.textContent).toContain("Retry now");
+    expect(overdueCard.textContent).toContain("立即重试");
   }
 
   const transientCard = renderCard("transient_failure", "ECONNRESET 10.0.0.12:5432 socket hang up");
-  expect(transientCard.textContent).toContain("Paperclip will retry automatically.");
+  expect(transientCard.textContent).toContain("Paperclip 会自动重试。");
   expect(transientCard.textContent).not.toContain("ECONNRESET 10.0.0.12:5432");
 
-  const toggle = findButton(transientCard, "Show technical details");
+  const toggle = findButton(transientCard, "显示技术详情");
   expect(toggle).toBeDefined();
   flushSync(() => toggle!.click());
   expect(transientCard.textContent).toContain("ECONNRESET 10.0.0.12:5432");

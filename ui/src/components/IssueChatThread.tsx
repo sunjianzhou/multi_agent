@@ -1,4 +1,5 @@
 import { createUuid } from "@/lib/uuid";
+import { taskStatusLabel } from "@/lib/task-status-presentation";
 import { ANALYTICS_MASK_CLASS, chatReplayContent } from "@/lib/analytics/privacy";
 import { useCurrentAccountGuard } from "../hooks/useAccountBoundMutation";
 import { resolveIssueChatHumanAuthor } from "@/lib/issue-chat-human-author";
@@ -477,14 +478,14 @@ function IssueChatLiveRunStatusLine({
   if (!active) return null;
 
   const primary = currentToolName
-    ? `Using ${currentToolName}`
+    ? `正在使用 ${currentToolName}`
     : lastAssistantSnippet
       ? lastAssistantSnippet
       : currentStatusMessage;
   const activityText = lastActivityElapsed
     ? lastActivityAgeMs !== null && lastActivityAgeMs >= 15_000
-      ? `no output for ${lastActivityElapsed} - still running`
-      : `${lastActivityElapsed} ago`
+      ? `${lastActivityElapsed} 无输出——仍在运行`
+      : `${lastActivityElapsed} 前`
     : "";
   const text = [primary, activityText].filter(Boolean).join(" · ");
   if (!text) return null;
@@ -796,7 +797,7 @@ class IssueChatErrorBoundary extends Component<
 
   override componentDidCatch(error: unknown, info: ErrorInfo): void {
     console.error(
-      "Issue chat renderer failed; falling back to safe transcript view",
+      "任务对话渲染失败，已回退到安全记录视图",
       {
         error,
         info: info.componentStack,
@@ -832,8 +833,8 @@ function fallbackAuthorLabel(message: ThreadMessage) {
   if (typeof custom?.["runAgentName"] === "string")
     return custom["runAgentName"];
   if (message.role === "assistant") return "Agent";
-  if (message.role === "user") return "You";
-  return "System";
+  if (message.role === "user") return "我";
+  return "系统";
 }
 
 function fallbackTextParts(message: ThreadMessage) {
@@ -844,10 +845,10 @@ function fallbackTextParts(message: ThreadMessage) {
       continue;
     }
     if (part.type === "tool-call") {
-      const lines = [`Tool: ${part.toolName}`];
-      if (part.argsText?.trim()) lines.push(`Args:\n${part.argsText}`);
+      const lines = [`工具：${part.toolName}`];
+      if (part.argsText?.trim()) lines.push(`参数：\n${part.argsText}`);
       if (typeof part.result === "string" && part.result.trim())
-        lines.push(`Result:\n${part.result}`);
+        lines.push(`结果：\n${part.result}`);
       contentLines.push(lines.join("\n\n"));
     }
   }
@@ -882,11 +883,10 @@ function IssueChatFallbackThread({
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="space-y-1">
             <p className="font-medium">
-              Chat renderer hit an internal state error.
+              聊天渲染器遇到内部状态错误。
             </p>
             <p className="text-xs opacity-80">
-              Showing a safe fallback transcript instead of crashing the tasks
-              page.
+              正在显示安全备用对话，而不是让任务页面崩溃。
             </p>
           </div>
         </div>
@@ -934,7 +934,7 @@ function IssueChatFallbackThread({
                     ))
                   ) : (
                     <p className="text-sm text-muted-foreground">
-                      No message content.
+                      暂无消息内容。
                     </p>
                   )}
                 </div>
@@ -1129,8 +1129,8 @@ export function SuccessfulRunHandoffCommentCallout({
 }
 
 function humanizeValue(value: string | null) {
-  if (!value) return "None";
-  return value.replace(/_/g, " ");
+  if (!value) return "无";
+  return taskStatusLabel(value);
 }
 
 function initialsForName(name: string) {
@@ -1154,10 +1154,10 @@ function formatInteractionActorLabel(args: {
     return (
       userLabelMap?.get(userId) ??
       formatAssigneeUserLabel(userId, currentUserId, userLabelMap) ??
-      "User"
+      "用户"
     );
   }
-  return "System";
+  return "系统";
 }
 
 export { resolveIssueChatHumanAuthor } from "@/lib/issue-chat-human-author";
@@ -1172,8 +1172,8 @@ function toolCountSummary(toolParts: ToolCallMessagePart[]): string | null {
   }
   const parts: string[] = [];
   if (commands > 0)
-    parts.push(`ran ${commands} command${commands === 1 ? "" : "s"}`);
-  if (other > 0) parts.push(`called ${other} tool${other === 1 ? "" : "s"}`);
+    parts.push(`执行了 ${commands} 条命令`);
+  if (other > 0) parts.push(`调用了 ${other} 个工具`);
   return parts.join(", ");
 }
 
@@ -1253,15 +1253,15 @@ function IssueChatChainOfThought({
   let headerVerb: string;
   let headerSuffix: string | null = null;
   if (isActive) {
-    headerVerb = "Working";
-    if (liveElapsed) headerSuffix = `for ${liveElapsed}`;
+    headerVerb = "正在处理";
+    if (liveElapsed) headerSuffix = `用时 ${liveElapsed}`;
   } else if (segmentTiming) {
     const durationMs = segmentTiming.endMs - segmentTiming.startMs;
     const durationText = formatDurationWords(durationMs);
-    headerVerb = "Worked";
-    if (durationText) headerSuffix = `for ${durationText}`;
+    headerVerb = "已处理";
+    if (durationText) headerSuffix = `用时 ${durationText}`;
   } else {
-    headerVerb = "Worked";
+    headerVerb = "已处理";
   }
 
   const toolSummary = toolCountSummary(toolParts);
@@ -1543,8 +1543,8 @@ function CopyablePreBlock({
           "absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md bg-background/80 text-muted-foreground opacity-0 backdrop-blur-sm transition-opacity hover:text-foreground group-hover/pre:opacity-100",
           copied && "opacity-100",
         )}
-        title="Copy"
-        aria-label="Copy"
+        title="复制"
+        aria-label="复制"
         onClick={() => {
           void copyTextToClipboard(children)
             .then(() => {
@@ -1553,11 +1553,11 @@ function CopyablePreBlock({
             })
             .catch((error) => {
               toastActions?.pushToast({
-                title: "Copy failed",
+                title: "复制失败",
                 body:
                   error instanceof Error
                     ? error.message
-                    : "Unable to copy text",
+                    : "无法复制文本",
                 tone: "error",
               });
             });
@@ -1624,9 +1624,9 @@ function IssueChatToolPart({
       : summarizeToolResult(resultText, false);
   const ToolIcon = getToolIcon(toolName);
 
-  const intentDetail = inputDetails.find((d) => d.label === "Intent");
+  const intentDetail = inputDetails.find((d) => d.label === "意图");
   const title = intentDetail?.value ?? displayName;
-  const nonIntentDetails = inputDetails.filter((d) => d.label !== "Intent");
+  const nonIntentDetails = inputDetails.filter((d) => d.label !== "意图");
 
   return (
     <div className="flex gap-2 px-1">
@@ -1733,7 +1733,7 @@ function IssueChatProviderActivity({
       ? (value.payload as Record<string, unknown>)
       : {};
   const title =
-    typeof value.title === "string" ? value.title : "Provider activity";
+    typeof value.title === "string" ? value.title : "服务商活动";
   const summary = typeof value.summary === "string" ? value.summary : "";
   const steps = Array.isArray(payload.steps) ? payload.steps.slice(0, 256) : [];
   const children = Array.isArray(payload.children)
@@ -1815,7 +1815,7 @@ function IssueChatProviderActivity({
               return (
                 <div key={String(child.childId ?? index)}>
                   <span className="font-medium">
-                    {String(child.role ?? "Child agent")}
+                    {String(child.role ?? "子 Agent")}
                   </span>{" "}
                   · {String(child.status ?? "unknown")}
                   {child.summary ? ` — ${String(child.summary)}` : ""}
@@ -1840,17 +1840,17 @@ function IssueChatProviderActivity({
                       {String(source.title ?? href)}
                     </a>
                   ) : (
-                    <span>{String(source.title ?? "Unavailable source")}</span>
+                    <span>{String(source.title ?? "来源不可用")}</span>
                   )}{" "}
                   <span className="text-muted-foreground">
-                    (provider-reported)
+                    （提供方报告）
                   </span>
                 </div>
               );
             })}
             {effectiveModel ? (
               <div>
-                <span className="text-muted-foreground">Model</span>{" "}
+                <span className="text-muted-foreground">模型</span>{" "}
                 {requestedModel && requestedModel !== effectiveModel
                   ? `${requestedModel} → `
                   : ""}
@@ -2024,7 +2024,7 @@ function IssueChatUserMessage({
   const queueReason =
     typeof custom.queueReason === "string" ? custom.queueReason : null;
   const queueBadgeLabel =
-    queueReason === "hold" ? "\u23f8 Deferred wake" : "Queued";
+    queueReason === "hold" ? "\u23f8 延迟唤醒" : "排队中";
   const pending = custom.clientStatus === "pending";
   const deleted = Boolean(custom.deletedAt);
   const queueTargetRunId =
@@ -2097,7 +2097,7 @@ function IssueChatUserMessage({
             variant="outline"
             className="text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow)"
           >
-            Follow-up
+            后续
           </Badge>
         ) : null}
       </div>
@@ -2135,7 +2135,7 @@ function IssueChatUserMessage({
                 disabled={isInterruptingQueuedRun}
                 onClick={() => void onInterruptQueued(queueTargetRunId)}
               >
-                {isInterruptingQueuedRun ? "Interrupting..." : "Interrupt"}
+                {isInterruptingQueuedRun ? "正在中断…" : "中断"}
               </Button>
             ) : null}
             {onCancelQueued ? (
@@ -2145,14 +2145,14 @@ function IssueChatUserMessage({
                 className="h-6 border-amber-300 px-2 text-(length:--text-micro) text-amber-900 hover:bg-amber-100/80 hover:text-amber-950 dark:border-amber-500/40 dark:text-amber-100 dark:hover:bg-amber-500/10"
                 onClick={() => onCancelQueued(commentId)}
               >
-                Cancel
+                取消
               </Button>
             ) : null}
           </div>
         ) : null}
         {deleted ? (
           <div className="text-sm italic text-muted-foreground">
-            Comment deleted
+            评论已删除
           </div>
         ) : (
           <div className="min-w-0 max-w-full space-y-3">
@@ -2171,7 +2171,7 @@ function IssueChatUserMessage({
 
       {sentFromIMessage && !deleted ? (
         <div className="mt-1 px-1 text-xs text-muted-foreground">
-          Sent from iMessage
+          由 iMessage 发送
         </div>
       ) : null}
       {pending ? (
@@ -2181,7 +2181,7 @@ function IssueChatUserMessage({
             isCurrentUser ? "justify-end" : "justify-start",
           )}
         >
-          Sending...
+          发送中…
         </div>
       ) : (
         <div
@@ -2207,8 +2207,8 @@ function IssueChatUserMessage({
             <button
               type="button"
               className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-              title="Copy message"
-              aria-label="Copy message"
+              title="复制消息"
+              aria-label="复制消息"
               onClick={() => {
                 const text = message.content
                   .filter(
@@ -2224,11 +2224,11 @@ function IssueChatUserMessage({
                   })
                   .catch((error) => {
                     toastActions?.pushToast({
-                      title: "Copy failed",
+                      title: "复制失败",
                       body:
                         error instanceof Error
                           ? error.message
-                          : "Unable to copy message",
+                          : "无法复制消息",
                       tone: "error",
                     });
                   });
@@ -2245,8 +2245,8 @@ function IssueChatUserMessage({
             <button
               type="button"
               className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:text-destructive"
-              title="Delete comment"
-              aria-label="Delete comment"
+              title="删除评论"
+              aria-label="删除评论"
               onClick={handleDeleteComment}
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -2282,9 +2282,9 @@ function IssueChatUserMessage({
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete comment?</DialogTitle>
+            <DialogTitle>删除评论？</DialogTitle>
             <DialogDescription>
-              This will replace the comment with a deleted-comment marker.
+              评论将被替换为已删除标记。
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -2292,10 +2292,10 @@ function IssueChatUserMessage({
               variant="outline"
               onClick={() => setDeleteDialogOpen(false)}
             >
-              Cancel
+              取消
             </Button>
             <Button variant="destructive" onClick={confirmDeleteComment}>
-              Delete comment
+              删除评论
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -2321,8 +2321,8 @@ function IssueChatAssistantMessage({
     onVote,
     agentMap,
     onStopRun,
-    stopRunLabel = "Stop run",
-    stoppingRunLabel = "Stopping...",
+    stopRunLabel = "停止运行",
+    stoppingRunLabel = "正在停止…",
     stopRunVariant = "stop",
     runFinalizationActions = [],
     userLabelMap,
@@ -2454,8 +2454,8 @@ function IssueChatAssistantMessage({
       <button
         type="button"
         className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-        title="Copy message"
-        aria-label="Copy message"
+        title="复制消息"
+        aria-label="复制消息"
         onClick={() => {
           void copyTextToClipboard(copyText)
             .then(() => {
@@ -2464,11 +2464,11 @@ function IssueChatAssistantMessage({
             })
             .catch((error) => {
               toastActions?.pushToast({
-                title: "Copy failed",
+                title: "复制失败",
                 body:
                   error instanceof Error
                     ? error.message
-                    : "Unable to copy message",
+                    : "无法复制消息",
                 tone: "error",
               });
             });
@@ -2507,30 +2507,30 @@ function IssueChatAssistantMessage({
             variant="ghost"
             size="icon-xs"
             className="text-muted-foreground hover:text-foreground"
-            title="More actions"
-            aria-label="More actions"
+            title="更多操作"
+            aria-label="更多操作"
           >
             <MoreHorizontal className="h-3.5 w-3.5" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {custom.origin === "fast_response" && <div className="max-w-xs px-2 py-2 text-xs text-muted-foreground">Platform-generated acknowledgement. The agent’s substantive response follows separately.</div>}
+          {custom.origin === "fast_response" && <div className="max-w-xs px-2 py-2 text-xs text-muted-foreground">平台自动确认消息。Agent 的实质回复将单独显示。</div>}
           <DropdownMenuItem
             onClick={() => {
               void copyTextToClipboard(copyText).catch((error) => {
                 toastActions?.pushToast({
-                  title: "Copy failed",
+                  title: "复制失败",
                   body:
                     error instanceof Error
                       ? error.message
-                      : "Unable to copy message",
+                      : "无法复制消息",
                   tone: "error",
                 });
               });
             }}
           >
             <Copy className="mr-2 h-3.5 w-3.5" />
-            Copy message
+            复制消息
           </DropdownMenuItem>
           {canStopRun && onStopRun && runId ? (
             <DropdownMenuItem
@@ -2556,7 +2556,7 @@ function IssueChatAssistantMessage({
             <DropdownMenuItem asChild>
               <Link to={runHref} target="_blank" rel="noreferrer noopener">
                 <Search className="mr-2 h-3.5 w-3.5" />
-                View run
+                查看运行
               </Link>
             </DropdownMenuItem>
           ) : null}
@@ -2603,7 +2603,7 @@ function IssueChatAssistantMessage({
                 variant="outline"
                 className="text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow)"
               >
-                Follow-up
+                后续
               </Badge>
             ) : null}
           </div>
@@ -2619,7 +2619,7 @@ function IssueChatAssistantMessage({
           >
             {deleted ? (
               <div className="text-sm italic text-muted-foreground">
-                Comment deleted
+                评论已删除
               </div>
             ) : (
               <div className="min-w-0 max-w-full space-y-3">
@@ -2713,7 +2713,7 @@ function IssueChatAssistantMessage({
                   )}
                 >
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  Running
+                  运行中
                 </Badge>
               ) : null}
             </div>
@@ -2721,7 +2721,7 @@ function IssueChatAssistantMessage({
 
           {deleted ? (
             <div className="rounded-sm bg-muted/40 px-3 py-2 text-sm italic text-muted-foreground">
-              Comment deleted
+              评论已删除
             </div>
           ) : !folded ? (
             <>
@@ -2864,8 +2864,8 @@ function IssueChatFeedbackButtons({
             ? "text-green-600 dark:text-green-400"
             : "text-muted-foreground hover:bg-accent hover:text-foreground",
         )}
-        title="Helpful"
-        aria-label="Helpful"
+        title="有帮助"
+        aria-label="有帮助"
         onClick={handleThumbsUp}
       >
         <ThumbsUp className="h-3.5 w-3.5" />
@@ -2881,8 +2881,8 @@ function IssueChatFeedbackButtons({
                 ? "text-amber-600 dark:text-amber-400"
                 : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
-            title="Needs work"
-            aria-label="Needs work"
+            title="需改进"
+            aria-label="需改进"
             onClick={handleThumbsDown}
           >
             <ThumbsDown className="h-3.5 w-3.5" />
@@ -2890,12 +2890,12 @@ function IssueChatFeedbackButtons({
         </PopoverTrigger>
         <PopoverContent side="top" align="start" className="w-80 p-3">
           <div className="mb-2 text-sm font-medium">
-            What could have been better?
+            还有什么可以改进的？
           </div>
           <Textarea
             value={downvoteReason}
             onChange={(event) => setDownvoteReason(event.target.value)}
-            placeholder="Add a short note"
+            placeholder="添加简短说明"
             className="min-h-20 resize-y bg-background text-sm"
             disabled={isSaving}
           />
@@ -2910,7 +2910,7 @@ function IssueChatFeedbackButtons({
                 setDownvoteReason("");
               }}
             >
-              Dismiss
+              忽略
             </Button>
             <Button
               type="button"
@@ -2918,7 +2918,7 @@ function IssueChatFeedbackButtons({
               disabled={isSaving || !downvoteReason.trim()}
               onClick={handleSubmitReason}
             >
-              {isSaving ? "Saving..." : "Save note"}
+              {isSaving ? "正在保存…" : "保存说明"}
             </Button>
           </div>
         </PopoverContent>
@@ -2935,23 +2935,22 @@ function IssueChatFeedbackButtons({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Save your feedback sharing preference</DialogTitle>
+            <DialogTitle>保存你的反馈分享偏好</DialogTitle>
             <DialogDescription>
-              Choose whether voted AI outputs can be shared with Paperclip Labs.
-              This answer becomes the default for future thumbs up and thumbs
-              down votes.
+              选择是否允许将已投票的 AI 输出分享给 Paperclip Labs。
+              此选择将成为之后点赞和点踩的默认设置。
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-sm text-muted-foreground">
-            <p>This vote is always saved locally.</p>
+            <p>此投票始终保存在本地。</p>
             <p>
-              Choose{" "}
-              <span className="font-medium text-foreground">Always allow</span>{" "}
-              to share this vote and future voted AI outputs. Choose{" "}
-              <span className="font-medium text-foreground">Don't allow</span>{" "}
-              to keep this vote and future votes local.
+              选择{" "}
+              <span className="font-medium text-foreground">始终允许</span>{" "}
+              可分享此投票及之后已投票的 AI 输出。选择{" "}
+              <span className="font-medium text-foreground">不允许</span>{" "}
+              则此投票及之后的投票仅保存在本地。
             </p>
-            <p>You can change this later in Settings &gt; General.</p>
+            <p>之后可在 设置 &gt; 通用 中更改。</p>
             {termsUrl ? (
               <a
                 href={termsUrl}
@@ -2959,7 +2958,7 @@ function IssueChatFeedbackButtons({
                 rel="noreferrer"
                 className="inline-flex text-sm text-foreground underline underline-offset-4"
               >
-                Read our terms of service
+                阅读我们的服务条款
               </a>
             ) : null}
           </div>
@@ -2978,7 +2977,7 @@ function IssueChatFeedbackButtons({
                 ).then(() => setPendingSharingDialog(null));
               }}
             >
-              {isSaving ? "Saving..." : "Don't allow"}
+              {isSaving ? "正在保存…" : "不允许"}
             </Button>
             <Button
               type="button"
@@ -2993,7 +2992,7 @@ function IssueChatFeedbackButtons({
                 }).then(() => setPendingSharingDialog(null));
               }}
             >
-              {isSaving ? "Saving..." : "Always allow"}
+              {isSaving ? "正在保存…" : "始终允许"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -3058,7 +3057,7 @@ function ExpiredRequestConfirmationActivity({
         )}
       >
         <span className="font-medium text-foreground">{actorName}</span>
-        <span className="text-muted-foreground">updated this task</span>
+        <span className="text-muted-foreground">更新了此任务</span>
         <a
           href={anchorId ? `#${anchorId}` : undefined}
           className="text-xs text-muted-foreground transition-colors hover:text-foreground hover:underline"
@@ -3078,7 +3077,7 @@ function ExpiredRequestConfirmationActivity({
               expanded && "rotate-180",
             )}
           />
-          {expanded ? "Hide confirmation" : "Expired confirmation"}
+          {expanded ? "隐藏确认" : "确认已过期"}
         </button>
       </div>
       {expanded ? (
@@ -3333,7 +3332,7 @@ function StaleDispositionWarningDetails({
   if (sections.length === 0) {
     return (
       <div className="text-xs leading-5 text-muted-foreground">
-        No additional details.
+        无更多详情。
       </div>
     );
   }
@@ -3391,7 +3390,7 @@ function StaleDispositionWarningRow({
             onClick={() => setOpen((value) => !value)}
           >
             <span className="text-sm font-medium text-foreground/80">
-              Stale disposition warning
+              过期处置警告
             </span>
             <span className="ml-auto flex items-center gap-1.5">
               {message.createdAt ? (
@@ -3599,11 +3598,11 @@ function SystemNoticeCommentContent({
       })
       .catch((error) => {
         toastActions?.pushToast({
-          title: "Copy failed",
+          title: "复制失败",
           body:
             error instanceof Error
               ? error.message
-              : "Unable to copy system notice",
+              : "无法复制系统通知",
           tone: "error",
         });
       });
@@ -3619,11 +3618,11 @@ function SystemNoticeCommentContent({
       })
       .catch((error) => {
         toastActions?.pushToast({
-          title: "Copy failed",
+          title: "复制失败",
           body:
             error instanceof Error
               ? error.message
-              : "Unable to copy system notice link",
+              : "无法复制系统通知链接",
           tone: "error",
         });
       });
@@ -3687,8 +3686,8 @@ function SystemNoticeCommentContent({
             <button
               type="button"
               className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-              title="Copy link"
-              aria-label="Copy link to system notice"
+              title="复制链接"
+              aria-label="复制系统通知链接"
               onClick={handleCopyLink}
             >
               {copiedLink ? (
@@ -3701,8 +3700,8 @@ function SystemNoticeCommentContent({
           <button
             type="button"
             className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-            title="Copy notice text"
-            aria-label="Copy system notice"
+            title="复制通知文本"
+            aria-label="复制系统通知"
             onClick={handleCopy}
           >
             {copied ? (
@@ -3717,7 +3716,7 @@ function SystemNoticeCommentContent({
   );
 }
 
-// Non-comment timeline items (run/status events, "updated this task",
+// Non-comment timeline items (run/status events, "更新了此任务",
 // "worked for N minutes") render as quiet, subordinate metadata rows hung off a
 // left rail — visually distinct from the bubbles used for genuine comments.
 // Virtualized rows are absolutely positioned, so each row carries its own rail
@@ -3851,8 +3850,8 @@ function IssueChatSystemMessage({ message }: { message: ThreadMessage }) {
           <span className="font-medium text-foreground">{actorName}</span>
           <span className="text-muted-foreground">
             {custom.followUpRequested === true
-              ? "requested follow-up"
-              : "updated this task"}
+              ? "请求了后续处理"
+              : "更新了此任务"}
           </span>
           <a
             href={anchorId ? `#${anchorId}` : undefined}
@@ -3865,7 +3864,7 @@ function IssueChatSystemMessage({ message }: { message: ThreadMessage }) {
         {statusChange ? (
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className="text-(length:--text-nano) font-medium uppercase tracking-wider text-muted-foreground/70">
-              Status
+              状态
             </span>
             <span className="text-muted-foreground">
               {humanizeValue(statusChange.from)}
@@ -3886,7 +3885,7 @@ function IssueChatSystemMessage({ message }: { message: ThreadMessage }) {
               )}
             >
               <span className="text-(length:--text-nano) font-medium uppercase tracking-wider text-muted-foreground/70">
-                Assignee
+                负责人
               </span>
               <AssigneeChip
                 assignee={assigneeChange.from}
@@ -3911,7 +3910,7 @@ function IssueChatSystemMessage({ message }: { message: ThreadMessage }) {
         {workspaceChange ? (
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className="text-(length:--text-nano) font-medium uppercase tracking-wider text-muted-foreground/70">
-              Workspace
+              工作区
             </span>
             <span className="text-muted-foreground">
               {formatTimelineWorkspaceLabel(workspaceChange.from)}
@@ -4565,7 +4564,7 @@ function IssueChatDeletedComment({
   const anchorId =
     typeof custom.anchorId === "string" ? custom.anchorId : undefined;
   const authorName =
-    typeof custom.authorName === "string" ? custom.authorName : "Comment";
+    typeof custom.authorName === "string" ? custom.authorName : "评论";
   const deletedDate = new Date(deletedAt);
   const deletedDateLabel = Number.isNaN(deletedDate.getTime())
     ? ""
@@ -4578,7 +4577,7 @@ function IssueChatDeletedComment({
       </div>
       <div className="min-w-0 rounded-md border border-dashed border-border bg-muted/20 px-3 py-2 text-sm text-muted-foreground">
         <span className="font-medium text-foreground/80">{authorName}</span>
-        <span> deleted this comment</span>
+        <span> 删除了此评论</span>
         {deletedDateLabel ? (
           <span className="text-xs"> · {deletedDateLabel}</span>
         ) : null}
@@ -5251,7 +5250,7 @@ const IssueChatComposer = forwardRef<
       } else if (onAttachImage) {
         const attachment = await onAttachImage(file);
         if (!attachment?.contentPath)
-          throw new Error("Upload did not return a file URL");
+          throw new Error("上传未返回文件 URL");
         if (
           !composerAttachmentsRef.current.some(
             (item) => item.id === attachmentId,
@@ -5283,7 +5282,7 @@ const IssueChatComposer = forwardRef<
               ? {
                   ...item,
                   status: "error",
-                  error: "This file type cannot be attached here",
+                  error: "此处无法附加此类型的文件",
                 }
               : item,
           ),
@@ -5512,11 +5511,10 @@ const IssueChatComposer = forwardRef<
             </span>
             <div className="min-w-0">
               <div className="text-sm font-medium text-foreground">
-                Drop to upload
+                拖放以上传
               </div>
               <div className="mt-0.5 text-xs leading-5 text-muted-foreground">
-                Images insert into the reply. Other files are added to this
-                task.
+                图片会插入到回复中，其他文件会添加到此任务。
               </div>
             </div>
           </div>
@@ -5525,14 +5523,14 @@ const IssueChatComposer = forwardRef<
 
       {draftRecovery && draftRecovery.sourceKey === sharedDraftKey ? (
         <p role="status" className="mb-3 text-sm text-muted-foreground">
-          Another tab changed the saved draft. This draft is kept separately in this tab.
-          {!draftRecovery.persisted ? " Browser storage is unavailable; copy your text before leaving." : " It will be restored if you reload this tab."}
+          另一个标签页更改了已保存的草稿。此草稿单独保存在此标签页中。
+          {!draftRecovery.persisted ? " 浏览器存储不可用，离开前请复制你的文本。" : " 刷新此标签页后将恢复。"}
         </p>
       ) : null}
       {uncertainSubmission ? (
         <PendingSendNotice
           className="mb-3"
-          noun="comment"
+          noun="评论"
           persisted={Boolean(draftKey && loadDraftSubmission(draftKey)?.attemptId === uncertainSubmission.attemptId && replayableRequest(loadDraftSubmission(draftKey), draftOwner))}
           resending={autoResend.resending}
           stalled={autoResend.stalled}
@@ -5549,7 +5547,7 @@ const IssueChatComposer = forwardRef<
         readOnly={!!uncertainSubmission}
         value={body}
         onChange={changeBody}
-        placeholder="Reply"
+        placeholder="回复"
         mentions={mentions}
         onSubmit={handleSubmit}
         submitKey={submitKey}
@@ -5557,7 +5555,7 @@ const IssueChatComposer = forwardRef<
           canAcceptFiles
             ? async (file) => {
                 const url = await attachFile(file, false);
-                if (!url) throw new Error("Upload did not return a file URL");
+                if (!url) throw new Error("上传未返回文件 URL");
                 return url;
               }
             : undefined
@@ -5595,12 +5593,12 @@ const IssueChatComposer = forwardRef<
             const sizeLabel = formatAttachmentSize(attachment.size);
             const statusLabel =
               attachment.status === "uploading"
-                ? "Uploading to task"
+                ? "正在上传到任务"
                 : attachment.status === "error"
-                  ? (attachment.error ?? "Upload failed")
+                  ? (attachment.error ?? "上传失败")
                   : attachment.inline
-                    ? "Inserted inline"
-                    : "Attached to task";
+                    ? "已插入正文"
+                    : "已附加到任务";
             return (
               <div
                 key={attachment.id}
@@ -5634,7 +5632,7 @@ const IssueChatComposer = forwardRef<
                     type="button"
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={`Retry ${attachment.name}`}
+                    aria-label={`重试 ${attachment.name}`}
                     disabled={!!uncertainSubmission}
                     onClick={() => retryUpload(attachment)}
                   >
@@ -5646,7 +5644,7 @@ const IssueChatComposer = forwardRef<
                     type="button"
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={`Remove ${attachment.name}`}
+                    aria-label={`移除 ${attachment.name}`}
                     disabled={!!uncertainSubmission}
                     onClick={() =>
                       setComposerAttachments((current) =>
@@ -5711,16 +5709,16 @@ const IssueChatComposer = forwardRef<
             ref={reassignTriggerRef}
             value={reassignTarget}
             options={reassignOptions}
-            placeholder="Responsible"
-            noneLabel="No responsible"
-            searchPlaceholder="Search responsible..."
-            emptyMessage="No responsible found."
+            placeholder="负责人"
+            noneLabel="无负责人"
+            searchPlaceholder="搜索负责人…"
+            emptyMessage="未找到负责人。"
             onChange={selectAssignee}
             className="h-8 text-xs"
             renderTriggerValue={(option) => {
               if (!option)
                 return (
-                  <span className="text-muted-foreground">Responsible</span>
+                  <span className="text-muted-foreground">负责人</span>
                 );
               const agentId = option.id.startsWith("agent:")
                 ? option.id.slice("agent:".length)
@@ -5774,7 +5772,7 @@ const IssueChatComposer = forwardRef<
               disabled={!canSubmit}
               onClick={() => void handleSubmit()}
             >
-              {submitting ? "Posting..." : "Send"}
+              {submitting ? "正在发送…" : "发送"}
             </Button>
           </>
         )}
@@ -5801,11 +5799,9 @@ const IssueChatComposer = forwardRef<
           }}
         >
           <AlertDialogHeader>
-            <AlertDialogTitle>No responsible selected</AlertDialogTitle>
+            <AlertDialogTitle>未选择负责人</AlertDialogTitle>
             <AlertDialogDescription>
-              This comment will be posted without an assignee, so no agent will
-              be woken to act on it. Go back to pick a responsible, or send
-              anyway.
+              此评论将在没有负责人的情况下发布，因此不会唤醒任何 Agent 来处理。返回选择负责人，或仍然发送。
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -5815,7 +5811,7 @@ const IssueChatComposer = forwardRef<
                 focusAssigneeOnDialogCloseRef.current = true;
               }}
             >
-              Go back
+              返回
             </AlertDialogCancel>
             <AlertDialogAction
               data-testid="issue-chat-no-assignee-send-anyway"
@@ -5823,7 +5819,7 @@ const IssueChatComposer = forwardRef<
                 void submitComment();
               }}
             >
-              Send anyway
+              仍然发送
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -6659,8 +6655,8 @@ export function IssueChatThread({
   const resolvedEmptyMessage =
     emptyMessage ??
     (variant === "embedded"
-      ? "No run output yet."
-      : "This task conversation is empty. Start with a message below.");
+      ? "暂无运行输出。"
+      : "此任务对话为空，请在下方发送消息开始。");
   const previousErrorBoundaryMessagesRef = useRef<
     readonly ThreadMessage[] | null
   >(null);
@@ -6682,7 +6678,7 @@ export function IssueChatThread({
                 onClick={handleJumpToLatest}
                 className="text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
-                Jump to latest
+                跳转到最新
               </button>
             </div>
           ) : null}
@@ -6739,7 +6735,7 @@ export function IssueChatThread({
                   <TaskChatRunnerTurn items={[]} status="queued" startedAtMs={null}
                     agent={agentMap?.get(issueAssigneeAgentId)}
                     agentName={agentMap?.get(issueAssigneeAgentId)?.name}
-                    preparationLabel={submissionTakingLonger ? "Taking longer than usual…" : undefined} />
+                    preparationLabel={submissionTakingLonger ? "耗时比平时更长…" : undefined} />
                 ) : null}
                 {showComposer ? (
                   <div
@@ -6777,11 +6773,10 @@ export function IssueChatThread({
                     {legacyRecoverySourceIssue ? (
                       <SystemNotice
                         tone="info"
-                        label="Legacy recovery task"
+                        label="旧版恢复任务"
                         body={
                           <span>
-                            Legacy recovery task. Newer recovery actions live on
-                            the source task
+                            旧版恢复任务。较新的恢复操作位于来源任务上
                             {legacyRecoverySourceIssue.identifier ? (
                               <>
                                 {" — "}

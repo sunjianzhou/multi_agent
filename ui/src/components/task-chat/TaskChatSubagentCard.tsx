@@ -25,17 +25,17 @@ export type { TaskChatSubagent, TaskChatSubagentStatus } from "./task-chat-model
 function formatElapsed(ms: number | null): string | null {
   if (ms == null || !Number.isFinite(ms)) return null;
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-  if (totalSeconds < 60) return `${totalSeconds}s`;
+  if (totalSeconds < 60) return `${totalSeconds} 秒`;
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
-  return seconds === 0 ? `${minutes}m` : `${minutes}m ${seconds}s`;
+  return seconds === 0 ? `${minutes} 分钟` : `${minutes} 分 ${seconds} 秒`;
 }
 
 const STATUS_LABEL: Record<TaskChatSubagentStatus, string> = {
-  running: "Running",
-  completed: "Done",
-  failed: "Failed",
-  cancelled: "Stopped",
+  running: "运行中",
+  completed: "已完成",
+  failed: "失败",
+  cancelled: "已停止",
 };
 
 export function TaskChatSubagentStatusDot({ status }: { status: TaskChatSubagentStatus }) {
@@ -74,7 +74,7 @@ function useElapsed(subagent: TaskChatSubagent): string | null {
 function SubagentMeta({ subagent }: { subagent: TaskChatSubagent }) {
   const elapsed = useElapsed(subagent);
   const tools = toolCount(subagent);
-  const parts = [tools > 0 ? `${tools} ${tools === 1 ? "tool" : "tools"}` : null, elapsed].filter(Boolean);
+  const parts = [tools > 0 ? `${tools} 个工具` : null, elapsed].filter(Boolean);
   if (parts.length === 0) return null;
   return <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{parts.join(" · ")}</span>;
 }
@@ -182,17 +182,17 @@ export function TaskChatSubagentTree({ subagents }: { subagents: readonly TaskCh
   const running = subagents.filter((subagent) => subagent.status === "running").length;
   const failed = subagents.filter((subagent) => subagent.status === "failed").length;
   const label = running > 0
-    ? `Running ${subagents.length} subagents · ${subagents.length - running} done`
+    ? `正在运行 ${subagents.length} 个子 Agent · ${subagents.length - running} 个已完成`
     : failed > 0
-      ? `Ran ${subagents.length} subagents · ${failed} failed`
-      : `Ran ${subagents.length} subagents`;
+      ? `运行了 ${subagents.length} 个子 Agent · ${failed} 个失败`
+      : `运行了 ${subagents.length} 个子 Agent`;
   return (
     <section className="min-w-0 rounded-lg border border-border bg-card" data-testid="task-chat-subagent-tree">
       <div className="flex min-h-9 items-center gap-2 px-3 pt-2 text-xs text-muted-foreground">
         <span className="flex size-5 items-center justify-center"><Bot className="size-3.5" aria-hidden /></span>
         <span className={cn(running > 0 && "text-foreground")}>{label}</span>
       </div>
-      <ol className="ml-5 flex min-w-0 flex-col gap-0.5 border-l border-border py-1 pl-2 pr-1 pb-2" aria-label="Subagents">
+      <ol className="ml-5 flex min-w-0 flex-col gap-0.5 border-l border-border py-1 pl-2 pr-1 pb-2" aria-label="子 Agent">
         {subagents.map((subagent) => (
           <li key={subagent.id} className="min-w-0">
             <TaskChatSubagentCard subagent={subagent} nested />

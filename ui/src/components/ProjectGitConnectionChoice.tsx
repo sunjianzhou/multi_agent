@@ -17,16 +17,16 @@ export function ProjectGitConnectionChoice({ companyId, projectId, value, onChan
   const available = indexed?.filter(({ repositories }) => !repositoryIds?.length ||
     repositoryIds.every(id => repositories.has(id)));
   return <div className="space-y-2">
-    <label className="block text-sm font-medium">GitHub account
-      <NativeSelect aria-label="GitHub account for project" className={ANALYTICS_MASK_CLASS} value={value}
+    <label className="block text-sm font-medium">GitHub 账号
+      <NativeSelect aria-label="项目的 GitHub 账号" className={ANALYTICS_MASK_CLASS} value={value}
         disabled={disabled || available === undefined || optionsView.kind === "error"} onChange={event => onChange(event.target.value)}>
-        <option value="">{optionsView.kind === "reconnecting" ? "Reconnecting…" : optionsView.kind === "loading" ? "Loading your connections…" : "Choose your GitHub connection"}</option>
+        <option value="">{optionsView.kind === "reconnecting" ? "正在重新连接…" : optionsView.kind === "loading" ? "正在加载你的连接…" : "选择你的 GitHub 连接"}</option>
         {available?.map(({ option }) => <option key={option.grantId} value={option.grantId}>{option.login} · {option.connectionName}</option>)}
       </NativeSelect>
     </label>
-    <p className="text-xs text-muted-foreground">Allow Paperclip to prepare and maintain this project's private repositories with this connection until you revoke access. Task runs keep their own identity.</p>
-    {optionsView.kind === "error" && <QueryErrorState size="inline" error={optionsView.error} action="load your GitHub connections" onRetry={optionsView.retry} retrying={optionsView.isFetching} />}
-    {available?.length === 0 && optionsView.kind !== "error" && <p role="status" className="text-sm text-muted-foreground">Connect your GitHub account and give it access to this project's private repositories.</p>}
-    {onConnect && <Button type="button" variant="link" disabled={disabled} onClick={onConnect}>Connect GitHub</Button>}
+    <p className="text-xs text-muted-foreground">允许 Paperclip 使用此连接准备并维护本项目的私有仓库，直到你撤销授权。任务运行仍使用各自的身份。</p>
+    {optionsView.kind === "error" && <QueryErrorState size="inline" error={optionsView.error} action="加载你的 GitHub 连接" onRetry={optionsView.retry} retrying={optionsView.isFetching} />}
+    {available?.length === 0 && optionsView.kind !== "error" && <p role="status" className="text-sm text-muted-foreground">连接你的 GitHub 账号，并为其授予访问本项目私有仓库的权限。</p>}
+    {onConnect && <Button type="button" variant="link" disabled={disabled} onClick={onConnect}>连接 GitHub</Button>}
   </div>;
 }

@@ -164,19 +164,19 @@ export function buildItemVerdictsSummary(
     result: interaction.result,
   });
   if (interaction.status === "answered") {
-    const parts = [`${progress.decided} decided`];
-    if (progress.approved > 0) parts.push(`${progress.approved} approved`);
-    if (progress.rejected > 0) parts.push(`${progress.rejected} rejected`);
-    if (progress.deferred > 0) parts.push(`${progress.deferred} deferred`);
+    const parts = [`已决定 ${progress.decided} 项`];
+    if (progress.approved > 0) parts.push(`批准 ${progress.approved} 项`);
+    if (progress.rejected > 0) parts.push(`拒绝 ${progress.rejected} 项`);
+    if (progress.deferred > 0) parts.push(`暂缓 ${progress.deferred} 项`);
     return parts.join(" · ");
   }
   if (interaction.status === "expired") {
     const outcome = interaction.result?.outcome;
-    if (outcome === "superseded_by_comment") return "Verdicts expired after comment";
-    if (outcome === "stale_target") return "Verdicts expired after target changed";
-    return "Verdicts expired";
+    if (outcome === "superseded_by_comment") return "评论后评审结论已过期";
+    if (outcome === "stale_target") return "目标变更后评审结论已过期";
+    return "评审结论已过期";
   }
-  return `${progress.decided} of ${progress.total} decided`;
+  return `已决定 ${progress.decided} / ${progress.total} 项`;
 }
 
 export function getCheckboxConfirmationSelectedLabels(args: {
@@ -224,65 +224,61 @@ export function buildIssueThreadInteractionSummary(
   const administrativeOutcome = interaction.result && "outcome" in interaction.result
     ? interaction.result.outcome
     : null;
-  if (administrativeOutcome === "skipped") return "Skipped interaction";
-  if (administrativeOutcome === "withdrawn") return "Withdrawn interaction";
-  if (administrativeOutcome === "issue_closed") return "Expired when issue closed";
-  if (administrativeOutcome === "addressee_deleted") return "Cancelled when addressee was deleted";
+  if (administrativeOutcome === "skipped") return "已跳过交互";
+  if (administrativeOutcome === "withdrawn") return "已撤回交互";
+  if (administrativeOutcome === "issue_closed") return "任务关闭时已过期";
+  if (administrativeOutcome === "addressee_deleted") return "指定对象被删除时已取消";
   if (interaction.kind === "suggest_tasks") {
     const count = interaction.payload.tasks.length;
     if (interaction.status === "accepted") {
       const createdCount = interaction.result?.createdTasks?.length ?? 0;
       const skippedCount = interaction.result?.skippedClientKeys?.length ?? 0;
       if (skippedCount > 0) {
-        return `Accepted ${createdCount} of ${count} tasks`;
+        return `已接受 ${createdCount} / ${count} 个任务`;
       }
-      return createdCount === 1 ? "Accepted 1 task" : `Accepted ${createdCount} tasks`;
+      return `已接受 ${createdCount} 个任务`;
     }
     if (interaction.status === "rejected") {
-      return count === 1 ? "Rejected 1 task" : `Rejected ${count} tasks`;
+      return `已拒绝 ${count} 个任务`;
     }
-    return count === 1 ? "Suggested 1 task" : `Suggested ${count} tasks`;
+    return `建议了 ${count} 个任务`;
   }
 
   if (interaction.kind === "request_confirmation") {
     if (interaction.payload.projectGitAuthorization) {
-      if (interaction.status === "accepted") return "Authorized project GitHub access";
-      if (interaction.status === "rejected") return "Declined project GitHub access";
-      if (interaction.status === "pending") return "Choose GitHub access";
+      if (interaction.status === "accepted") return "已授权项目 GitHub 访问";
+      if (interaction.status === "rejected") return "已拒绝项目 GitHub 访问";
+      if (interaction.status === "pending") return "选择 GitHub 访问权限";
     }
-    if (interaction.status === "accepted") return "Confirmed request";
+    if (interaction.status === "accepted") return "已确认请求";
     if (interaction.status === "rejected") {
       const rejectLabel = interaction.payload.rejectLabel?.trim();
-      return rejectLabel ? `Selected “${rejectLabel}”` : "Declined request";
+      return rejectLabel ? `选择了「${rejectLabel}」` : "已拒绝请求";
     }
     if (interaction.status === "expired") {
       const outcome = interaction.result?.outcome;
-      if (outcome === "superseded_by_comment") return "Confirmation expired after comment";
-      if (outcome === "stale_target") return "Confirmation expired after target changed";
-      return "Confirmation expired";
+      if (outcome === "superseded_by_comment") return "评论后确认已过期";
+      if (outcome === "stale_target") return "目标变更后确认已过期";
+      return "确认已过期";
     }
-    return "Requested confirmation";
+    return "请求确认";
   }
 
   if (interaction.kind === "request_checkbox_confirmation") {
     const optionCount = interaction.payload.options.length;
     if (interaction.status === "accepted") {
       const selectedCount = interaction.result?.selectedOptionIds?.length ?? 0;
-      if (selectedCount === 0) return "Confirmed with no options selected";
-      return selectedCount === 1
-        ? `Confirmed 1 of ${optionCount} options`
-        : `Confirmed ${selectedCount} of ${optionCount} options`;
+      if (selectedCount === 0) return "已确认，未选择任何选项";
+      return `已确认 ${selectedCount} / ${optionCount} 个选项`;
     }
-    if (interaction.status === "rejected") return "Declined selection";
+    if (interaction.status === "rejected") return "已拒绝选择";
     if (interaction.status === "expired") {
       const outcome = interaction.result?.outcome;
-      if (outcome === "superseded_by_comment") return "Selection expired after comment";
-      if (outcome === "stale_target") return "Selection expired after target changed";
-      return "Selection expired";
+      if (outcome === "superseded_by_comment") return "评论后选择已过期";
+      if (outcome === "stale_target") return "目标变更后选择已过期";
+      return "选择已过期";
     }
-    return optionCount === 1
-      ? "Requested a selection from 1 option"
-      : `Requested a selection from ${optionCount} options`;
+    return `请求从 ${optionCount} 个选项中选择`;
   }
 
   if (interaction.kind === "request_item_verdicts") {
@@ -290,61 +286,61 @@ export function buildIssueThreadInteractionSummary(
   }
 
   if (interaction.kind === "connection_intent") {
-    if (interaction.status === "accepted") return `${interaction.payload.serviceName} connected`;
-    if (interaction.status === "rejected") return `${interaction.payload.serviceName} declined`;
+    if (interaction.status === "accepted") return `${interaction.payload.serviceName} 已连接`;
+    if (interaction.status === "rejected") return `${interaction.payload.serviceName} 已拒绝`;
     if (interaction.status === "expired") {
       return interaction.result?.outcome === "superseded"
-        ? `${interaction.payload.serviceName} request superseded`
-        : `${interaction.payload.serviceName} request expired`;
+        ? `${interaction.payload.serviceName} 请求已被取代`
+        : `${interaction.payload.serviceName} 请求已过期`;
     }
-    return `Connect ${interaction.payload.serviceName}`;
+    return `连接 ${interaction.payload.serviceName}`;
   }
 
   if (interaction.kind === "suggest_routine") {
-    if (interaction.status === "accepted") return `Routine set up: ${interaction.payload.title}`;
-    if (interaction.status === "rejected") return "Routine offer declined";
-    if (interaction.status !== "pending") return "Routine offer closed";
-    return `Repeat ${interaction.payload.title}?`;
+    if (interaction.status === "accepted") return `已设置例行任务：${interaction.payload.title}`;
+    if (interaction.status === "rejected") return "已拒绝例行任务提议";
+    if (interaction.status !== "pending") return "例行任务提议已关闭";
+    return `重复 ${interaction.payload.title}？`;
   }
 
   if (interaction.kind === "propose_responsibility_bar") {
-    if (interaction.status === "accepted") return `Bar set: ${interaction.payload.bar.standard}`;
-    if (interaction.status === "rejected") return "Proposed bar: not right";
-    if (interaction.result?.outcome === "replaced") return "Proposed bar replaced";
-    if (interaction.status !== "pending") return "Proposed bar closed";
-    return `Proposed bar: ${interaction.payload.bar.standard}`;
+    if (interaction.status === "accepted") return `已设置标准：${interaction.payload.bar.standard}`;
+    if (interaction.status === "rejected") return "提议的标准：不对";
+    if (interaction.result?.outcome === "replaced") return "提议的标准已替换";
+    if (interaction.status !== "pending") return "提议的标准已关闭";
+    return `提议的标准：${interaction.payload.bar.standard}`;
   }
 
   if (interaction.kind === "propose_automation") {
-    if (interaction.status === "accepted") return `Automation set up: ${interaction.payload.title}`;
-    if (interaction.status === "rejected") return "Proposed automation: not right";
-    if (interaction.result?.outcome === "replaced") return "Proposed automation replaced";
-    if (interaction.status !== "pending") return "Proposed automation closed";
-    return `Proposed automation: ${interaction.payload.title}`;
+    if (interaction.status === "accepted") return `已设置自动化：${interaction.payload.title}`;
+    if (interaction.status === "rejected") return "提议的自动化：不对";
+    if (interaction.result?.outcome === "replaced") return "提议的自动化已替换";
+    if (interaction.status !== "pending") return "提议的自动化已关闭";
+    return `提议的自动化：${interaction.payload.title}`;
   }
 
   if (interaction.kind === "propose_dashboard_changes") {
-    if (interaction.status === "accepted") return `Dashboard changed${interaction.result?.summary ? `: ${interaction.result.summary}` : ""}`;
-    if (interaction.status === "rejected") return "Proposed dashboard changes: not right";
-    if (interaction.result?.outcome === "replaced") return "Proposed dashboard changes replaced";
-    if (interaction.status !== "pending") return "Proposed dashboard changes closed";
-    return "Proposed dashboard changes";
+    if (interaction.status === "accepted") return `仪表盘已变更${interaction.result?.summary ? `：${interaction.result.summary}` : ""}`;
+    if (interaction.status === "rejected") return "提议的仪表盘变更：不对";
+    if (interaction.result?.outcome === "replaced") return "提议的仪表盘变更已替换";
+    if (interaction.status !== "pending") return "提议的仪表盘变更已关闭";
+    return "提议的仪表盘变更";
   }
 
   const count = interaction.payload.questions.length;
   if (interaction.status === "answered") {
-    return count === 1 ? "Answered 1 question" : `Answered ${count} questions`;
+    return `已回答 ${count} 个问题`;
   }
   if (interaction.status === "cancelled") {
-    return count === 1 ? "Cancelled 1 question" : `Cancelled ${count} questions`;
+    return `已取消 ${count} 个问题`;
   }
   if (interaction.status === "expired") {
     if (interaction.result?.expirationReason === "superseded_by_comment") {
-      return count === 1 ? "Question expired after comment" : "Questions expired after comment";
+      return "评论后问题已过期";
     }
-    return count === 1 ? "Question expired" : "Questions expired";
+    return "问题已过期";
   }
-  return count === 1 ? "Asked 1 question" : `Asked ${count} questions`;
+  return `提出了 ${count} 个问题`;
 }
 
 /** Readable model input for a durable answer delivered into a successor run. */
@@ -370,9 +366,9 @@ export function buildAnsweredQuestionsDeliveryText(
     const label = canonical?.header && canonical.header !== prompt
       ? `${canonical.header} — ${prompt}`
       : prompt;
-    return `- ${label}: ${values.join(", ") || "No answer"}`;
+    return `- ${label}: ${values.join(", ") || "未回答"}`;
   });
-  return ["Answered questions", ...(lines.length > 0 ? ["", ...lines] : [])].join("\n");
+  return ["已回答的问题", ...(lines.length > 0 ? ["", ...lines] : [])].join("\n");
 }
 
 export function buildSuggestedTaskTree(

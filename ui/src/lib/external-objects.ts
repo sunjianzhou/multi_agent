@@ -79,18 +79,18 @@ export function externalObjectIconForLiveness(liveness: string): LucideIcon | nu
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
-  unknown: "Not yet resolved",
-  open: "Open",
-  waiting: "Waiting",
-  running: "Running",
-  succeeded: "Succeeded",
-  failed: "Failed",
-  blocked: "Blocked",
-  closed: "Closed",
-  archived: "Archived",
-  auth_required: "Authorization required",
-  rate_limited: "Rate limited",
-  unreachable: "Unreachable",
+  unknown: "尚未解析",
+  open: "打开",
+  waiting: "等待中",
+  running: "运行中",
+  succeeded: "已成功",
+  failed: "失败",
+  blocked: "已阻塞",
+  closed: "已关闭",
+  archived: "已归档",
+  auth_required: "需要授权",
+  rate_limited: "触发速率限制",
+  unreachable: "无法访问",
 };
 
 export function externalObjectCategoryLabel(category: string): string {
@@ -98,12 +98,12 @@ export function externalObjectCategoryLabel(category: string): string {
 }
 
 const LIVENESS_LABELS: Record<string, string> = {
-  unknown: "Not yet refreshed",
-  fresh: "Fresh",
-  stale: "Stale",
-  auth_required: "Requires auth",
-  rate_limited: "Rate limited",
-  unreachable: "Unreachable",
+  unknown: "尚未刷新",
+  fresh: "最新",
+  stale: "已过期",
+  auth_required: "需要认证",
+  rate_limited: "触发速率限制",
+  unreachable: "无法访问",
 };
 
 export function externalObjectLivenessLabel(liveness: string): string {
@@ -122,7 +122,7 @@ export function externalObjectDisplayStatusLabel(input: {
   const isGenericUrl = input.providerKey === "url" && input.objectType === "link";
   const hasKnownObjectType = Boolean(input.providerKey && input.objectType);
   if (input.statusCategory === "unknown" && hasKnownObjectType && !isGenericUrl) {
-    if (input.liveness === "fresh") return "Status unavailable";
+    if (input.liveness === "fresh") return "状态不可用";
     return externalObjectLivenessLabel(input.liveness);
   }
   return externalObjectCategoryLabel(input.statusCategory);
@@ -179,7 +179,7 @@ const PROVIDER_LABELS: Record<string, string> = {
 };
 
 export function externalObjectProviderLabel(providerKey: string | null | undefined): string {
-  if (!providerKey) return "External";
+  if (!providerKey) return "外部";
   const lookup = PROVIDER_LABELS[providerKey];
   if (lookup) return lookup;
   return providerKey
@@ -189,17 +189,17 @@ export function externalObjectProviderLabel(providerKey: string | null | undefin
 }
 
 const OBJECT_TYPE_LABELS: Record<string, string> = {
-  pull_request: "pull request",
-  issue: "issue",
-  deployment: "deployment",
-  workflow_run: "workflow run",
-  ticket: "ticket",
-  lead: "lead",
+  pull_request: "Pull Request",
+  issue: "Issue",
+  deployment: "部署",
+  workflow_run: "工作流运行",
+  ticket: "工单",
+  lead: "线索",
   url_link: "URL",
 };
 
 export function externalObjectTypeLabel(objectType: string | null | undefined): string {
-  if (!objectType) return "object";
+  if (!objectType) return "对象";
   return OBJECT_TYPE_LABELS[objectType] ?? objectType.replace(/_/g, " ");
 }
 

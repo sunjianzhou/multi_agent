@@ -190,10 +190,10 @@ describe("IssueThreadInteractionCard", () => {
         await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
         expect(host.querySelector('option[value="grant"]')).not.toBeNull();
       });
-      const select = host.querySelector<HTMLSelectElement>('select[aria-label="GitHub account for project"]')!;
+      const select = host.querySelector<HTMLSelectElement>('select[aria-label="项目的 GitHub 账号"]')!;
       expect(select).not.toBeNull();
       await act(async () => { select.value = "grant"; select.dispatchEvent(new Event("change", { bubbles: true })); });
-      const button = [...host.querySelectorAll("button")].find(button => button.textContent === "Authorize and continue")!;
+      const button = [...host.querySelectorAll("button")].find(button => button.textContent === "授权并继续")!;
       await act(async () => button.click());
       expect(accept).toHaveBeenCalledWith(interaction, undefined, ["grant"]);
     } finally { options.mockRestore(); }
@@ -236,7 +236,7 @@ describe("IssueThreadInteractionCard", () => {
     localStorage.setItem(key, JSON.stringify(saved));
     const submit = vi.fn();
     const host = renderCard({ interaction, onSubmitInteractionAnswers: submit });
-    const skip = () => act(() => [...host.querySelectorAll("button")].find(button => button.textContent === "Skip")!.click());
+    const skip = () => act(() => [...host.querySelectorAll("button")].find(button => button.textContent === "跳过")!.click());
 
     const remote = { selectedOptionIds: [], customText: "First edit from the task" };
     localStorage.setItem(key, JSON.stringify({ ...saved, answers: { ...saved.answers, "collapse-depth": remote },
@@ -284,41 +284,41 @@ describe("IssueThreadInteractionCard", () => {
     };
     const click = (button: HTMLButtonElement) => act(() => button.click());
     const page = (direction: "Next" | "Previous") =>
-      click(host.querySelector<HTMLButtonElement>(`button[aria-label="${direction} question"]`)!);
+      click(host.querySelector<HTMLButtonElement>(`button[aria-label="${direction === "Next" ? "下一题" : "上一题"}"]`)!);
     const written = () => host.querySelector<HTMLTextAreaElement>("textarea")?.value;
-    await click(option("radio", "Other"));
+    await click(option("radio", "其他"));
     await editCanonical(host, "  Hold for Thursday  ");
     await click(option("radio", "Only collapse"));
     if (format === "current") await page("Next");
-    await click(option("checkbox", "Other"));
+    await click(option("checkbox", "其他"));
     await editCanonical(host, "Unfinished summary");
 
     host = await open("task");
-    expect(host.textContent).toContain("2 of 2");
-    expect(option("checkbox", "Other").getAttribute("aria-checked")).toBe("true");
+    expect(host.textContent).toContain("第 2 题，共 2 题");
+    expect(option("checkbox", "其他").getAttribute("aria-checked")).toBe("true");
     expect(written()).toBe("Unfinished summary");
-    await click(option("checkbox", "Other"));
+    await click(option("checkbox", "其他"));
     await click(option("checkbox", "Inline answer pills"));
     await page("Previous");
     expect(option("radio", "Only collapse").getAttribute("aria-checked")).toBe("true");
-    await click(option("radio", "Other"));
+    await click(option("radio", "其他"));
     expect(written()).toBe("  Hold for Thursday  ");
     await editCanonical(host, "Task edit still in progress");
 
     host = await open("inbox");
-    if (format === "current") expect(host.textContent).toContain("1 of 2");
-    expect(option("radio", "Other").getAttribute("aria-checked")).toBe("true");
+    if (format === "current") expect(host.textContent).toContain("第 1 题，共 2 题");
+    expect(option("radio", "其他").getAttribute("aria-checked")).toBe("true");
     expect(written()).toBe("Task edit still in progress");
     await click(option("radio", "Only collapse"));
     if (format === "current") await page("Next");
     expect(option("checkbox", "Inline answer pills").getAttribute("aria-checked")).toBe("true");
-    expect(option("checkbox", "Other").getAttribute("aria-checked")).toBe("false");
-    await click(option("checkbox", "Other"));
+    expect(option("checkbox", "其他").getAttribute("aria-checked")).toBe("false");
+    await click(option("checkbox", "其他"));
     expect(written()).toBe("Unfinished summary");
-    await click(option("checkbox", "Other"));
+    await click(option("checkbox", "其他"));
 
     host = await open("task");
-    expect(host.textContent).toContain("2 of 2");
+    expect(host.textContent).toContain("第 2 题，共 2 题");
     await click([...host.querySelectorAll("button")].find(button => button.textContent === "Send answers")!);
     expect(submit).toHaveBeenCalledExactlyOnceWith(interaction, [
       { questionId: "collapse-depth", optionIds: ["visible-root"] },
@@ -333,7 +333,7 @@ describe("IssueThreadInteractionCard", () => {
     expect(submit).not.toHaveBeenCalled();
     const edited = "\n  Operator edit 漢字\\n\n  ";
     await editCanonical(host, edited);
-    await act(() => Array.from(host.querySelectorAll("button")).find((button) => button.textContent === "Submit answers")!.click());
+    await act(() => Array.from(host.querySelectorAll("button")).find((button) => button.textContent === "提交回答")!.click());
     expect(submit).toHaveBeenCalledExactlyOnceWith(canonicalDraftInteraction, [{ questionId: "draft", optionIds: [], otherText: edited }]);
   });
 
@@ -346,8 +346,8 @@ describe("IssueThreadInteractionCard", () => {
     const reopened = renderCard({ interaction: canonicalDraftInteraction, onSubmitInteractionAnswers: submit });
     expect(reopened.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("");
     expect(reopened.querySelector('[role="alert"]')).toBeNull();
-    await act(() => Array.from(reopened.querySelectorAll("button")).find((button) => button.textContent === "Submit answers")!.click());
-    expect(reopened.textContent).toContain("This question is required.");
+    await act(() => Array.from(reopened.querySelectorAll("button")).find((button) => button.textContent === "提交回答")!.click());
+    expect(reopened.textContent).toContain("此问题为必填项。");
     expect(submit).not.toHaveBeenCalled();
   });
 
@@ -359,15 +359,15 @@ describe("IssueThreadInteractionCard", () => {
     });
 
     expect(host.querySelector('[data-testid="connection-intent-actions"]')).toBeTruthy();
-    expect(host.textContent).toContain("Connect");
-    expect(host.textContent).toContain("Not now");
+    expect(host.textContent).toContain("连接");
+    expect(host.textContent).toContain("暂不");
     const labels = Array.from(host.querySelectorAll("button")).map((button) => button.textContent?.trim());
-    expect(labels).toContain("Connect");
-    expect(labels).toContain("Not now");
-    expect(host.textContent).toContain("New connections default to all agents");
-    expect(host.textContent).toContain("Reusing an account adds access for this agent");
+    expect(labels).toContain("连接");
+    expect(labels).toContain("暂不");
+    expect(host.textContent).toContain("新连接默认适用于所有 Agent");
+    expect(host.textContent).toContain("复用账户会为此 Agent 增加访问权限");
     const loadButton = Array.from(host.querySelectorAll("button")).find((button) =>
-      button.textContent?.trim() === "Connect",
+      button.textContent?.trim() === "连接",
     );
     await act(async () => {
       loadButton?.click();
@@ -384,13 +384,13 @@ describe("IssueThreadInteractionCard", () => {
       await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
       const setupDialog = document.body.querySelector('[role="dialog"]');
       expect(setupDialog).toBeTruthy();
-      expect(setupDialog?.textContent).not.toContain("Loading connection options");
+      expect(setupDialog?.textContent).not.toContain("正在加载连接选项");
       expect(routerMocks.readSearchParams).toHaveBeenCalled();
     });
     const dialog = document.body.querySelector('[role="dialog"]');
     expect(dialog).toBeTruthy();
-    expect(dialog?.textContent).toContain("Connect Notion");
-    expect(dialog?.textContent).toContain("Complete connection setup without leaving this task.");
+    expect(dialog?.textContent).toContain("连接 Notion");
+    expect(dialog?.textContent).toContain("无需离开此任务即可完成连接设置。");
   });
 
   ;
@@ -425,7 +425,7 @@ describe("IssueThreadInteractionCard", () => {
     );
     expect(host.querySelectorAll('[role="checkbox"]')).toHaveLength(4);
 
-    const otherOption = radios.find((button) => button.textContent === "Other");
+    const otherOption = radios.find((button) => button.textContent === "其他");
     expect(otherOption?.closest('[role="radiogroup"]')).toBe(singleGroup);
   });
 
@@ -467,7 +467,7 @@ describe("IssueThreadInteractionCard", () => {
     const host = renderCard({ presentationVariant, interaction, onSubmitInteractionAnswers });
     const group = host.querySelector('[role="radiogroup"]')!;
     const radios = [...group.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
-    const other = radios.find(button => button.textContent === "Other")!;
+    const other = radios.find(button => button.textContent === "其他")!;
     expect(other).toBeTruthy();
     expect(host.querySelector("textarea")).toBeNull();
 
@@ -577,7 +577,7 @@ describe("IssueThreadInteractionCard", () => {
     });
 
     const otherButtons = Array.from(host.querySelectorAll("button")).filter((button) =>
-      button.textContent?.includes("Other"),
+      button.textContent?.includes("其他"),
     );
     expect(otherButtons.length).toBeGreaterThan(0);
 
@@ -634,9 +634,9 @@ describe("IssueThreadInteractionCard", () => {
       onSubmitInteractionAnswers,
     });
 
-    // A first-class free-text option suppresses the built-in "Other" link.
+    // A first-class free-text option suppresses the built-in "其他" link.
     const otherLink = Array.from(host.querySelectorAll("button")).find(
-      (button) => button.textContent === "Other",
+      (button) => button.textContent === "其他",
     );
     expect(otherLink).toBeUndefined();
 
@@ -729,7 +729,7 @@ describe("IssueThreadInteractionCard", () => {
       },
     };
     const host = renderCard({ interaction: closed, onSubmitInteractionAnswers: vi.fn() });
-    expect(Array.from(host.querySelectorAll("button")).some((button) => button.textContent === "Other"))
+    expect(Array.from(host.querySelectorAll("button")).some((button) => button.textContent === "其他"))
       .toBe(false);
 
     act(() => root?.unmount());
@@ -739,7 +739,7 @@ describe("IssueThreadInteractionCard", () => {
       interaction: pendingAskUserQuestionsInteraction,
       onSubmitInteractionAnswers: vi.fn(),
     });
-    expect(Array.from(legacy.querySelectorAll("button")).some((button) => button.textContent === "Other"))
+    expect(Array.from(legacy.querySelectorAll("button")).some((button) => button.textContent === "其他"))
       .toBe(true);
   });
 
@@ -748,7 +748,7 @@ describe("IssueThreadInteractionCard", () => {
       interaction: pendingAskUserQuestionsInteraction,
       onSubmitInteractionAnswers: vi.fn(),
     });
-    expect(withoutHandler.textContent).not.toContain("Cancel question");
+    expect(withoutHandler.textContent).not.toContain("取消提问");
 
     act(() => root?.unmount());
     withoutHandler.remove();
@@ -759,7 +759,7 @@ describe("IssueThreadInteractionCard", () => {
       onCancelInteraction: vi.fn(),
       onSubmitInteractionAnswers: vi.fn(),
     });
-    expect(withHandler.textContent).toContain("Cancel question");
+    expect(withHandler.textContent).toContain("取消提问");
   });
 
   it("renders expired question interactions as resolved and non-actionable", () => {
@@ -769,13 +769,13 @@ describe("IssueThreadInteractionCard", () => {
       onCancelInteraction: vi.fn(),
     });
 
-    expect(host.textContent).toContain("Questions expired by comment");
-    expect(host.textContent).toContain("A later user comment superseded this question request.");
+    expect(host.textContent).toContain("评论后问题已过期");
+    expect(host.textContent).toContain("后续的用户评论使此提问失效。如果仍需要回答，请重新发起。");
     expect(host.textContent).not.toContain("Send answers");
-    expect(host.textContent).not.toContain("Cancel question");
+    expect(host.textContent).not.toContain("取消提问");
 
     const jumpLink = Array.from(host.querySelectorAll("a")).find((link) =>
-      link.textContent?.includes("Jump to comment"),
+      link.textContent?.includes("跳转到评论"),
     );
     expect(jumpLink?.getAttribute("href")).toBe(
       "#comment-22222222-2222-4222-8222-222222222222",
@@ -794,8 +794,8 @@ describe("IssueThreadInteractionCard", () => {
       },
     });
 
-    expect(host.textContent).toContain("Question expired by comment");
-    expect(host.textContent).not.toContain("Questions expired by comment");
+    expect(host.textContent).toContain("评论后问题已过期");
+    expect((host.textContent ?? "").split("评论后问题已过期").length - 1).toBe(1);
   });
 
   it("renders withdrawn confirmations with the withdraw reason", () => {
@@ -809,9 +809,9 @@ describe("IssueThreadInteractionCard", () => {
       onRejectInteraction: vi.fn(),
     });
 
-    expect(host.textContent).toContain("Withdrawn");
+    expect(host.textContent).toContain("已撤回");
     expect(host.textContent).toContain("Superseded by the hotfix plan.");
-    expect(host.textContent).not.toContain("Decline");
+    expect(host.textContent).not.toContain("拒绝");
   });
 
   it("renders confirmations expired by issue closure with dedicated copy", () => {
@@ -823,9 +823,9 @@ describe("IssueThreadInteractionCard", () => {
       },
     });
 
-    expect(host.textContent).toContain("Expired · issue closed");
-    expect(host.textContent).toContain("This confirmation expired automatically when the issue reached a terminal state.");
-    expect(host.textContent).not.toContain("Expired by target change");
+    expect(host.textContent).toContain("已过期 · 任务已关闭");
+    expect(host.textContent).toContain("此确认在任务结束后自动过期。");
+    expect(host.textContent).not.toContain("目标变更使确认过期");
   });
 
   it("renders withdrawn question interactions with the withdraw reason", () => {
@@ -843,9 +843,9 @@ describe("IssueThreadInteractionCard", () => {
       },
     });
 
-    expect(host.textContent).toContain("Questions withdrawn");
+    expect(host.textContent).toContain("问题已撤回");
     expect(host.textContent).toContain("Scope was decided on the parent issue.");
-    expect(host.textContent).not.toContain("Question cancelled");
+    expect(host.textContent).not.toContain("问题已取消");
   });
 
   it("renders question interactions expired by issue closure with dedicated copy", () => {
@@ -863,9 +863,9 @@ describe("IssueThreadInteractionCard", () => {
       },
     });
 
-    expect(host.textContent).toContain("Questions expired when the issue closed");
-    expect(host.textContent).toContain("This question request expired automatically when the issue reached a terminal state.");
-    expect(host.textContent).not.toContain("expired by comment");
+    expect(host.textContent).toContain("任务已关闭，问题已过期");
+    expect(host.textContent).toContain("任务结束后，此提问已自动过期。");
+    expect(host.textContent).not.toContain("评论后问题已过期");
   });
 
   it("makes child tasks explicit in suggested task trees", () => {
@@ -873,7 +873,7 @@ describe("IssueThreadInteractionCard", () => {
       interaction: pendingSuggestedTasksInteraction,
     });
 
-    expect(host.textContent).toContain("Child task");
+    expect(host.textContent).toContain("子任务");
   });
 
   it("shows an explicit placeholder when a rejected interaction has no reason", () => {
@@ -884,7 +884,7 @@ describe("IssueThreadInteractionCard", () => {
       },
     });
 
-    expect(host.textContent).toContain("No reason provided.");
+    expect(host.textContent).toContain("未提供原因。");
   });
 
   it.each([
@@ -946,10 +946,10 @@ describe("IssueThreadInteractionCard", () => {
 
     // rejectRequiresReason drops the bare Reject: the only send-back path is Revise…
     expect(Array.from(host.querySelectorAll("button")).some((button) =>
-      button.textContent?.trim() === "Reject",
+      button.textContent?.trim() === "拒绝",
     )).toBe(false);
     const reviseButton = Array.from(host.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Revise"),
+      button.textContent?.includes("修改"),
     );
     expect(reviseButton).toBeTruthy();
 
@@ -958,7 +958,7 @@ describe("IssueThreadInteractionCard", () => {
     });
 
     const sendButton = Array.from(host.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Send revision"),
+      button.textContent?.includes("发送修改"),
     );
     expect(sendButton?.hasAttribute("disabled")).toBe(false);
 
@@ -966,7 +966,7 @@ describe("IssueThreadInteractionCard", () => {
       sendButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
 
-    expect(host.textContent).toContain("Add a note describing the changes you want.");
+    expect(host.textContent).toContain("请填写你希望修改的内容。");
     expect(onRejectInteraction).not.toHaveBeenCalled();
 
     const textarea = host.querySelector("textarea") as HTMLTextAreaElement | null;
@@ -982,7 +982,7 @@ describe("IssueThreadInteractionCard", () => {
       textarea!.dispatchEvent(new Event("input", { bubbles: true }));
     });
     const enabledSendButton = Array.from(host.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Send revision"),
+      button.textContent?.includes("发送修改"),
     );
     expect(enabledSendButton?.hasAttribute("disabled")).toBe(false);
     await act(async () => {
@@ -1006,12 +1006,12 @@ describe("IssueThreadInteractionCard", () => {
       onAcceptInteraction,
       onRejectInteraction: vi.fn(),
     });
-    expect(host.querySelector('[role="status"]')?.textContent).toContain("Preparing approval…");
+    expect(host.querySelector('[role="status"]')?.textContent).toContain("正在准备审批…");
     const approve = host.querySelector<HTMLButtonElement>('[data-testid="confirmation-actions"] button')!;
     expect(approve.disabled).toBe(true);
     await act(() => approve.click());
     expect(onAcceptInteraction).not.toHaveBeenCalled();
-    const reject = [...host.querySelectorAll<HTMLButtonElement>("button")].find((button) => ["Reject", "Revise…", "Add reason…"].includes(button.textContent ?? ""));
+    const reject = [...host.querySelectorAll<HTMLButtonElement>("button")].find((button) => ["拒绝", "修改…", "添加原因…"].includes(button.textContent ?? ""));
     expect(reject?.disabled).toBe(false);
   });
 
@@ -1060,7 +1060,7 @@ describe("IssueThreadInteractionCard", () => {
     const error = host.querySelector('[data-testid="interaction-action-error"]');
     expect(error?.getAttribute("aria-live")).toBe("assertive");
     expect(error?.textContent).toContain("This issue-thread interaction is human-only.");
-    expect(error?.textContent).toContain("Only users can respond.");
+    expect(error?.textContent).toContain("只有用户可以回复");
     expect(error?.textContent).not.toMatch(/try again/i);
     // PAP-17289: one live region, not two. `role="alert"` is itself an
     // assertive live region, so nesting it inside this wrapper can announce the
@@ -1103,7 +1103,7 @@ describe("IssueThreadInteractionCard", () => {
 
     await act(async () => {
       Array.from(host.querySelectorAll("button"))
-        .find((button) => button.textContent?.includes("Accept"))
+        .find((button) => button.textContent?.includes("接受"))
         ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
 
@@ -1167,8 +1167,8 @@ describe("IssueThreadInteractionCard", () => {
     // Canonical plan-approval grammar, right→left: Approve · Revise… · Reject.
     // "Revise…" already carries the send-back-with-notes path, so a distinct
     // "Request changes" word is redundant and must not render.
-    expect(labels).toContain("Reject");
-    expect(labels).toContain("Revise…");
+    expect(labels).toContain("拒绝");
+    expect(labels).toContain("修改…");
     expect(labels.some((label) => label?.includes("Approve"))).toBe(true);
     expect(host.textContent).not.toContain("Request changes");
   });
@@ -1191,9 +1191,9 @@ describe("IssueThreadInteractionCard", () => {
     });
 
     const targetLinks = host.querySelectorAll("a");
-    expect(host.textContent).toContain("Expired by target change");
-    expect(host.textContent).toContain("Plan v3");
-    expect(host.textContent).toContain("Plan v4");
+    expect(host.textContent).toContain("目标变更使确认过期");
+    expect(host.textContent).toContain("计划 v3");
+    expect(host.textContent).toContain("计划 v4");
     expect(targetLinks[0]?.getAttribute("href")).toContain("#document-plan");
     expect(targetLinks[1]?.getAttribute("href")).toContain("#document-plan");
     expect(host.querySelector(".lucide-chevron-right")).not.toBeNull();
@@ -1243,7 +1243,7 @@ describe("IssueThreadInteractionCard", () => {
 
     it("shows no chips or chevron for an unlabeled stale-target change", () => {
       const host = renderCard({ interaction: staleTargetChange(unlabeled(15), unlabeled(16)) });
-      expect(host.textContent).toContain("Expired by target change");
+      expect(host.textContent).toContain("目标变更使确认过期");
       expect(host.textContent).not.toContain("github:paperclipai");
       expect(host.querySelector(".lucide-chevron-right")).toBeNull();
     });
@@ -1270,7 +1270,7 @@ describe("IssueThreadInteractionCard", () => {
     });
 
     const jumpLink = Array.from(host.querySelectorAll("a")).find((link) =>
-      link.textContent?.includes("Jump to comment"),
+      link.textContent?.includes("跳转到评论"),
     );
 
     expect(jumpLink?.getAttribute("href")).toBe(
@@ -1288,7 +1288,7 @@ describe("IssueThreadInteractionCard", () => {
     // The bare-reject button always renders the canonical "Reject", not the
     // payload's "Keep it" — ConfirmationActionRow no longer honors the override.
     const declineButton = Array.from(host.querySelectorAll("button")).find((button) =>
-      button.textContent?.trim() === "Reject",
+      button.textContent?.trim() === "拒绝",
     );
     expect(declineButton).toBeTruthy();
 
@@ -1309,7 +1309,7 @@ describe("IssueThreadInteractionCard", () => {
     });
 
     expect(host.textContent).toContain(
-      "This request could not be resolved. Try again or create a new request.",
+      "无法处理此请求。请重试或重新发起请求。",
     );
   });
 
@@ -1318,8 +1318,8 @@ describe("IssueThreadInteractionCard", () => {
     const pendingShell = pending.firstElementChild as HTMLElement;
     expect(pendingShell.className).toContain("border-violet-500/80");
     expect(pendingShell.className).not.toContain("border-l-");
-    expect(pending.textContent).toContain("Plan");
-    expect(pending.textContent).toContain("In review");
+    expect(pending.textContent).toContain("计划");
+    expect(pending.textContent).toContain("审核中");
     // Approve is a neutral CTA (foreground/background), not the blue primary.
     const approve = Array.from(pending.querySelectorAll("button")).find((button) =>
       button.textContent?.includes("Approve plan"),
@@ -1335,7 +1335,7 @@ describe("IssueThreadInteractionCard", () => {
       interaction: { ...pendingRequestConfirmationInteraction, status: "accepted" },
     });
     expect((accepted.firstElementChild as HTMLElement).className).toContain("border-green-500/80");
-    expect(accepted.textContent).toContain("Approved");
+    expect(accepted.textContent).toContain("已批准");
 
     act(() => root?.unmount());
     accepted.remove();
@@ -1345,9 +1345,9 @@ describe("IssueThreadInteractionCard", () => {
       interaction: planApprovalResumeFailedRequestConfirmationInteraction,
     });
     expect((resumeFailed.firstElementChild as HTMLElement).className).toContain("border-amber-500/70");
-    expect(resumeFailed.textContent).toContain("Approved — agent resume failed");
-    expect(resumeFailed.textContent).toContain("Agent resume failed");
-    expect(resumeFailed.textContent).toContain("Paperclip needs attention before the agent can resume this approved work.");
+    expect(resumeFailed.textContent).toContain("已批准 — Agent 恢复失败");
+    expect(resumeFailed.textContent).toContain("Agent 恢复失败");
+    expect(resumeFailed.textContent).toContain("Paperclip 需要处理一些问题，之后才能恢复这项已批准的工作。");
     expect(resumeFailed.textContent).toContain("adapter_failed");
 
     act(() => root?.unmount());
@@ -1362,7 +1362,7 @@ describe("IssueThreadInteractionCard", () => {
       },
     });
     expect((rejected.firstElementChild as HTMLElement).className).toContain("border-red-500/80");
-    expect(rejected.textContent).toContain("Changes requested");
+    expect(rejected.textContent).toContain("已要求修改");
   });
 
   it("attaches screenshots to a plan request-changes reason as markdown images", async () => {
@@ -1381,14 +1381,14 @@ describe("IssueThreadInteractionCard", () => {
     });
 
     const reviseButton = Array.from(host.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Revise"),
+      button.textContent?.includes("修改"),
     );
     await act(async () => {
       reviseButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
 
     const attachButton = Array.from(host.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Attach screenshots"),
+      button.textContent?.includes("附加截图"),
     );
     expect(attachButton).toBeTruthy();
 
@@ -1408,7 +1408,7 @@ describe("IssueThreadInteractionCard", () => {
     expect(onUploadImage).toHaveBeenCalledTimes(1);
 
     const sendButton = Array.from(host.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Send revision"),
+      button.textContent?.includes("发送修改"),
     );
     await act(async () => {
       sendButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -1469,7 +1469,7 @@ describe("IssueThreadInteractionCard", () => {
     });
 
     const applyButton = Array.from(host.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Apply 1 decision"),
+      button.textContent?.includes("应用 1 项裁决"),
     );
     expect(applyButton).toBeTruthy();
 
@@ -1505,32 +1505,31 @@ describe("IssueThreadInteractionCard", () => {
     expect(reasonField).toBeTruthy();
 
     const applyButton = Array.from(host.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Apply 1 decision"),
+      button.textContent?.includes("应用 1 项裁决"),
     );
     // Attempting to apply without a reason does not submit.
     await act(async () => {
       applyButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     expect(onSubmitInteractionVerdicts).not.toHaveBeenCalled();
-    expect(host.textContent).toContain("A reason is required to reject this item.");
+    expect(host.textContent).toContain("需要填写原因才能拒绝此项。");
   });
 
   it("renders resolved verdicts as terminal chips with reason echo", () => {
     const host = renderCard({ interaction: completeRequestItemVerdictsInteraction });
-    expect(host.textContent).toContain("Approved");
-    expect(host.textContent).toContain("Rejected");
+    expect(host.textContent).toContain("已批准");
+    expect(host.textContent).toContain("已拒绝");
     expect(host.textContent).toContain("Tone is off-brand");
     // S5 summary chip.
-    expect(host.textContent).toContain("3 approved");
+    expect(host.textContent).toContain("批准 3");
     // No actionable verdict buttons once terminal.
     expect(host.querySelector("button[data-verdict]")).toBeNull();
   });
 
   it("shows an already-applied, cannot-revert notice when superseded", () => {
     const host = renderCard({ interaction: supersededRequestItemVerdictsInteraction });
-    expect(host.textContent).toContain("expired after a later comment");
-    expect(host.textContent).toContain("cannot be");
-    expect(host.textContent?.toLowerCase()).toContain("revert");
+    expect(host.textContent).toContain("后续评论使此审核过期。");
+    expect(host.textContent).toContain("无法撤销");
   });
 });
 
@@ -1539,8 +1538,8 @@ describe("IssueThreadInteractionCard tool-action card", () => {
     const host = renderCard({ interaction: pendingToolActionWriteInteraction, onAcceptInteraction: vi.fn(), onRejectInteraction: vi.fn() });
     expect(host.textContent).toContain("Add 1 row");
     expect(host.querySelector('[role="img"]')?.getAttribute("aria-label")).toBe("Google Sheets");
-    expect(host.textContent).toContain("Approve & run");
-    expect(host.textContent).toContain("Decline");
+    expect(host.textContent).toContain("批准并运行");
+    expect(host.textContent).toContain("拒绝");
     expect(host.textContent).not.toContain("Append row to spreadsheet");
     expect(host.textContent).not.toContain("Technical details");
     expect(host.textContent).not.toContain("Expires");
@@ -1560,13 +1559,13 @@ describe("IssueThreadInteractionCard tool-action card", () => {
     interaction.result!.toolAction = { version: 1, status: "approved", updatedAt: new Date().toISOString(),
       errorCode: "approved_action_connection_required" };
     const host = renderCard({ interaction });
-    expect(host.textContent).toContain("Your approval is saved");
-    expect(host.textContent).toContain("Sign-in needed");
+    expect(host.textContent).toContain("你的批准已保存");
+    expect(host.textContent).toContain("需要重新登录");
     expect(host.textContent).not.toContain("Running");
-    expect(host.textContent).not.toContain("Approve & run");
+    expect(host.textContent).not.toContain("批准并运行");
     expect(host.textContent).not.toContain("Expires");
     expect(host.querySelector(`a[href="/apps/${interaction.payload.toolAction!.connectionId}/permissions"]`)?.textContent)
-      .toContain("Reconnect");
+      .toContain("重新连接");
   });
 
   it.each(["default", "coordinator-decision"] as const)("renders the full redacted proposal as plain text before approval (%s)", async (presentationVariant) => {
@@ -1589,10 +1588,10 @@ describe("IssueThreadInteractionCard tool-action card", () => {
     Object.assign(interaction.payload.toolAction!, { argumentsSummaryJson: summary });
     const host = renderCard({ interaction });
     expect(host.querySelector("details")).toBeNull();
-    expect(host.textContent).toContain("Request arguments are unavailable.");
+    expect(host.textContent).toContain("请求参数不可用。");
     expect(host.textContent).not.toContain("must not render");
     expect(host.querySelector("pre")).toBeNull();
-    expect(Array.from(host.querySelectorAll("button")).find(button => button.textContent === "Approve & run")?.disabled).toBe(true);
+    expect(Array.from(host.querySelectorAll("button")).find(button => button.textContent === "批准并运行")?.disabled).toBe(true);
   });
 
   it.each(["argumentsSummaryJson", "argumentsHash"] as const)("rejects oversized whitespace before trimming %s", field => {
@@ -1608,7 +1607,7 @@ describe("IssueThreadInteractionCard tool-action card", () => {
     try {
       const host = renderCard({ interaction });
       expect(host.querySelector("details")).toBeNull();
-      expect(host.textContent).toContain("Request arguments are unavailable.");
+      expect(host.textContent).toContain("请求参数不可用。");
       expect(oversizedTrimCalls).toBe(0);
     } finally {
       spy.mockRestore();
@@ -1618,14 +1617,14 @@ describe("IssueThreadInteractionCard tool-action card", () => {
   it("keeps the destructive request warning and approval styling", () => {
     const host = renderCard({ interaction: pendingToolActionDestructiveInteraction, onAcceptInteraction: vi.fn(), onRejectInteraction: vi.fn() });
     expect(host.textContent).toContain("cannot be undone");
-    const approve = Array.from(host.querySelectorAll("button")).find(button => button.textContent === "Approve & run");
+    const approve = Array.from(host.querySelectorAll("button")).find(button => button.textContent === "批准并运行");
     expect(approve?.getAttribute("data-variant")).toBe("destructive");
   });
 
   it("declines in one click without an optional reason form", async () => {
     const reject = vi.fn();
     const host = renderCard({ interaction: pendingToolActionWriteInteraction, onRejectInteraction: reject });
-    const decline = Array.from(host.querySelectorAll("button")).find(button => button.textContent === "Decline");
+    const decline = Array.from(host.querySelectorAll("button")).find(button => button.textContent === "拒绝");
     await act(async () => { decline?.click(); });
     expect(reject).toHaveBeenCalledExactlyOnceWith(pendingToolActionWriteInteraction);
     expect(host.querySelector("textarea")).toBeNull();
@@ -1634,21 +1633,21 @@ describe("IssueThreadInteractionCard tool-action card", () => {
   it("renders the approved-running state with a spinner and no action buttons", () => {
     const host = renderCard({ interaction: runningToolActionInteraction });
 
-    expect(host.textContent).toContain("Running…");
-    expect(host.textContent).toContain("Approved · Running");
-    expect(host.textContent).not.toContain("Approve & run");
+    expect(host.textContent).toContain("运行中…");
+    expect(host.textContent).toContain("已批准 · 运行中");
+    expect(host.textContent).not.toContain("批准并运行");
     expect(host.querySelector(".animate-spin")).toBeTruthy();
   });
 
   it("keeps the executed result collapsed and never reads Accepted", () => {
     const host = renderCard({ interaction: executedToolActionInteraction });
 
-    expect(host.textContent).toContain("Succeeded");
+    expect(host.textContent).toContain("已成功");
     expect(host.textContent).not.toContain("Row 42 added");
-    expect(host.querySelector('button[aria-label="Show result details"]')?.getAttribute("aria-expanded")).toBe("false");
+    expect(host.querySelector('button[aria-label="显示结果详情"]')?.getAttribute("aria-expanded")).toBe("false");
     expect(host.textContent).not.toContain("Accepted");
     const link = Array.from(host.querySelectorAll("a")).find((a) =>
-      a.textContent?.includes("View result"),
+      a.textContent?.includes("查看结果"),
     );
     expect(link?.getAttribute("href")).toContain("docs.google.com");
   });
@@ -1658,7 +1657,7 @@ describe("IssueThreadInteractionCard tool-action card", () => {
     interaction.result!.toolAction!.resultSummary = '{"pages":["Roadmap","Meeting notes"]}';
     const host = renderCard({ interaction });
     expect(host.textContent).not.toContain("Roadmap");
-    const toggle = host.querySelector('button[aria-label="Show result details"]') as HTMLButtonElement;
+    const toggle = host.querySelector('button[aria-label="显示结果详情"]') as HTMLButtonElement;
     await act(async () => toggle.click());
     expect(host.querySelector("pre")?.textContent).toBe(JSON.stringify({ pages: ["Roadmap", "Meeting notes"] }, null, 2));
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
@@ -1668,7 +1667,7 @@ describe("IssueThreadInteractionCard tool-action card", () => {
 
   it("distinguishes failed (ran + connector error) from declined (did not run)", () => {
     const failed = renderCard({ interaction: failedToolActionInteraction });
-    expect(failed.textContent).toContain("Execution failed");
+    expect(failed.textContent).toContain("执行失败");
     expect(failed.textContent).toContain(failedToolActionInteraction.result!.toolAction!.errorMessage);
 
     act(() => root?.unmount());
@@ -1676,9 +1675,9 @@ describe("IssueThreadInteractionCard tool-action card", () => {
     root = null;
 
     const declined = renderCard({ interaction: declinedToolActionInteraction });
-    expect(declined.textContent).toContain("Declined");
+    expect(declined.textContent).toContain("已拒绝");
     expect(declined.textContent).toContain("use the CRM sync instead");
-    expect(declined.textContent).not.toContain("Approve & run");
+    expect(declined.textContent).not.toContain("批准并运行");
   });
 
   it("makes a GitHub access failure actionable without offering a futile retry", () => {
@@ -1692,15 +1691,15 @@ describe("IssueThreadInteractionCard tool-action card", () => {
       } },
     };
     const host = renderCard({ interaction });
-    expect(host.querySelector('[role="alert"]')?.textContent).toContain("GitHub access needed");
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("需要 GitHub 访问权限");
     expect(host.textContent).toContain(interaction.result.toolAction.errorMessage);
-    expect(host.textContent).toContain("Check the connected account");
-    expect(host.textContent).toContain("ask the agent to continue");
+    expect(host.textContent).toContain("请检查已连接的账号");
+    expect(host.textContent).toContain("让 Agent 继续");
     expect(host.querySelector("details")?.hasAttribute("open")).toBe(false);
-    const manage = Array.from(host.querySelectorAll("a")).find(link => link.textContent === "Manage GitHub access");
+    const manage = Array.from(host.querySelectorAll("a")).find(link => link.textContent === "管理 GitHub 访问权限");
     expect(manage?.getAttribute("href")).toBe(`/apps/${interaction.payload.toolAction.connectionId}/permissions`);
     expect(host.textContent).not.toContain("Retry");
-    expect(host.textContent).not.toContain("Approve & run");
+    expect(host.textContent).not.toContain("批准并运行");
   });
 
   it("explains an unreachable external repository without offering misleading Manage GitHub access advice", () => {
@@ -1716,13 +1715,13 @@ describe("IssueThreadInteractionCard tool-action card", () => {
     };
     const host = renderCard({ interaction });
     const alert = host.querySelector('[role="alert"]');
-    expect(alert?.textContent).toContain("Repository outside GitHub App access");
-    expect(alert?.textContent).toMatch(/not installed/i);
-    expect(alert?.textContent).toMatch(/post on GitHub directly|personal access token/i);
-    expect(host.textContent).not.toContain("GitHub access needed");
+    expect(alert?.textContent).toContain("仓库不在 GitHub App 访问范围内");
+    expect(alert?.textContent).toMatch(/未安装/);
+    expect(alert?.textContent).toMatch(/直接在 GitHub 上发布|个人访问 Token/i);
+    expect(host.textContent).not.toContain("需要 GitHub 访问权限");
     expect(host.textContent).not.toContain("Manage GitHub access");
     expect(host.textContent).not.toContain("Retry");
-    expect(host.textContent).not.toContain("Approve & run");
+    expect(host.textContent).not.toContain("批准并运行");
     expect(host.textContent).toContain(interaction.result.toolAction.errorMessage);
     expect(host.querySelector("details")?.hasAttribute("open")).toBe(false);
   });
@@ -1740,19 +1739,19 @@ describe("IssueThreadInteractionCard tool-action card", () => {
     };
     const host = renderCard({ interaction });
     const alert = host.querySelector('[role="alert"]');
-    expect(alert?.textContent).toContain("GitHub App installation suspended");
-    expect(alert?.textContent).toMatch(/unsuspend/i);
-    const manage = Array.from(host.querySelectorAll("a")).find(link => link.textContent === "Manage GitHub access");
+    expect(alert?.textContent).toContain("GitHub App 安装已暂停");
+    expect(alert?.textContent).toMatch(/恢复/);
+    const manage = Array.from(host.querySelectorAll("a")).find(link => link.textContent === "管理 GitHub 访问权限");
     expect(manage?.getAttribute("href")).toBe(`/apps/${interaction.payload.toolAction.connectionId}/permissions`);
-    expect(host.textContent).not.toContain("Repository outside GitHub App access");
+    expect(host.textContent).not.toContain("仓库不在 GitHub App 访问范围内");
     expect(host.querySelector("details")?.hasAttribute("open")).toBe(false);
   });
 
   it("renders the expired state without decision controls", () => {
     const host = renderCard({ interaction: expiredToolActionInteraction });
 
-    expect(host.textContent).toContain("Expired");
-    expect(host.textContent).not.toContain("Approve & run");
+    expect(host.textContent).toContain("已过期");
+    expect(host.textContent).not.toContain("批准并运行");
   });
 
   it("keeps the generic confirmation rendering for cards without a toolAction", () => {
@@ -1764,7 +1763,7 @@ describe("IssueThreadInteractionCard tool-action card", () => {
 
     // Legacy confirmation keeps its own prompt + labels, no tool-action surface.
     expect(host.textContent).toContain("Approve the plan and let the responsible start implementation?");
-    expect(host.textContent).not.toContain("Approve & run");
+    expect(host.textContent).not.toContain("批准并运行");
     expect(host.textContent).not.toContain("Technical details");
   });
 
@@ -1777,7 +1776,7 @@ describe("IssueThreadInteractionCard tool-action card", () => {
     expect(host.querySelector('[data-testid="interaction-policy-badge"]')).toBeNull();
 
     const addresseeBadge = host.querySelector('[data-testid="interaction-addressee-badge"]');
-    expect(addresseeBadge?.textContent).toContain("For ");
+    expect(addresseeBadge?.textContent).toContain("指派给 ");
   });
 
   it("omits the addressee badge for a board-only interaction", () => {
@@ -1795,7 +1794,7 @@ describe("IssueThreadInteractionCard tool-action card", () => {
     });
 
     const footer = host.querySelector('[data-testid="interaction-resolved-footer"]');
-    expect(footer?.textContent).toContain("Resolved by");
+    expect(footer?.textContent).toContain("处理人：");
     expect(
       host.querySelector('[data-testid="interaction-resolved-by-agent-chip"]'),
     ).not.toBeNull();
@@ -1807,7 +1806,7 @@ describe("IssueThreadInteractionCard tool-action card", () => {
     });
 
     // Header status reads "Withdrawn", not the raw "Cancelled" status.
-    expect(host.textContent).toContain("Withdrawn");
+    expect(host.textContent).toContain("已撤回");
     // Withdrawn is a neutral administrative retraction — it must NOT wear the
     // cancelled/rejected costume (rose/red border + XCircle). The shell is muted
     // (border-border), never a rose/red alarm colour (design review R2).
@@ -1819,7 +1818,7 @@ describe("IssueThreadInteractionCard tool-action card", () => {
     expect(statusIcon?.getAttribute("class")).toContain("lucide-circle-minus");
     expect(statusIcon?.getAttribute("class")).not.toContain("lucide-circle-x");
     const footer = host.querySelector('[data-testid="interaction-withdrawn-footer"]');
-    expect(footer?.textContent).toContain("Withdrawn by");
+    expect(footer?.textContent).toContain("撤回人：");
     expect(footer?.textContent).toContain("Plan superseded by a newer revision");
     expect(
       footer?.querySelector('[data-testid="interaction-resolved-by-agent-chip"]'),
@@ -1841,7 +1840,7 @@ describe("IssueThreadInteractionCard tool-action card", () => {
     expect(footer?.textContent).not.toContain("Expired when the issue closed");
     // The "Expired · issue closed" label survives exactly once (the header
     // status badge); the duplicate body eyebrow was dropped.
-    const label = "Expired · issue closed";
+    const label = "已过期 · 任务已关闭";
     const occurrences = (host.textContent ?? "").split(label).length - 1;
     expect(occurrences).toBe(1);
   });
@@ -1858,14 +1857,14 @@ describe("IssueThreadInteractionCard secret-proposal card", () => {
       onRejectInteraction,
     });
 
-    expect(host.textContent).toContain("Secret binding requested");
+    expect(host.textContent).toContain("请求绑定密钥");
     expect(host.textContent).toContain("OpenAI API key");
     expect((host.textContent ?? "").split("OpenAI API key")).toHaveLength(2);
     expect(host.textContent).toContain("access.evals_openai_api_key");
     expect(host.textContent).toContain("EvalsEngineer");
-    expect(host.textContent).toContain("Reason given by the agent");
+    expect(host.textContent).toContain("Agent 给出的原因");
     expect(host.textContent).toContain("evaluation runner needs the existing credential");
-    expect(host.textContent).toContain("Expires");
+    expect(host.textContent).toContain("到期时间");
     expect(host.textContent).not.toContain(
       pendingSecretProposalInteraction.payload.secretProposal?.proposalId,
     );
@@ -1876,7 +1875,7 @@ describe("IssueThreadInteractionCard secret-proposal card", () => {
 
     const statusBadge = host.querySelector('[data-testid="interaction-status-badge"]');
     expect(statusBadge?.querySelector(".flex-col")?.textContent).toBe(
-      "Secret binding/Awaiting approval",
+      "密钥绑定/等待审批",
     );
     expect(statusBadge?.querySelector(".hidden")?.textContent).toBe("/");
     const actions = host.querySelector('[data-testid="confirmation-actions"]');
@@ -1909,24 +1908,24 @@ describe("IssueThreadInteractionCard secret-proposal card", () => {
 
   it("renders an accepted proposal as executed rather than merely accepted", () => {
     const host = renderCard({ interaction: executedSecretProposalInteraction });
-    expect(host.textContent).toContain("Executed");
-    expect(host.textContent).toContain("Binding created");
+    expect(host.textContent).toContain("已执行");
+    expect(host.textContent).toContain("绑定已创建");
     expect(host.textContent).not.toContain("Accepted");
     expect(host.querySelector("button")).toBeNull();
   });
 
   it("renders accepted execution failure as visibly FAILED with its error code", () => {
     const host = renderCard({ interaction: failedSecretProposalInteraction });
-    expect(host.textContent).toContain("FAILED");
+    expect(host.textContent).toContain("失败");
     expect(host.textContent).toContain("binding_snapshot_stale");
-    expect(host.textContent).toContain("binding was not created");
+    expect(host.textContent).toContain("未创建绑定");
     expect(host.textContent).not.toContain("Approve & bind");
   });
 
   it("distinguishes rejected and expired proposals as non-executed terminal states", () => {
     const rejected = renderCard({ interaction: rejectedSecretProposalInteraction });
-    expect(rejected.textContent).toContain("Rejected");
-    expect(rejected.textContent).toContain("The binding was not created");
+    expect(rejected.textContent).toContain("已拒绝");
+    expect(rejected.textContent).toContain("未创建绑定。");
     expect(rejected.textContent).toContain("project-scoped credential");
 
     act(() => root?.unmount());
@@ -1934,8 +1933,8 @@ describe("IssueThreadInteractionCard secret-proposal card", () => {
     root = null;
 
     const expired = renderCard({ interaction: expiredSecretProposalInteraction });
-    expect(expired.textContent).toContain("Expired");
-    expect(expired.textContent).toContain("A fresh proposal is required");
+    expect(expired.textContent).toContain("已过期");
+    expect(expired.textContent).toContain("需要重新发起提案");
     expect(expired.textContent).not.toContain("Approve & bind");
   });
 });
@@ -1968,7 +1967,7 @@ describe("IssueThreadInteractionCard connection-authorization card", () => {
     // "Action required" rather than the generic kind label: the mechanism is
     // not the point, the blocked work is.
     const statusBadge = host.querySelector('[data-testid="interaction-status-badge"]');
-    expect(statusBadge?.textContent).toContain("Action required");
+    expect(statusBadge?.textContent).toContain("需要操作");
     expect(statusBadge?.textContent).not.toContain("Confirmation");
 
     // One title, one body. The generic layout rendered `payload.prompt` too,
@@ -1980,12 +1979,12 @@ describe("IssueThreadInteractionCard connection-authorization card", () => {
     expect(body?.textContent).toContain(
       "Outreach Agent needs your Gmail identity for work running as you.",
     );
-    expect(body?.textContent).toContain("No one else can complete this step.");
+    expect(body?.textContent).toContain("只有你能完成此步骤。");
 
     // The primary action is a link to the server-minted target, not an accept
     // call: the OAuth callback is what resolves this card.
     const connect = Array.from(host.querySelectorAll("a")).find((anchor) =>
-      anchor.textContent?.includes("Connect Gmail"),
+      anchor.textContent?.includes("连接 Gmail"),
     );
     expect(connect?.getAttribute("href")).toBe(
       "https://accounts.google.com/o/oauth2/v2/auth?client_id=paperclip",
@@ -1993,8 +1992,8 @@ describe("IssueThreadInteractionCard connection-authorization card", () => {
     expect(connect?.getAttribute("target")).toBe("_blank");
 
     const labels = buttonLabels(host);
-    expect(labels).toContain("Not now");
-    for (const generic of ["Approve", "Revise…", "Reject", "Send revision"]) {
+    expect(labels).toContain("暂不");
+    for (const generic of ["批准", "修改…", "拒绝", "发送修改"]) {
       expect(labels).not.toContain(generic);
     }
 
@@ -2014,27 +2013,27 @@ describe("IssueThreadInteractionCard connection-authorization card", () => {
     });
 
     expect(host.querySelector('[data-testid="connection-authorization-waiting"]')?.textContent)
-      .toContain("Waiting for Carol");
+      .toContain("正在等待 Carol");
     expect(host.querySelector('[data-testid="interaction-status-badge"]')?.textContent)
-      .toContain("Waiting for Carol");
+      .toContain("正在等待 Carol");
     // The server's summary is second-person ("your Gmail identity", "as you")
     // because it addressed one person. A teammate must not be told the agent
     // wants *their* account.
     const body = host.querySelector('[data-testid="connection-authorization-body"]')?.textContent;
     expect(body).toBe(
-      "Outreach Agent needs Carol's Gmail identity for work running as them.",
+      "Outreach Agent 需要 Carol 的 Gmail 身份来执行以其身份运行的工作。",
     );
     expect(host.querySelector('[data-testid="connection-authorization-waiting"]')?.textContent)
-      .toContain("Only Carol can connect their own Gmail account.");
+      .toContain("只有 Carol 可以连接自己的 Gmail 账号。");
 
     // Omitted, not disabled — and the authorization URL is not even in the DOM
     // for someone who may not use it.
     const labels = buttonLabels(host);
-    for (const forbidden of ["Connect Gmail", "Not now", "Approve", "Revise…", "Reject"]) {
+    for (const forbidden of ["连接 Gmail", "暂不", "批准", "修改…", "拒绝"]) {
       expect(labels).not.toContain(forbidden);
     }
     expect(
-      Array.from(host.querySelectorAll("a")).some((a) => a.textContent?.includes("Connect Gmail")),
+      Array.from(host.querySelectorAll("a")).some((a) => a.textContent?.includes("连接 Gmail")),
     ).toBe(false);
     expect(host.innerHTML).not.toContain("accounts.google.com");
   });
@@ -2049,19 +2048,19 @@ describe("IssueThreadInteractionCard connection-authorization card", () => {
     });
 
     const statusBadge = host.querySelector('[data-testid="interaction-status-badge"]');
-    expect(statusBadge?.textContent).toContain("Gmail connected");
-    expect(statusBadge?.textContent).not.toContain("Action required");
+    expect(statusBadge?.textContent).toContain("Gmail 已连接");
+    expect(statusBadge?.textContent).not.toContain("需要操作");
 
     const connected = host.querySelector('[data-testid="connection-authorization-connected"]');
-    expect(connected?.textContent).toContain("Gmail connected");
-    expect(connected?.textContent).toContain("Connected by Carol");
-    expect(connected?.textContent).toMatch(/on .*2026/);
+    expect(connected?.textContent).toContain("Gmail 已连接");
+    expect(connected?.textContent).toContain("连接者：Carol");
+    expect(connected?.textContent).toMatch(/· .*2026/);
     expect(host.querySelector('[data-testid="connection-authorization-body"]')?.textContent)
-      .toBe("Outreach Agent needed Carol's Gmail identity for work running as them.");
+      .toBe("Outreach Agent 使用了 Carol 的 Gmail 身份来执行以其身份运行的工作。");
 
     // A resolved card never re-offers the spent authorization target.
     expect(host.innerHTML).not.toContain("accounts.google.com");
-    expect(buttonLabels(host)).not.toContain("Connect Gmail");
+    expect(buttonLabels(host)).not.toContain("连接 Gmail");
     // The card states its own resolver, so the shared footer must not repeat it.
     expect(host.querySelector('[data-testid="interaction-resolved-footer"]')).toBeNull();
   });
@@ -2079,11 +2078,11 @@ describe("IssueThreadInteractionCard connection-intent card", () => {
       userLabelMap: USER_LABELS,
     });
     expect(host.querySelector('[data-testid="connection-intent-waiting"]')?.textContent)
-      .toContain("Waiting for Carol");
+      .toContain("正在等待 Carol");
     expect(host.querySelector('[data-testid="connection-intent-actions"]')).toBeNull();
     expect(host.querySelectorAll("button")).toHaveLength(0);
     expect(host.innerHTML).not.toContain("authorizationUrl");
-    expect(host.textContent).not.toContain("Not now");
+    expect(host.textContent).not.toContain("暂不");
   });
 
   it("renders retry and connected terminal states without generic confirmation actions", () => {
@@ -2091,8 +2090,8 @@ describe("IssueThreadInteractionCard connection-intent card", () => {
       interaction: retryConnectionIntentInteraction,
       currentUserId: issueThreadInteractionFixtureMeta.currentUserId,
     });
-    expect(retry.textContent).toContain("Authorization didn’t finish");
-    expect(retry.textContent).toContain("Try again");
+    expect(retry.textContent).toContain("授权未完成");
+    expect(retry.textContent).toContain("重试");
 
     act(() => root?.unmount());
     retry.remove();
@@ -2102,7 +2101,7 @@ describe("IssueThreadInteractionCard connection-intent card", () => {
       currentUserId: issueThreadInteractionFixtureMeta.currentUserId,
     });
     expect(connected.querySelector('[data-testid="connection-intent-terminal"]')?.textContent)
-      .toContain("Notion connected");
+      .toContain("Notion 已连接");
     expect(connected.textContent).not.toContain("Approve");
   });
 
@@ -2273,16 +2272,16 @@ describe("IssueThreadInteractionCard connection-intent card", () => {
         await vi.waitFor(async () => {
           await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
           const openBtn = [...container!.querySelectorAll("button")].find((btn) =>
-            /Continue setup|Connect Claude|Fix connection/.test(btn.textContent ?? ""),
+            /继续设置|连接 Claude|修复连接/.test(btn.textContent ?? ""),
           );
           expect(openBtn).toBeTruthy();
         });
         const openButton = [...container.querySelectorAll("button")].find((btn) =>
-          /Continue setup|Connect Claude|Fix connection/.test(btn.textContent ?? ""),
+          /继续设置|连接 Claude|修复连接/.test(btn.textContent ?? ""),
         )!;
         await act(async () => { openButton.click(); });
 
-        const actionLabel = mode === "adopt" ? "Use connection and continue" : "Continue task";
+        const actionLabel = mode === "adopt" ? "使用连接并继续" : "继续任务";
         await vi.waitFor(async () => {
           await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
           expect([...container!.querySelectorAll("button")].some((btn) => btn.textContent === actionLabel)).toBe(true);
@@ -2293,7 +2292,7 @@ describe("IssueThreadInteractionCard connection-intent card", () => {
         await vi.waitFor(async () => {
           await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
           expect(container!.querySelector('[data-testid="connection-intent-terminal"]')?.textContent)
-            .toContain("Claude connected");
+            .toContain("Claude 已连接");
         });
 
         expect(container.textContent).not.toContain("Not logged in");
@@ -2331,8 +2330,8 @@ describe("IssueThreadInteractionCard resolver audience", () => {
     const audience = host.querySelector('[data-testid="interaction-audience"]');
     expect(audience?.getAttribute("data-audience-policy")).toBe("anyone");
     expect(audience?.getAttribute("data-audience-open")).toBe("true");
-    expect(audience?.textContent).toContain("Anyone");
-    expect(audience?.textContent).toContain("Any user or agent in the organization can respond");
+    expect(audience?.textContent).toContain("任何人");
+    expect(audience?.textContent).toContain("组织内的任何用户或 Agent 都可以回复");
     // An open card must never read as board-required.
     expect(audience?.textContent).not.toMatch(/only a person on the board/i);
     expect(host.querySelector('[data-testid="interaction-audience-note"]')).toBeNull();
@@ -2347,8 +2346,8 @@ describe("IssueThreadInteractionCard resolver audience", () => {
     const audience = host.querySelector('[data-testid="interaction-audience"]');
     expect(audience?.getAttribute("data-audience-policy")).toBe("not_creator");
     expect(audience?.getAttribute("data-audience-open")).toBe("false");
-    expect(audience?.textContent).toContain("Anyone except creator");
-    expect(audience?.textContent).toContain("except CodexCoder can respond");
+    expect(audience?.textContent).toContain("除创建者外的任何人");
+    expect(audience?.textContent).toContain("除CodexCoder外，组织内任何人都可以回复");
   });
 
   it("keeps human-only ownership copy on a human-only card", () => {
@@ -2356,8 +2355,8 @@ describe("IssueThreadInteractionCard resolver audience", () => {
 
     const audience = host.querySelector('[data-testid="interaction-audience"]');
     expect(audience?.getAttribute("data-audience-policy")).toBe("human_only");
-    expect(audience?.textContent).toContain("Human only");
-    expect(audience?.textContent).toContain("Only users in the organization can respond");
+    expect(audience?.textContent).toContain("仅限人类");
+    expect(audience?.textContent).toContain("只有组织内的用户可以回复");
   });
 
   it("keeps addressee ownership copy on an agent-addressed card", () => {
@@ -2368,9 +2367,9 @@ describe("IssueThreadInteractionCard resolver audience", () => {
 
     const audience = host.querySelector('[data-testid="interaction-audience"]');
     expect(audience?.getAttribute("data-audience-open")).toBe("false");
-    expect(audience?.textContent).toContain("Addressed");
-    expect(audience?.textContent).toContain("Only CodexCoder or a user in the organization can respond");
-    expect(audience?.textContent).not.toContain("Anyone");
+    expect(audience?.textContent).toContain("定向");
+    expect(audience?.textContent).toContain("只有CodexCoder或组织内的用户可以回复");
+    expect(audience?.textContent).not.toContain("任何人");
   });
 
   it("explains a company cap that narrowed the requested audience", () => {
@@ -2380,7 +2379,7 @@ describe("IssueThreadInteractionCard resolver audience", () => {
     expect(audience?.getAttribute("data-audience-policy")).toBe("human_only");
     expect(
       host.querySelector('[data-testid="interaction-audience-note"]')?.textContent,
-    ).toBe("Organization interaction governance narrowed this from Anyone to Human only.");
+    ).toBe("组织交互治理已将此受众从「任何人」收窄为「仅限人类」。");
   });
 
   it("explains a legacy card that predates the open default", () => {
@@ -2388,7 +2387,7 @@ describe("IssueThreadInteractionCard resolver audience", () => {
 
     expect(
       host.querySelector('[data-testid="interaction-audience-note"]')?.textContent,
-    ).toContain("Created before Anyone became the default");
+    ).toContain("创建于「任何人」成为默认之前");
   });
 
   it("omits the audience row once a card is resolved and shows who resolved it", () => {
@@ -2399,7 +2398,7 @@ describe("IssueThreadInteractionCard resolver audience", () => {
 
     expect(host.querySelector('[data-testid="interaction-audience"]')).toBeNull();
     const footer = host.querySelector('[data-testid="interaction-resolved-footer"]');
-    expect(footer?.textContent).toContain("Resolved by");
+    expect(footer?.textContent).toContain("处理人：");
     expect(footer?.textContent).toContain("CodexCoder");
     expect(
       footer?.querySelector('[data-testid="interaction-resolved-by-agent-chip"]'),

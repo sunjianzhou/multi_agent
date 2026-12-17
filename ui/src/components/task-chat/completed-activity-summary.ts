@@ -9,20 +9,20 @@ import { protocolActivityPresentation, providerNoticeSeverity } from "./task-cha
 
 type Activity = TaskChatActivityPhaseItem["items"][number];
 const labels: Record<ToolFamily, string> = {
-  terminal: "Ran commands",
-  grep: "Searched files",
-  search: "Searched files",
-  read: "Read files",
-  edit: "Edited files",
-  web: "Searched the web",
-  plan: "Worked on a plan",
-  question: "Requested input",
-  agent: "Worked with agents",
-  safety: "Reviewed safety",
-  image: "Worked with images",
-  wait: "Waited",
-  mcp: "Used connected tools",
-  other: "Used tools",
+  terminal: "执行了命令",
+  grep: "搜索了文件",
+  search: "搜索了文件",
+  read: "读取了文件",
+  edit: "编辑了文件",
+  web: "搜索了网页",
+  plan: "处理了计划",
+  question: "请求了输入",
+  agent: "与子 Agent 协作",
+  safety: "审查了安全性",
+  image: "处理了图片",
+  wait: "等待过",
+  mcp: "使用了已连接的工具",
+  other: "使用了工具",
 };
 
 /** Describe observed activities, never infer success from a finished group. */
@@ -85,25 +85,25 @@ export function completedActivitySummary(items: Activity[]) {
           // A hook or reviewer that stopped an action is the headline of the
           // group; routine passes only describe a group with nothing else.
           if (p.tone === "blocked" || p.tone === "failed") add(p.completedLabel, p.icon, -1);
-          else quietGovernance.push({ label: item.family === "hook" ? "Ran hooks" : "Auto-reviewed actions", single: p.completedLabel, icon: p.icon, order });
+          else quietGovernance.push({ label: item.family === "hook" ? "运行了钩子" : "自动评审了操作", single: p.completedLabel, icon: p.icon, order });
           continue;
         }
         if (item.surface === "provider_activity" && item.family === "verification") {
           // A failed check stays visible even when the compact label truncates.
-          if (item.status === "failed") add("Check failed", p.icon, -1);
+          if (item.status === "failed") add("检查失败", p.icon, -1);
           else if (item.details.find((entry) => entry.label === "Status")?.value === "not_run") {
             const check = item.summary?.trim();
             const named = check && !/^verification-\d+$/.test(check);
-            const label = named ? `Check not run: ${check}` : "Check not run";
+            const label = named ? `未运行检查：${check}` : "未运行检查";
             const detail = item.details.find(entry => entry.label === "Detail")?.value.trim();
             const reason = item.details.find(entry => entry.label === "Reason Code")?.value;
             const why = detail || (reason && reason !== "other" ? reason.replaceAll("_", " ") : null);
             add(why ? `${label} — ${why}` : label, p.icon, order);
-          } else add("Ran checks", p.icon, order);
+          } else add("运行了检查", p.icon, order);
           continue;
         }
         if (item.surface === "provider_activity" && item.eventType === "model.route.changed") {
-          add("Switched models", p.icon, order);
+          add("切换了模型", p.icon, order);
           continue;
         }
         const family =
@@ -111,24 +111,24 @@ export function completedActivitySummary(items: Activity[]) {
         const label =
           (
             {
-              research: "Searched the web",
-              plan: "Worked on a plan",
-              delegation: "Worked with agents",
-              artifact: "Worked with artifacts",
-              context: "Managed context",
-              memory: "Checked memory",
-              model_identity: "Checked model settings",
-              review: "Worked in review mode",
-              hook: "Ran hooks",
-              safety: "Reviewed safety",
-              terminal: "Ran commands",
-              wait: "Waited",
-              verification: "Ran checks",
-              workspace_change: "Worked on files",
-              workspace_file: "Referenced files",
-              resource: "Added resources",
+              research: "搜索了网页",
+              plan: "处理了计划",
+              delegation: "与子 Agent 协作",
+              artifact: "处理了产物",
+              context: "管理了上下文",
+              memory: "检查了记忆",
+              model_identity: "检查了模型设置",
+              review: "在评审模式下工作",
+              hook: "运行了钩子",
+              safety: "审查了安全性",
+              terminal: "执行了命令",
+              wait: "等待过",
+              verification: "运行了检查",
+              workspace_change: "处理了文件",
+              workspace_file: "引用了文件",
+              resource: "添加了资源",
             } as Record<string, string>
-          )[family] ?? "Used tools";
+          )[family] ?? "使用了工具";
         add(label, p.icon, order);
       }
     }
@@ -138,12 +138,12 @@ export function completedActivitySummary(items: Activity[]) {
       ?? notices.find((notice) => notice.severity === "warning")
       ?? notices[0]!;
     const label = notices.length === 1
-      ? strongest.summary || "Received a provider update"
+      ? strongest.summary || "收到服务商更新"
       : strongest.severity === "error"
-        ? "Provider error reported"
+        ? "服务商报告错误"
         : strongest.severity === "warning"
-          ? "Provider warning reported"
-          : "Received provider updates";
+          ? "服务商报告警告"
+          : "收到服务商更新";
     // One notice category leaves room for actual work. Keep warnings and errors
     // visible when the compact label truncates other activity categories.
     add(label, strongest.icon, strongest.severity === "info" ? notices[0]!.order : -1);
@@ -156,9 +156,9 @@ export function completedActivitySummary(items: Activity[]) {
     const succeeded = completedFamilies.has(tool.family);
     const label =
       tool.family === "read" && !succeeded
-        ? "Checked files"
+        ? "检查了文件"
         : tool.family === "edit" && !succeeded
-          ? "Worked on files"
+          ? "处理了文件"
           : labels[tool.family];
     add(label, tool.icon, tool.order);
   }
@@ -169,10 +169,10 @@ export function completedActivitySummary(items: Activity[]) {
   }
   if (!categories.size) {
     if (items.some((item) => item.kind === "thinking"))
-      add("Thought through the task", Brain);
+      add("思考了任务", Brain);
     else if (items.some((item) => item.kind === "marker"))
-      add("Activity stopped", CirclePause);
-    else add("Recorded usage", Gauge);
+      add("活动已停止", CirclePause);
+    else add("记录了用量", Gauge);
   }
   const values = [...categories.values()].sort((a, b) => a.order - b.order);
   const join = (parts: string[]) =>
@@ -183,7 +183,7 @@ export function completedActivitySummary(items: Activity[]) {
   return {
     label:
       values.length > 3
-        ? `${join(values.slice(0, 2).map((v) => v.label))}, and more`
+        ? `${join(values.slice(0, 2).map((v) => v.label))} 等`
         : fullLabel,
     fullLabel,
     icon: values.length === 1 ? values[0].icon : Layers3,

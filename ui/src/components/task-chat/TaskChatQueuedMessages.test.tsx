@@ -232,7 +232,7 @@ describe("resolveQueuedMessageSender", () => {
       }),
     ).toEqual({
       kind: "human",
-      name: "release-bot via Alex Rivera",
+      name: "release-bot（经由 Alex Rivera）",
       avatarUrl: null,
       initials: "RB",
     });

@@ -20,26 +20,26 @@ export type RunRetryStateSummary = {
 };
 
 const RETRY_REASON_LABELS: Record<string, string> = {
-  native_provider_overloaded: "Model at capacity",
-  ai_connection_pool_wait: "Waiting for pool usage to recover",
-  provider_limit_wait: "Waiting for provider usage to reset",
-  transient_failure: "Transient failure",
-  missing_issue_comment: "Missing task comment",
-  process_lost: "Process lost",
-  assignment_recovery: "Assignment recovery",
-  issue_continuation_needed: "Continuation needed",
-  max_turns_continuation: "Max-turn continuation",
-  interrupted_preparation: "Interrupted setup",
-  server_restart: "Server update",
-  storage_unavailable_wait: "Waiting for storage",
-  ai_connection_busy: "Waiting for AI connection",
-  agent_directory_wait: "Waiting for agent files",
-  workspace_busy: "Waiting for workspace",
-  runtime_update_wait: "Waiting for computer update",
-  runner_revision_wait: "Waiting for Runner update",
-  environment_provider_wait: "Waiting for sandbox provider",
-  interaction_continuation_infra_retry: "Temporary interruption",
-  native_safe_replacement: "Fresh session continuation",
+  native_provider_overloaded: "模型容量不足",
+  ai_connection_pool_wait: "等待连接池用量恢复",
+  provider_limit_wait: "等待服务商用量重置",
+  transient_failure: "临时故障",
+  missing_issue_comment: "缺少任务评论",
+  process_lost: "进程丢失",
+  assignment_recovery: "分配恢复",
+  issue_continuation_needed: "需要续跑",
+  max_turns_continuation: "达到最大轮次后的续跑",
+  interrupted_preparation: "初始化被中断",
+  server_restart: "服务器更新",
+  storage_unavailable_wait: "等待存储",
+  ai_connection_busy: "等待 AI 连接",
+  agent_directory_wait: "等待 Agent 文件",
+  workspace_busy: "等待工作区",
+  runtime_update_wait: "等待计算机更新",
+  runner_revision_wait: "等待 Runner 更新",
+  environment_provider_wait: "等待沙箱服务商",
+  interaction_continuation_infra_retry: "临时中断",
+  native_safe_replacement: "新会话续跑",
 };
 
 function readNonEmptyString(value: unknown) {
@@ -62,7 +62,7 @@ export function describeRunRetryState(run: RetryAwareRun): RunRetryStateSummary 
     typeof run.scheduledRetryAttempt === "number" && Number.isFinite(run.scheduledRetryAttempt) && run.scheduledRetryAttempt > 0
       ? run.scheduledRetryAttempt
       : null;
-  const attemptLabel = attempt ? `Attempt ${attempt}` : null;
+  const attemptLabel = attempt ? `第 ${attempt} 次尝试` : null;
   const isLegacyProviderLimitWait =
     run.scheduledRetryReason === "ai_connection_pool_wait" &&
     run.contextSnapshot?.wakeReason === "provider_limit_retry";
@@ -87,17 +87,17 @@ export function describeRunRetryState(run: RetryAwareRun): RunRetryStateSummary 
     return {
       kind: "scheduled",
       badgeLabel: effectiveRetryReason === "provider_limit_wait"
-        ? "Provider usage limit"
+        ? "服务商用量上限"
         : effectiveRetryReason === "ai_connection_pool_wait"
-          ? "Pool exhausted"
+          ? "连接池已耗尽"
           : isMaxTurnContinuation
-            ? "Continuation scheduled"
-            : "Retry scheduled",
+            ? "已安排续跑"
+            : "已安排重试",
       tone: "border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300",
       detail: joinFragments([attemptLabel, reasonLabel]),
       secondary: dueAt
-        ? `${isMaxTurnContinuation ? "Next continuation" : "Next retry"} ${dueAt}`
-        : `${isMaxTurnContinuation ? "Next continuation" : "Next retry"} pending schedule`,
+        ? `${isMaxTurnContinuation ? "下次续跑" : "下次重试"} ${dueAt}`
+        : `${isMaxTurnContinuation ? "下次续跑" : "下次重试"}等待安排`,
       retryOfRunId,
     };
   }
@@ -105,19 +105,19 @@ export function describeRunRetryState(run: RetryAwareRun): RunRetryStateSummary 
   if (exhaustedReason) {
     return {
       kind: "exhausted",
-      badgeLabel: isMaxTurnContinuation ? "Continuation exhausted" : "Retry exhausted",
+      badgeLabel: isMaxTurnContinuation ? "续跑次数已耗尽" : "重试次数已耗尽",
       tone: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-      detail: joinFragments([attemptLabel, reasonLabel, "Automatic retries exhausted"]),
+      detail: joinFragments([attemptLabel, reasonLabel, "自动重试已耗尽"]),
       secondary: exhaustedReason.includes("Manual intervention required")
         ? exhaustedReason
-        : `${exhaustedReason} Manual intervention required.`,
+        : `${exhaustedReason} 需要人工干预。`,
       retryOfRunId,
     };
   }
 
   return {
     kind: "attempted",
-    badgeLabel: isMaxTurnContinuation ? "Continued run" : "Retried run",
+    badgeLabel: isMaxTurnContinuation ? "续跑" : "重试运行",
     tone: "border-slate-500/20 bg-slate-500/10 text-slate-700 dark:text-slate-300",
     detail: joinFragments([attemptLabel, reasonLabel]),
     secondary: null,

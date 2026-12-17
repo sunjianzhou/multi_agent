@@ -90,30 +90,30 @@ describe("fetchIssueExternalObjectSummariesInBatches", () => {
 
 describe("external-objects helpers", () => {
   it("labels categories with copy from the UX spec", () => {
-    expect(externalObjectCategoryLabel("auth_required")).toBe("Authorization required");
-    expect(externalObjectCategoryLabel("succeeded")).toBe("Succeeded");
-    expect(externalObjectCategoryLabel("unknown")).toBe("Not yet resolved");
+    expect(externalObjectCategoryLabel("auth_required")).toBe("需要授权");
+    expect(externalObjectCategoryLabel("succeeded")).toBe("已成功");
+    expect(externalObjectCategoryLabel("unknown")).toBe("尚未解析");
   });
 
   it("labels liveness states with non-tech copy", () => {
-    expect(externalObjectLivenessLabel("stale")).toBe("Stale");
-    expect(externalObjectLivenessLabel("auth_required")).toBe("Requires auth");
-    expect(externalObjectLivenessLabel("fresh")).toBe("Fresh");
+    expect(externalObjectLivenessLabel("stale")).toBe("已过期");
+    expect(externalObjectLivenessLabel("auth_required")).toBe("需要认证");
+    expect(externalObjectLivenessLabel("fresh")).toBe("最新");
   });
 
   it("falls back to a humanised label for unknown providers and types", () => {
     expect(externalObjectProviderLabel("github")).toBe("GitHub");
     expect(externalObjectProviderLabel("hubspot_marketing")).toBe("Hubspot Marketing");
-    expect(externalObjectProviderLabel(null)).toBe("External");
-    expect(externalObjectTypeLabel("workflow_run")).toBe("workflow run");
+    expect(externalObjectProviderLabel(null)).toBe("外部");
+    expect(externalObjectTypeLabel("workflow_run")).toBe("工作流运行");
     expect(externalObjectTypeLabel("url_link")).toBe("URL");
-    expect(externalObjectTypeLabel(null)).toBe("object");
+    expect(externalObjectTypeLabel(null)).toBe("对象");
   });
 
   it("labels generic URL link objects as URL", () => {
     expect(externalObjectDisplayLabel("url", "link")).toBe("URL");
     expect(externalObjectDisplayLabel("url", "link", "Canonical URL")).toBe("Canonical URL");
-    expect(externalObjectDisplayLabel("github", "pull_request")).toBe("GitHub pull request");
+    expect(externalObjectDisplayLabel("github", "pull_request")).toBe("GitHub Pull Request");
   });
 
   it("labels unresolved known objects as not refreshed while preserving generic URL copy", () => {
@@ -124,7 +124,7 @@ describe("external-objects helpers", () => {
         statusCategory: "unknown",
         liveness: "unknown",
       }),
-    ).toBe("Not yet refreshed");
+    ).toBe("尚未刷新");
     expect(
       externalObjectDisplayStatusLabel({
         providerKey: "url",
@@ -132,7 +132,7 @@ describe("external-objects helpers", () => {
         statusCategory: "unknown",
         liveness: "unknown",
       }),
-    ).toBe("Not yet resolved");
+    ).toBe("尚未解析");
     expect(
       externalObjectDisplayStatusLabel({
         providerKey: "github",
@@ -140,7 +140,7 @@ describe("external-objects helpers", () => {
         statusCategory: "unknown",
         liveness: "fresh",
       }),
-    ).toBe("Status unavailable");
+    ).toBe("状态不可用");
     expect(
       externalObjectDisplayStatusLabel({
         providerKey: "github",

@@ -111,7 +111,7 @@ describe("agent chat navigation and session markers", () => {
       "message",
     ]);
     expect(items[1]).toMatchObject({
-      label: "New session",
+      label: "新会话",
       variant: "session_start",
     });
     expect(

@@ -162,7 +162,7 @@ export function describeInteractionResolutionFailure(
   return {
     kind: "transient",
     code,
-    message: reason ? `${reason} Try again.` : errorCopy("interaction_submit_failed").body,
+    message: reason ? `${reason} 请重试。` : errorCopy("interaction_submit_failed").body,
   };
 }
 

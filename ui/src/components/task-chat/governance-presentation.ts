@@ -43,19 +43,19 @@ function durationLabel(value: string | undefined): string | undefined {
 }
 
 function riskLabel(value: string | undefined): string | undefined {
-  return value ? `${value} risk` : undefined;
+  return value ? `风险：${value}` : undefined;
 }
 
 function blockedSubject(eventName: string | undefined): string {
   const event = eventName?.toLowerCase();
-  if (event === "pretooluse" || event === "permissionrequest") return "a tool call";
-  if (event === "userpromptsubmit") return "the prompt";
-  return "the action";
+  if (event === "pretooluse" || event === "permissionrequest") return "工具调用";
+  if (event === "userpromptsubmit") return "提示词";
+  return "该操作";
 }
 
 function hookPresentation(item: TaskChatProviderActivityItem): GovernancePresentation {
   const eventName = hookEventLabel(detail(item, "Event"));
-  const subject = eventName ? `${eventName} hook` : "Hook";
+  const subject = eventName ? `${eventName} 钩子` : "钩子";
   const tool = detail(item, "Tool Name");
   const outcome = detail(item, "Outcome") ?? detail(item, "Status");
   const message = item.summary?.trim() || detail(item, "Message");
@@ -63,33 +63,33 @@ function hookPresentation(item: TaskChatProviderActivityItem): GovernancePresent
   const duration = durationLabel(detail(item, "Duration Ms"));
   // The run ended before the hook reported a result.
   if (item.status === "interrupted") {
-    return { icon: ShieldAlert, label: `${subject} stopped without a result`, detail: joined(tool, source), tone: "neutral" };
+    return { icon: ShieldAlert, label: `${subject}已停止，无结果`, detail: joined(tool, source), tone: "neutral" };
   }
   if (item.status === "running" || outcome === "running") {
-    return { icon: Webhook, label: eventName ? `Running ${eventName} hook` : "Running a hook", detail: joined(tool, source), tone: "neutral" };
+    return { icon: Webhook, label: eventName ? `正在运行 ${eventName} 钩子` : "正在运行钩子", detail: joined(tool, source), tone: "neutral" };
   }
   if (outcome === "blocked") {
     return {
       icon: ShieldX,
-      label: `${subject} blocked ${tool ?? blockedSubject(eventName)}`,
+      label: `${subject}已阻止${tool ?? blockedSubject(eventName)}`,
       detail: joined(source, duration),
       tone: "blocked",
       note: message,
     };
   }
   if (outcome === "stopped") {
-    return { icon: ShieldX, label: `${subject} stopped the turn`, detail: joined(source, duration), tone: "blocked", note: message };
+    return { icon: ShieldX, label: `${subject}已停止本轮`, detail: joined(source, duration), tone: "blocked", note: message };
   }
   if (outcome === "failed" || item.status === "failed") {
-    return { icon: ShieldAlert, label: `${subject} failed`, detail: joined(source, duration), tone: "failed", note: message };
+    return { icon: ShieldAlert, label: `${subject}失败`, detail: joined(source, duration), tone: "failed", note: message };
   }
   if (outcome === "feedback") {
-    return { icon: Webhook, label: `${subject} sent feedback`, detail: joined(message, source), tone: "neutral" };
+    return { icon: Webhook, label: `${subject}已发送反馈`, detail: joined(message, source), tone: "neutral" };
   }
   if (outcome === "context") {
-    return { icon: Webhook, label: `${subject} added context`, detail: joined(message, source), tone: "neutral" };
+    return { icon: Webhook, label: `${subject}已添加上下文`, detail: joined(message, source), tone: "neutral" };
   }
-  return { icon: Webhook, label: `${subject} ran`, detail: joined(tool, source, duration), tone: "neutral" };
+  return { icon: Webhook, label: `${subject}已运行`, detail: joined(tool, source, duration), tone: "neutral" };
 }
 
 function safetyPresentation(item: TaskChatProviderActivityItem): GovernancePresentation {
@@ -99,27 +99,27 @@ function safetyPresentation(item: TaskChatProviderActivityItem): GovernancePrese
   const rationale = item.summary?.trim() || detail(item, "Rationale");
   // The run ended before the reviewer reported a decision.
   if (item.status === "interrupted") {
-    return { icon: ShieldAlert, label: "Auto-review stopped without a decision", detail: action, tone: "neutral" };
+    return { icon: ShieldAlert, label: "自动评审已停止，未给出决策", detail: action, tone: "neutral" };
   }
   if (item.status === "running" || decision === "pending") {
-    return { icon: Shield, label: "Auto-reviewing", detail: action, tone: "neutral" };
+    return { icon: Shield, label: "正在自动评审", detail: action, tone: "neutral" };
   }
   if (decision === "allowed") {
-    return { icon: ShieldCheck, label: "Auto-review approved", detail: joined(action, risk), tone: "neutral" };
+    return { icon: ShieldCheck, label: "自动评审已通过", detail: joined(action, risk), tone: "neutral" };
   }
   if (decision === "denied") {
-    return { icon: ShieldX, label: "Auto-review denied", detail: joined(action, risk), tone: "blocked", note: rationale };
+    return { icon: ShieldX, label: "自动评审已拒绝", detail: joined(action, risk), tone: "blocked", note: rationale };
   }
   if (decision === "timed_out") {
-    return { icon: ShieldAlert, label: "Auto-review timed out", detail: action, tone: "blocked", note: rationale ?? "The action did not run." };
+    return { icon: ShieldAlert, label: "自动评审已超时", detail: action, tone: "blocked", note: rationale ?? "该操作未执行。" };
   }
   if (decision === "aborted") {
-    return { icon: ShieldAlert, label: "Auto-review stopped", detail: action, tone: "neutral" };
+    return { icon: ShieldAlert, label: "自动评审已停止", detail: action, tone: "neutral" };
   }
   if (decision === "user_required") {
-    return { icon: ShieldAlert, label: "Auto-review asked for approval", detail: joined(action, risk), tone: "neutral", note: rationale };
+    return { icon: ShieldAlert, label: "自动评审已请求审批", detail: joined(action, risk), tone: "neutral", note: rationale };
   }
-  return { icon: ShieldCheck, label: "Auto-review finished", detail: action, tone: "neutral" };
+  return { icon: ShieldCheck, label: "自动评审已完成", detail: action, tone: "neutral" };
 }
 
 export function governancePresentation(item: TaskChatProviderActivityItem): GovernancePresentation | null {

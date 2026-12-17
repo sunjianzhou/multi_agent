@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 
 export function formatRecoveredRetryCount(count: number): string {
   return count === 1
-    ? "Recovered after 1 automatic retry"
-    : `Recovered after ${count} automatic retries`;
+    ? "经过 1 次自动重试后恢复"
+    : `经过 ${count} 次自动重试后恢复`;
 }
 
 export function RecoveredRetryDisclosure({
@@ -45,7 +45,7 @@ export function RecoveredRetryDisclosure({
         <RotateCcw className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span>{formatRecoveredRetryCount(count)}</span>
         <span className="ml-auto shrink-0 text-muted-foreground">
-          {expanded ? "Hide attempts" : count === 1 ? "Show attempt" : "Show attempts"}
+          {expanded ? "隐藏尝试" : count === 1 ? "显示尝试" : "显示尝试"}
         </span>
       </button>
       {expanded && children ? <div className={cn(!compact && "mt-1.5 space-y-1.5")}>{children}</div> : null}
@@ -73,15 +73,15 @@ export function RecoveredAttemptNotice({
     >
       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-(--status-completed)" aria-hidden="true" />
       <div className="min-w-0 flex-1 leading-5">
-        <span className="font-medium text-foreground">Recovered automatically</span>{" "}
-        in run{" "}
+        <span className="font-medium text-foreground">已自动恢复</span>{" "}
+        运行{" "}
         <Link
           to={`/agents/${encodeURIComponent(agentRouteId)}/runs/${encodeURIComponent(winnerRunId)}`}
           className="font-mono text-foreground underline-offset-2 hover:underline"
         >
           {winnerRunId.slice(0, 8)}
         </Link>
-        . Full diagnostic details from this earlier attempt are retained below.
+        。此前尝试的完整诊断详情保留在下方。
       </div>
     </div>
   );

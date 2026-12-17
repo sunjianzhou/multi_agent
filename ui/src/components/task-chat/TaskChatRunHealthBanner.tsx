@@ -41,7 +41,7 @@ export function partitionRunHealthItems(items: readonly TaskChatItem[]): {
       rest.push(item);
       continue;
     }
-    const serverName = detailValue(item, "server") ?? "An";
+    const serverName = detailValue(item, "server") ?? "未命名";
     byServer.set(serverName, { id: item.id, serverName, reason: detailValue(item, "reason") ?? null });
   }
   // Keep the caller's array identity when nothing was lifted out.
@@ -52,7 +52,7 @@ function failureLine(failure: TaskChatMcpStartupFailure) {
   return (
     <>
       <span className="font-medium text-foreground">{failure.serverName}</span>
-      <span> MCP server failed to start</span>
+      <span> MCP 服务器启动失败</span>
       {failure.reason ? <span className="text-muted-foreground">: {failure.reason}</span> : null}
     </>
   );
@@ -86,8 +86,8 @@ export function TaskChatRunHealthBanner({ failures }: { failures: readonly TaskC
         <span className={cn("min-w-0 flex-1", open ? "whitespace-normal break-words" : "truncate")}>
           {single ? failureLine(single) : (
             <>
-              <span className="font-medium text-foreground">{failures.length} MCP servers</span>
-              <span> failed to start: </span>
+              <span className="font-medium text-foreground">{failures.length} 个 MCP 服务器</span>
+              <span> 启动失败：</span>
               <span className="text-muted-foreground">{failures.map((failure) => failure.serverName).join(", ")}</span>
             </>
           )}
@@ -102,7 +102,7 @@ export function TaskChatRunHealthBanner({ failures }: { failures: readonly TaskC
           {single ? null : failures.map((failure) => (
             <p key={failure.id} className="min-w-0 whitespace-pre-wrap break-words">{failureLine(failure)}</p>
           ))}
-          <p>The agent ran without these tools. Fix the server&apos;s command or credentials, then try again.</p>
+          <p>Agent 在没有这些工具的情况下运行。请修复服务器的命令或凭证后重试。</p>
         </div>
       ) : null}
     </div>

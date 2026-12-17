@@ -194,7 +194,7 @@ export function TaskChatToolProgress({ progress, nowMs }: { progress: ToolCallPr
     >
       <div
         role="progressbar"
-        aria-label={message ?? "Working"}
+        aria-label={message ?? "正在处理"}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent ?? undefined}

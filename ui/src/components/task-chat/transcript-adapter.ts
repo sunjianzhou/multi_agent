@@ -148,13 +148,13 @@ export function contextCompactedMarker(
   const detail = pre !== null && post !== null
     ? `${formatContextTokens(pre)} → ${formatContextTokens(post)} tokens`
     : pre !== null
-      ? `from ${formatContextTokens(pre)} tokens`
+      ? `原为 ${formatContextTokens(pre)} tokens`
       : undefined;
   return {
     id,
     kind: "marker",
     variant: "context_compacted",
-    label: "Context compacted",
+    label: "上下文已压缩",
     ...(detail ? { detail } : {}),
     createdAtIso: entry.ts,
   };
@@ -272,7 +272,7 @@ export function summarizeToolInput(input: unknown): string | undefined {
  */
 export function toolDisplayName(name: string | undefined | null): string {
   const raw = (name ?? "").trim();
-  return isGenericToolName(raw) ? "Unnamed tool" : humanizeToolName(raw);
+  return isGenericToolName(raw) ? "未命名工具" : humanizeToolName(raw);
 }
 
 /** "Thought for Ns" once a coalesced thinking group spans ≥1s. */
@@ -287,8 +287,8 @@ function thoughtDurationLabel(
   const secs = Math.round((end - start) / 1000);
   if (secs < 1) return undefined;
   return secs < 60
-    ? `Thought for ${secs}s`
-    : `Thought for ${Math.floor(secs / 60)}m ${secs % 60}s`;
+    ? `思考了 ${secs} 秒`
+    : `思考了 ${Math.floor(secs / 60)} 分 ${secs % 60} 秒`;
 }
 
 /** Append token deltas onto the open logical line while preserving real newlines. */
@@ -491,7 +491,7 @@ function providerActivityItem(
                 : "pending";
             return {
               id: stringValue(step.stepId) ?? `${runId}:plan-step:${stepIndex}`,
-              label: stringValue(step.body) ?? "Plan step",
+              label: stringValue(step.body) ?? "计划步骤",
               status,
             };
           })
@@ -1232,10 +1232,10 @@ export function transcriptToTaskChatItems(
           kind: "usage",
           ...(entry.subtype === "paperclip_runner_session_usage"
             ? {
-                label: "Provider session total",
+                label: "服务商会话总计",
                 detail:
                   entry.text ||
-                  "This cumulative usage can include earlier runs in the resumed provider session.",
+                  "此累计用量可能包含恢复的服务商会话中的较早运行。",
               }
             : {}),
           usage: {
@@ -1274,8 +1274,8 @@ export function transcriptToTaskChatItems(
       ) {
         item.status = "interrupted";
         item.detail = item.detail
-          ? `${item.detail}\nInterrupted before the provider reported completion.`
-          : "Interrupted before the provider reported completion.";
+          ? `${item.detail}\n在服务商报告完成之前已中断。`
+          : "在服务商报告完成之前已中断。";
       } else if (
         item.kind === "protocol" &&
         item.surface === "provider_activity" &&
@@ -1283,8 +1283,8 @@ export function transcriptToTaskChatItems(
       ) {
         item.status = "interrupted";
         item.summary = item.summary
-          ? `${item.summary} · Interrupted before completion.`
-          : "Interrupted before completion.";
+          ? `${item.summary} · 完成前已中断。`
+          : "完成前已中断。";
       } else if (
         item.kind === "protocol" &&
         item.surface === "runtime_request" &&
@@ -1867,13 +1867,13 @@ function phaseSummary(
     if (count)
       phrases.push({ text: count === 1 ? singular : plural(count), count });
   };
-  add("read", "Read a file", (count) => `Read ${count} files`);
-  add("edit", "Edited a file", (count) => `Edited ${count} files`);
-  add("terminal", "Ran a command", (count) => `Ran ${count} commands`);
+  add("read", "读取了文件", (count) => `读取了 ${count} 个文件`);
+  add("edit", "编辑了文件", (count) => `编辑了 ${count} 个文件`);
+  add("terminal", "执行了命令", (count) => `执行了 ${count} 条命令`);
   const searched = (counts.get("grep") ?? 0) + (counts.get("search") ?? 0);
   if (searched)
     phrases.push({
-      text: searched === 1 ? "Searched once" : `Searched ${searched} times`,
+      text: `搜索了 ${searched} 次`,
       count: searched,
     });
   const known = new Set(["read", "edit", "terminal", "grep", "search"]);
@@ -1884,7 +1884,7 @@ function phaseSummary(
     ) + generic;
   if (other)
     phrases.push({
-      text: other === 1 ? "Used a tool" : `Used ${other} tools`,
+      text: `使用了 ${other} 个工具`,
       count: other,
     });
   const providerCount = (family: TaskChatProviderActivityItem["family"]) =>
@@ -1898,58 +1898,58 @@ function phaseSummary(
     if (count)
       phrases.push({ text: count === 1 ? singular : plural(count), count });
   };
-  addProvider("plan", "Updated the plan", (count) => `Updated ${count} plans`);
+  addProvider("plan", "更新了计划", (count) => `更新了 ${count} 次计划`);
   addProvider(
     "research",
-    "Searched once",
-    (count) => `Searched ${count} times`,
+    "搜索了 1 次",
+    (count) => `搜索了 ${count} 次`,
   );
   addProvider(
     "delegation",
-    "Used a subagent",
-    (count) => `Used ${count} subagents`,
+    "使用了子 Agent",
+    (count) => `使用了 ${count} 个子 Agent`,
   );
   addProvider(
     "model_identity",
-    "Updated the model",
-    (count) => `Updated the model ${count} times`,
+    "更新了模型",
+    (count) => `更新了 ${count} 次模型`,
   );
   addProvider(
     "context",
-    "Compacted context",
-    (count) => `Compacted context ${count} times`,
+    "压缩了上下文",
+    (count) => `压缩了 ${count} 次上下文`,
   );
   addProvider(
     "artifact",
-    "Handled an artifact",
-    (count) => `Handled ${count} artifacts`,
+    "处理了产物",
+    (count) => `处理了 ${count} 个产物`,
   );
   addProvider(
     "review",
-    "Changed review mode",
-    (count) => `Changed review mode ${count} times`,
+    "切换了评审模式",
+    (count) => `切换了 ${count} 次评审模式`,
   );
-  addProvider("hook", "Ran a hook", (count) => `Ran ${count} hooks`);
+  addProvider("hook", "运行了钩子", (count) => `运行了 ${count} 个钩子`);
   addProvider(
     "memory",
-    "Referenced memory",
-    (count) => `Referenced memory ${count} times`,
+    "引用了记忆",
+    (count) => `引用了 ${count} 次记忆`,
   );
   addProvider(
     "safety",
-    "Ran a safety review",
-    (count) => `Ran ${count} safety reviews`,
+    "运行了安全审查",
+    (count) => `运行了 ${count} 次安全审查`,
   );
   addProvider(
     "terminal",
-    "Sent terminal input",
-    (count) => `Sent terminal input ${count} times`,
+    "发送了终端输入",
+    (count) => `发送了 ${count} 次终端输入`,
   );
-  addProvider("wait", "Waited", (count) => `Waited ${count} times`);
+  addProvider("wait", "等待过", (count) => `等待了 ${count} 次`);
   addProvider(
     "provider_notice",
-    "Received a provider notice",
-    (count) => `Received ${count} provider notices`,
+    "收到服务商通知",
+    (count) => `收到 ${count} 条服务商通知`,
   );
   // A canonical tool-execution row can be the only tool representation for a
   // provider. Avoid double-counting when the adapter also produced native
@@ -1963,41 +1963,34 @@ function phaseSummary(
       let text: string;
       switch (key) {
         case "command":
-          text = count === 1 ? "Ran a command" : `Ran ${count} commands`;
+          text = `执行了 ${count} 条命令`;
           break;
         case "read":
-          text = count === 1 ? "Read a file" : `Read ${count} files`;
+          text = `读取了 ${count} 个文件`;
           break;
         case "search":
-          text = count === 1 ? "Searched once" : `Searched ${count} times`;
+          text = `搜索了 ${count} 次`;
           break;
         case "file_change":
-          text = count === 1 ? "Edited a file" : `Edited ${count} files`;
+          text = `编辑了 ${count} 个文件`;
           break;
         case "delegation":
-          text = count === 1 ? "Used a subagent" : `Used ${count} subagents`;
+          text = `使用了 ${count} 个子 Agent`;
           break;
         case "wait":
-          text = count === 1 ? "Waited" : `Waited ${count} times`;
+          text = `等待了 ${count} 次`;
           break;
         case "tool_search":
-          text =
-            count === 1
-              ? "Searched available tools"
-              : `Searched available tools ${count} times`;
+          text = `搜索了 ${count} 次可用工具`;
           break;
         case "paperclip_read":
-          text =
-            count === 1
-              ? "Read from Paperclip"
-              : `Read from Paperclip ${count} times`;
+          text = `从 Paperclip 读取了 ${count} 次`;
           break;
         case "task_operation":
-          text =
-            count === 1 ? "Used Paperclip" : `Used Paperclip ${count} times`;
+          text = `使用了 ${count} 次 Paperclip`;
           break;
         default:
-          text = count === 1 ? "Used a tool" : `Used ${count} tools`;
+          text = `使用了 ${count} 个工具`;
       }
       phrases.push({
         text,
@@ -2009,8 +2002,8 @@ function phaseSummary(
     phrases.push({
       text:
         workspaceFiles === 1
-          ? "Changed a file"
-          : `Changed ${workspaceFiles} files`,
+          ? "更改了文件"
+          : `更改了 ${workspaceFiles} 个文件`,
       count: workspaceFiles,
     });
   if (phrases.length > 0) {
@@ -2025,20 +2018,20 @@ function phaseSummary(
           : phrase.text.charAt(0).toLowerCase() + phrase.text.slice(1),
       )
       .join(", ");
-    return `${summary}${hidden > 0 ? `, +${hidden} more` : ""}`;
+    return `${summary}${hidden > 0 ? `，另有 +${hidden} 项` : ""}`;
   }
   const protocolCount = items.filter((item) => item.kind === "protocol").length;
   if (protocolCount > 0)
     return protocolCount === 1
-      ? "Runner activity"
-      : `${protocolCount} runner updates`;
-  if (items.some((item) => item.kind === "thinking")) return "Reasoning";
+      ? "运行器活动"
+      : `${protocolCount} 条运行器更新`;
+  if (items.some((item) => item.kind === "thinking")) return "思考过程";
   const interrupted = items.find(
     (item) => item.kind === "marker" && item.variant === "interrupted",
   );
   return interrupted?.kind === "marker"
     ? interrupted.label
-    : "No tool activity";
+    : "无工具活动";
 }
 
 /**
@@ -2719,11 +2712,11 @@ export function deriveRunStatusLabel(entries: readonly TranscriptEntry[]): {
         }
       }
       const selfTalk = flattenSelfTalk(parts.join(""));
-      return { label: "Responding", selfTalk: selfTalk || undefined };
+      return { label: "回复中", selfTalk: selfTalk || undefined };
     }
-    if (entry.kind === "thinking") return { label: "Thinking" };
+    if (entry.kind === "thinking") return { label: "思考中" };
     if (entry.kind === "system" && entry.text === "Reasoning started")
-      return { label: "Thinking" };
+      return { label: "思考中" };
   }
-  return { label: "Running" };
+  return { label: "运行中" };
 }

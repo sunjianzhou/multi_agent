@@ -17,35 +17,35 @@ describe("monitor time formatting", () => {
   const now = new Date("2026-07-17T19:56:00.000Z");
 
   it.each([
-    [45_000, "in 45s"],
-    [5 * 60_000, "in 5m"],
-    [2 * 60 * 60_000, "in 2h"],
-    [(2 * 60 + 12) * 60_000, "in 2h 12m"],
-    [(2 * 60 + 59) * 60_000, "in 2h 59m"],
-    [(3 * 24 + 4) * 60 * 60_000, "in 3d 4h"],
-    [3 * 24 * 60 * 60_000, "in 3d"],
+    [45_000, "45 秒后"],
+    [5 * 60_000, "5 分钟后"],
+    [2 * 60 * 60_000, "2 小时后"],
+    [(2 * 60 + 12) * 60_000, "2 小时 12 分钟后"],
+    [(2 * 60 + 59) * 60_000, "2 小时 59 分钟后"],
+    [(3 * 24 + 4) * 60 * 60_000, "3 天 4 小时后"],
+    [3 * 24 * 60 * 60_000, "3 天后"],
   ])("formats future offset %i with up to two non-zero units", (offsetMs, expected) => {
     expect(formatMonitorEta(new Date(now.getTime() + offsetMs), now)).toBe(expected);
   });
 
   it("uses due-now grace before switching to overdue copy", () => {
-    expect(formatMonitorEta(now, now)).toBe("due now");
-    expect(formatMonitorEta(new Date(now.getTime() - 59_999), now)).toBe("due now");
-    expect(formatMonitorEta(new Date(now.getTime() - 60_000), now)).toBe("overdue by 1m");
-    expect(formatMonitorEta(new Date(now.getTime() - 12 * 60_000), now)).toBe("overdue by 12m");
+    expect(formatMonitorEta(now, now)).toBe("即将到期");
+    expect(formatMonitorEta(new Date(now.getTime() - 59_999), now)).toBe("即将到期");
+    expect(formatMonitorEta(new Date(now.getTime() - 60_000), now)).toBe("已逾期 1 分钟");
+    expect(formatMonitorEta(new Date(now.getTime() - 12 * 60_000), now)).toBe("已逾期 12 分钟");
   });
 
   it("formats sentence-case ETA labels without slicing prefixes", () => {
-    expect(formatMonitorEtaLabel(new Date(now.getTime() + (2 * 60 + 12) * 60_000), now)).toBe("In 2h 12m");
-    expect(formatMonitorEtaLabel(now, now)).toBe("Due now");
-    expect(formatMonitorEtaLabel(new Date(now.getTime() - 18 * 60_000), now)).toBe("Overdue by 18m");
+    expect(formatMonitorEtaLabel(new Date(now.getTime() + (2 * 60 + 12) * 60_000), now)).toBe("2 小时 12 分钟后");
+    expect(formatMonitorEtaLabel(now, now)).toBe("即将到期");
+    expect(formatMonitorEtaLabel(new Date(now.getTime() - 18 * 60_000), now)).toBe("已逾期 18 分钟");
   });
 
   it("uses the injectable Date.now clock for scheduled retry offsets", () => {
     const dateNowSpy = vi.spyOn(Date, "now").mockReturnValue(now.getTime());
-    expect(formatMonitorOffset(new Date(now.getTime() + 15 * 60_000))).toBe("in 15m");
-    expect(formatMonitorOffset(new Date(now.getTime() + 10_000))).toBe("now");
-    expect(formatMonitorOffset(now)).toBe("now");
+    expect(formatMonitorOffset(new Date(now.getTime() + 15 * 60_000))).toBe("15 分钟后");
+    expect(formatMonitorOffset(new Date(now.getTime() + 10_000))).toBe("现在");
+    expect(formatMonitorOffset(now)).toBe("现在");
     dateNowSpy.mockRestore();
   });
 
@@ -63,14 +63,14 @@ describe("monitor time formatting", () => {
 
     it("says Today when the check lands on the reference day", () => {
       const now = "2026-07-17T14:00:00.000Z"; // 9:00 AM Chicago, same day
-      expect(formatMonitorAbsolute(timestamp, options, now)).toBe("Today, 4:08 PM");
+      expect(formatMonitorAbsolute(timestamp, options, now)).toBe("今天，4:08 PM");
     });
 
     it("compares the day in the display time zone, not UTC", () => {
       // 2026-07-18T04:08:00Z is still 11:08 PM on Jul 17 in Chicago.
       const lateNight = "2026-07-18T04:08:00.000Z";
       const now = "2026-07-17T14:00:00.000Z"; // 9:00 AM Chicago, Jul 17
-      expect(formatMonitorAbsolute(lateNight, options, now)).toBe("Today, 11:08 PM");
+      expect(formatMonitorAbsolute(lateNight, options, now)).toBe("今天，11:08 PM");
     });
 
     it("prefixes the weekday beyond today within the current year", () => {

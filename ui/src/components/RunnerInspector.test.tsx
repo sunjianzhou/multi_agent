@@ -152,21 +152,21 @@ describe("RunnerInspector", () => {
     await flush();
 
     expect(container.textContent).toContain(
-      "Correlate exact provider traffic with every interpretation stage",
+      "将服务商原始流量与每个解析阶段、规范化 PRP 事件和生产展示对应起来",
     );
     expect(container.textContent).toContain(
-      "Raw provider capture was off for this run.",
+      "本次运行未开启原始服务商捕获。",
     );
     flushSync(() =>
       Array.from(container.querySelectorAll("button"))
-        .find((button) => button.textContent?.trim() === "Overview")
+        .find((button) => button.textContent?.trim() === "概览")
         ?.click(),
     );
     await flush();
-    expect(container.textContent).toContain("Raw capture off");
-    expect(container.textContent).not.toContain("Expired");
+    expect(container.textContent).toContain("捕获未开启");
+    expect(container.textContent).not.toContain("已过期");
     const rerunButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent?.includes("Re-run with provider trace"),
+      (button) => button.textContent?.includes("带服务商追踪重新运行"),
     );
     flushSync(() => rerunButton?.click());
     expect(rerun).toHaveBeenCalledOnce();
@@ -226,16 +226,16 @@ describe("RunnerInspector", () => {
     );
     await flush();
 
-    expect(container.textContent).toContain("Withheld paths: authorization");
+    expect(container.textContent).toContain("隐藏路径：authorization");
     expect(container.textContent).not.toContain("rawBase64");
     const reveal = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent?.includes("Reveal exact frame"),
+      (button) => button.textContent?.includes("显示原始帧"),
     );
     flushSync(() => reveal?.click());
     await flush();
 
     expect(confirm).toHaveBeenCalledWith(
-      expect.stringContaining("may contain prompts"),
+      expect.stringContaining("可能包含提示词"),
     );
     expect(revealMock).toHaveBeenCalledWith("run-1", 1);
   });
@@ -269,7 +269,7 @@ describe("RunnerInspector", () => {
     );
     await flush();
     const reveal = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent?.includes("Reveal exact frame"),
+      (button) => button.textContent?.includes("显示原始帧"),
     );
     flushSync(() => reveal?.click());
     await flush();
@@ -319,12 +319,12 @@ describe("RunnerInspector", () => {
     );
     await flush();
     flushSync(() =>
-      Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find((tab) => tab.textContent?.includes("Exact trace"))!.click(),
+      Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find((tab) => tab.textContent?.includes("原始追踪"))!.click(),
     );
     await flush();
     expect(replayLeaks("run-1-redacted", document.body)).toEqual({ rendered: true, recorded: false });
     flushSync(() =>
-      Array.from(document.querySelectorAll("button")).find((button) => button.textContent?.includes("Reveal exact frame"))!.click(),
+      Array.from(document.querySelectorAll("button")).find((button) => button.textContent?.includes("显示原始帧"))!.click(),
     );
     await flush();
     expect(isBlockedFromReplay("Bearer trace-view-Kq72Lx", document.body)).toBe(true);
@@ -357,7 +357,7 @@ describe("RunnerInspector", () => {
     );
     await flush();
     const reveal = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent?.includes("Reveal exact frame"),
+      (button) => button.textContent?.includes("显示原始帧"),
     );
     flushSync(() => reveal?.click());
     await flush();
@@ -371,9 +371,9 @@ describe("RunnerInspector", () => {
     await flush();
     expect(accessMock.mock.calls.length).toBeGreaterThan(1);
     expect(container.textContent).toContain(
-      "Raw provider traces require an instance administrator.",
+      "原始服务商追踪仅实例管理员可查看。",
     );
-    expect(container.textContent).not.toContain("Reveal exact frame");
+    expect(container.textContent).not.toContain("显示原始帧");
     expect(container.textContent).not.toContain("revoked-secret");
   });
 
@@ -400,7 +400,7 @@ describe("RunnerInspector", () => {
     window.dispatchEvent(new Event("focus"));
     await flush();
     expect(container.textContent).toContain(
-      "Raw provider traces require an instance administrator.",
+      "原始服务商追踪仅实例管理员可查看。",
     );
 
     pendingInitialAccess.resolve({
@@ -409,7 +409,7 @@ describe("RunnerInspector", () => {
     });
     await flush();
     expect(traceMock).not.toHaveBeenCalled();
-    expect(container.textContent).not.toContain("Reveal exact frame");
+    expect(container.textContent).not.toContain("显示原始帧");
     expect(container.textContent).not.toContain("stale-secret");
   });
 
@@ -454,12 +454,12 @@ describe("RunnerInspector", () => {
     const buttons = () => Array.from(container.querySelectorAll("button"));
     flushSync(() =>
       buttons()
-        .find((button) => button.textContent?.includes("Reveal exact frame"))
+        .find((button) => button.textContent?.includes("显示原始帧"))
         ?.click(),
     );
     flushSync(() =>
       buttons()
-        .find((button) => button.textContent?.includes("Download exact trace"))
+        .find((button) => button.textContent?.includes("下载原始追踪"))
         ?.click(),
     );
     await Promise.resolve();
@@ -468,13 +468,13 @@ describe("RunnerInspector", () => {
 
     flushSync(() =>
       buttons()
-        .find((button) => button.textContent?.includes("Delete trace"))
+        .find((button) => button.textContent?.includes("删除追踪"))
         ?.click(),
     );
     expect(deleteMock).toHaveBeenCalledWith("run-1");
-    expect(container.textContent).not.toContain("Reveal exact frame");
-    expect(container.textContent).not.toContain("Download exact trace");
-    expect(container.textContent).not.toContain("Delete trace");
+    expect(container.textContent).not.toContain("显示原始帧");
+    expect(container.textContent).not.toContain("下载原始追踪");
+    expect(container.textContent).not.toContain("删除追踪");
 
     pendingReveal.resolve({
       schema: "paperclip.provider_trace_frame.v1",
@@ -500,7 +500,7 @@ describe("RunnerInspector", () => {
     window.dispatchEvent(new Event("focus"));
     await flush();
     expect(container.textContent).toContain(
-      "Raw provider traces require an instance administrator.",
+      "原始服务商追踪仅实例管理员可查看。",
     );
     pendingPostDeleteAccess.resolve({
       source: "local_implicit",
@@ -508,7 +508,7 @@ describe("RunnerInspector", () => {
     });
     await flush();
     expect(container.textContent).toContain(
-      "Raw provider traces require an instance administrator.",
+      "原始服务商追踪仅实例管理员可查看。",
     );
     expect(container.textContent).not.toContain("late-secret");
     expect(anchorClick).not.toHaveBeenCalled();
@@ -552,9 +552,9 @@ describe("RunnerInspector", () => {
     );
     await flush();
 
-    expect(container.textContent).toContain("frames 1–2 · 0 PRP events");
-    expect(container.textContent).toContain("frames 3–4 · 1 PRP event");
-    expect(container.textContent).not.toContain("frames 1–4");
+    expect(container.textContent).toContain("帧 1–2 · 0 条 PRP 事件");
+    expect(container.textContent).toContain("帧 3–4 · 1 条 PRP 事件");
+    expect(container.textContent).not.toContain("帧 1–4");
   });
 
   it("correlates a Codex web search through every stage to canonical PRP and presentation", async () => {
@@ -703,7 +703,7 @@ describe("RunnerInspector", () => {
     expect(container.textContent).toContain("params.item.results");
     expect(container.textContent).toContain("payload.query");
     expect(container.textContent).toContain("research.completed");
-    expect(container.textContent).toContain("Production surface preview");
+    expect(container.textContent).toContain("生产展示预览");
   });
 });
 
@@ -769,10 +769,10 @@ describe("RunnerInspector disconnect handling", () => {
     deleteMock.mockReturnValue(pendingDelete.promise);
     vi.spyOn(window, "confirm").mockReturnValue(true);
     render(); await flush();
-    expect(container.textContent).toContain("Reveal exact frame");
+    expect(container.textContent).toContain("显示原始帧");
     const traceReads = traceMock.mock.calls.length;
     const eventReads = eventsMock.mock.calls.length;
-    flushSync(() => [...container.querySelectorAll("button")].find(button => button.textContent?.includes("Delete trace"))!.click());
+    flushSync(() => [...container.querySelectorAll("button")].find(button => button.textContent?.includes("删除追踪"))!.click());
     expect(deleteMock).toHaveBeenCalledWith("run-1");
     probe.mockResolvedValue({ reachable: false, retryAfterMs: null });
     store.reportError(unavailable()); await flush();
@@ -781,9 +781,9 @@ describe("RunnerInspector disconnect handling", () => {
     expect(store.getSnapshot().status).toBe("online");
     expect(eventsMock.mock.calls.length).toBeGreaterThan(eventReads);
     expect(traceMock).toHaveBeenCalledTimes(traceReads);
-    expect(container.textContent).not.toContain("Reveal exact frame");
-    expect(container.textContent).not.toContain("Download exact trace");
-    expect(container.textContent).not.toContain("Delete trace");
+    expect(container.textContent).not.toContain("显示原始帧");
+    expect(container.textContent).not.toContain("下载原始追踪");
+    expect(container.textContent).not.toContain("删除追踪");
     pendingDelete.resolve(); await flush();
     expect(container.textContent).not.toContain("retained-redacted-frame");
   });
@@ -809,7 +809,7 @@ describe("RunnerInspector disconnect handling", () => {
     await flush();
     expect(store.getSnapshot().status).toBe("online");
     expect(container.textContent).toContain("run-1-redacted");
-    expect(container.textContent).toContain("Reveal exact frame");
+    expect(container.textContent).toContain("显示原始帧");
     expect(container.querySelector('[data-query-view="error"]')).toBeNull();
     expect(container.textContent).not.toContain("rate_limited");
   });
@@ -824,7 +824,7 @@ describe("RunnerInspector disconnect handling", () => {
     await flush();
     expect(accessMock).not.toHaveBeenCalledWith(); // the initial load is paused, not failing
     expect(eventsMock).not.toHaveBeenCalled();
-    expect(container.textContent).toContain("Loading run pipeline…");
+    expect(container.textContent).toContain("正在加载运行管线…");
     expect(container.querySelector('[data-query-view="error"]')).toBeNull();
 
     probe.mockResolvedValue({ reachable: true, retryAfterMs: null });
@@ -832,8 +832,8 @@ describe("RunnerInspector disconnect handling", () => {
     await flush();
     expect(store.getSnapshot().status).toBe("online");
     expect(eventsMock).toHaveBeenCalledWith("run-1", 0, 1_000);
-    expect(container.textContent).not.toContain("Loading run pipeline…");
-    expect(container.textContent).toContain("1 PRP event");
+    expect(container.textContent).not.toContain("正在加载运行管线…");
+    expect(container.textContent).toContain("1 PRP 事件");
   });
 
   it("shows readable copy for a real failure, never raw access, and retries on request", async () => {
@@ -842,10 +842,10 @@ describe("RunnerInspector disconnect handling", () => {
     await flush();
     const alert = container.querySelector('[data-query-view="error"]');
     expect(alert).not.toBeNull();
-    expect(alert?.textContent).toContain("Couldn't load the runner inspection");
+    expect(alert?.textContent).toContain("无法加载 Runner 检查");
     expect(alert?.textContent).not.toContain("stale_revision");
-    expect(container.textContent).not.toContain("Reveal exact frame");
-    expect(container.textContent).not.toContain("Download exact trace");
+    expect(container.textContent).not.toContain("显示原始帧");
+    expect(container.textContent).not.toContain("下载原始追踪");
 
     traceMock.mockResolvedValue(traceInspection("run-1", "run-1-redacted"));
     flushSync(() => alert?.querySelector("button")?.click());
@@ -862,7 +862,7 @@ describe("RunnerInspector disconnect handling", () => {
     expect(alert?.textContent).toContain("Forbidden");
     expect(alert?.querySelector("button")).toBeNull();
     expect(traceMock).not.toHaveBeenCalled();
-    expect(container.textContent).not.toContain("Reveal exact frame");
+    expect(container.textContent).not.toContain("显示原始帧");
   });
 
   it("ignores a load that finishes after the run changed", async () => {
@@ -873,7 +873,7 @@ describe("RunnerInspector disconnect handling", () => {
     traceMock.mockImplementation(async (runId: string) => traceInspection(runId, `${runId}-redacted`));
     render("run-1");
     await flush();
-    expect(container.textContent).toContain("Loading run pipeline…");
+    expect(container.textContent).toContain("正在加载运行管线…");
     render("run-2");
     await flush();
     expect(container.textContent).toContain("run-2-redacted");

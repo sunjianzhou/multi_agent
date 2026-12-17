@@ -11,7 +11,7 @@ export function TaskChatLoadingShell({ mobile, streamlined, coordinator }: {
   return <div
     data-testid="task-chat-loading-frame"
     role="status"
-    aria-label="Loading conversation"
+    aria-label="正在加载对话"
     className="task-chat-loading-shell relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-background"
   >
     <div aria-hidden="true" className={cn(

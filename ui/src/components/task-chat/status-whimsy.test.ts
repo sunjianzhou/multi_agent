@@ -10,8 +10,8 @@ import {
 
 describe("whimsy word pools", () => {
   it("always includes the Clipping brand nod in the analog-office pool", () => {
-    expect(ANALOG_OFFICE_WORDS).toContain("Clipping");
-    expect(WHIMSY_WORDS).toContain("Clipping");
+    expect(ANALOG_OFFICE_WORDS).toContain("剪贴中");
+    expect(WHIMSY_WORDS).toContain("剪贴中");
   });
 
   it("keeps the pools unique and analog-office dominant (round-2 curation)", () => {
@@ -21,22 +21,22 @@ describe("whimsy word pools", () => {
   });
 
   it("holds only the four board-kept Claude-Code words", () => {
-    expect([...CLAUDE_CODE_WORDS]).toEqual(["Brewing", "Tinkering", "Distilling", "Deliberating"]);
+    expect([...CLAUDE_CODE_WORDS]).toEqual(["酝酿中", "捣鼓中", "提炼中", "斟酌中"]);
   });
 
   it("applies the round-2 analog-office edits", () => {
-    for (const removed of ["Cataloguing", "Carbon-copying", "Archiving"]) {
+    for (const removed of ["编目中", "抄送中", "归档旧版中"]) {
       expect(ANALOG_OFFICE_WORDS).not.toContain(removed);
     }
     for (const added of [
-      "Trimming",
-      "Aligning",
-      "Combining",
-      "Whiteboarding",
-      "Diagramming",
-      "Sketching",
-      "Labeling",
-      "Sticky-noting",
+      "修剪中",
+      "对齐中",
+      "合并中",
+      "白板推演中",
+      "画图中",
+      "草图中",
+      "贴标签中",
+      "贴便签中",
     ]) {
       expect(ANALOG_OFFICE_WORDS).toContain(added);
     }
@@ -45,7 +45,7 @@ describe("whimsy word pools", () => {
   });
 
   it("keeps every word a gerund so it reads sensibly after-the-fact", () => {
-    for (const word of WHIMSY_WORDS) expect(word).toMatch(/^[A-Z][a-z]+(?:-[a-z]+)*ing$/);
+    for (const word of WHIMSY_WORDS) expect(word).toMatch(/中$/);
   });
 });
 

@@ -46,11 +46,11 @@ const DISCLOSURE_CARET_CLASS =
 
 /** "120ms", "1.2s", "14s", "2m 03s". */
 export function formatToolDuration(ms: number): string {
-  if (ms < 1_000) return `${Math.max(0, Math.round(ms))}ms`;
-  if (ms < 10_000) return `${(ms / 1_000).toFixed(1)}s`;
+  if (ms < 1_000) return `${Math.max(0, Math.round(ms))} 毫秒`;
+  if (ms < 10_000) return `${(ms / 1_000).toFixed(1)} 秒`;
   const seconds = Math.round(ms / 1_000);
-  if (seconds < 60) return `${seconds}s`;
-  return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, "0")}s`;
+  if (seconds < 60) return `${seconds} 秒`;
+  return `${Math.floor(seconds / 60)} 分 ${String(seconds % 60).padStart(2, "0")} 秒`;
 }
 
 function toolPresentation(item: ToolActivity) {
@@ -137,7 +137,7 @@ function presentation(item: Activity, active: boolean, taskLabel?: string): Acti
     if (item.blockedReason) {
       return {
         icon: ShieldX,
-        label: "Blocked",
+        label: "已阻塞",
         target: subject ? (terminal ? `$ ${subject}` : subject) : undefined,
         mono: true,
         running: false,
@@ -159,7 +159,7 @@ function presentation(item: Activity, active: boolean, taskLabel?: string): Acti
     const running = active && Boolean(item.streaming);
     return {
       icon: Brain,
-      label: running ? "Thinking" : "Thought",
+      label: running ? "思考中" : "已思考",
       target:
         latestReasoningHeadline(item.lines.join("\n")) ??
         item.lines
@@ -195,7 +195,7 @@ function presentation(item: Activity, active: boolean, taskLabel?: string): Acti
   const { used, size, inputTokens, outputTokens, costUsd } = item.usage;
   const usage = [
     size > 0
-      ? `${used.toLocaleString()}/${size.toLocaleString()} ctx`
+      ? `${used.toLocaleString()}/${size.toLocaleString()} 上下文`
       : undefined,
     inputTokens != null || outputTokens != null
       ? `↑${(inputTokens ?? 0).toLocaleString()} ↓${(outputTokens ?? 0).toLocaleString()}`
@@ -206,7 +206,7 @@ function presentation(item: Activity, active: boolean, taskLabel?: string): Acti
     .join(" · ");
   return {
     icon: Gauge,
-    label: item.label ?? "Token usage",
+    label: item.label ?? "Token 用量",
     target: usage || item.detail,
     mono: false,
     running: false,
@@ -572,7 +572,7 @@ function ReadRunActivity({ items }: { items: ToolActivity[] }) {
             <BookOpen className="size-3.5" aria-hidden="true" />
           </span>
           <span className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap">
-            <span className="shrink-0 text-xs">Read {items.length} files</span>
+            <span className="shrink-0 text-xs">读取了 {items.length} 个文件</span>
             <span className="truncate font-mono text-xs text-muted-foreground">{readRunPreview(items)}</span>
           </span>
         </span>
@@ -587,7 +587,7 @@ function ReadRunActivity({ items }: { items: ToolActivity[] }) {
         />
       </button>
       {open ? (
-        <ol id={listId} className="ml-2.5 flex min-w-0 flex-col border-l border-border pl-2" aria-label="Files read">
+        <ol id={listId} className="ml-2.5 flex min-w-0 flex-col border-l border-border pl-2" aria-label="已读取的文件">
           {items.map((item) => (
             <ExpandedActivity key={item.id} item={item} active={false} />
           ))}
@@ -668,7 +668,7 @@ export function TaskChatRunnerActivityGroup({
   const latest = activities.at(-1);
   const summary = completedActivitySummary(activities);
   const SummaryIcon = summary.icon;
-  const countLabel = `${activities.length} ${activities.length === 1 ? "activity" : "activities"}`;
+  const countLabel = `${activities.length} 项活动`;
   const editTotals = activities.reduce(
     (sum, activity) =>
       activity.kind === "tool" && activity.diff
@@ -693,7 +693,7 @@ export function TaskChatRunnerActivityGroup({
             controls={historyId}
             testId="task-chat-activity-phase-toggle"
             onToggle={() => setExpanded(!expanded)}
-            label={`${expanded ? "Collapse" : "Expand"} ${item.active ? countLabel : `${summary.fullLabel.toLowerCase()} (${countLabel})`}`}
+            label={`${expanded ? "折叠" : "展开"} ${item.active ? countLabel : `${summary.fullLabel}（${countLabel}）`}`}
           >
             {!item.active ? (
               <CompletedActivityLabel icon={SummaryIcon} label={summary.label} title={summary.fullLabel} />
@@ -722,7 +722,7 @@ export function TaskChatRunnerActivityGroup({
             <ol
               id={historyId}
               className="flex min-w-0 flex-col gap-1"
-              aria-label="Activity history"
+              aria-label="活动历史"
               data-testid="task-chat-runner-activity-list"
             >
               {foldReadRuns(activities).map((row) =>

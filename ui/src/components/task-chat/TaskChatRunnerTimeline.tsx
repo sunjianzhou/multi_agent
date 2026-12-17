@@ -22,15 +22,15 @@ function callName(item: Activity): string | undefined {
 
 function commandLabel(count: number, name?: string | null) {
   if (count === 1) return humanizeToolName(name);
-  const number = ["", "", "two", "three", "four", "five"][count];
-  return number ? `Ran ${number} commands` : "Ran commands";
+  const number = ["", "一", "两", "三", "四", "五"][count];
+  return number ? `执行了 ${number} 条命令` : "执行了命令";
 }
 
 export function compactWorkLabel(marks: readonly import("@/api/activity").RunWorkMark[] | undefined, start = -Infinity, end = Infinity) {
   const work = marks?.filter(mark => Date.parse(mark.at) >= start && Date.parse(mark.at) < end);
   if (!work?.length) return undefined;
   const tools = work.filter(mark => mark.kind === "tool");
-  return tools.length ? commandLabel(tools.length, tools[0].name) : work.some(mark => mark.kind === "check") ? "Ran checks" : "Activity";
+  return tools.length ? commandLabel(tools.length, tools[0].name) : work.some(mark => mark.kind === "check") ? "执行了检查" : "活动";
 }
 
 /** Live and saved replies share one fold. Plans, files and requests keep their slots. */
@@ -47,8 +47,8 @@ export function TaskChatRunnerTimeline({ turnId, rows, completed, history, rende
   const activities = phases.flatMap(phase => phase.items);
   const names = activities.map(callName).filter((name): name is string => Boolean(name));
   const checks = activities.some(item => item.kind === "protocol" && item.surface === "provider_activity" && item.family === "verification");
-  const localLabel = names.length ? commandLabel(names.length, names[0]) : checks ? "Ran checks"
-    : phases.some(phase => phase.interstitial || phase.items.length) || rows.some(row => row.kind === "subagent_group") ? "Activity" : null;
+  const localLabel = names.length ? commandLabel(names.length, names[0]) : checks ? "执行了检查"
+    : phases.some(phase => phase.interstitial || phase.items.length) || rows.some(row => row.kind === "subagent_group") ? "活动" : null;
   const label = history?.label ?? localLabel;
   const fold = completed && Boolean(label);
   const single = names.length === 1 || (!names.length && activities.length === 1);
@@ -69,7 +69,7 @@ export function TaskChatRunnerTimeline({ turnId, rows, completed, history, rende
             data-timeline-row-id={row.id} data-thread-anchor={row.id}>
             {fold && row.kind === "activity_phase" ? <>
               {row.interstitial && <TaskChatMessageBody item={row.interstitial} testId="task-chat-phase-interstitial" />}
-              <ol className="flex min-w-0 flex-col gap-1 pl-2" aria-label="Activity history">
+              <ol className="flex min-w-0 flex-col gap-1 pl-2" aria-label="活动历史">
                 {row.items.map(item => <ExpandedActivity key={item.id} item={item} active={false}
                   showDetails={single && (Boolean(callName(item)) || activities.length === 1)} />)}
               </ol>

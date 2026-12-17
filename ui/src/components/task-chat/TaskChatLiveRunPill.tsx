@@ -33,8 +33,8 @@ export function toolCountSummaryFromEntries(entries: readonly TranscriptEntry[])
     else other += 1;
   }
   const parts: string[] = [];
-  if (commands > 0) parts.push(`ran ${commands} command${commands === 1 ? "" : "s"}`);
-  if (other > 0) parts.push(`called ${other} tool${other === 1 ? "" : "s"}`);
+  if (commands > 0) parts.push(`执行了 ${commands} 条命令`);
+  if (other > 0) parts.push(`调用了 ${other} 个工具`);
   return parts.length > 0 ? parts.join(", ") : null;
 }
 
@@ -42,9 +42,9 @@ export function toolCountSummaryFromEntries(entries: readonly TranscriptEntry[])
  * Status pill for the experimental chat-style view's live tail (PAP-461, A1).
  *
  * Byte-for-byte the same affordance the default view shows above a run's chain
- * of thought (IssueChatThread's CoT header): a spinner + shimmering "Working"
+ * of thought (IssueChatThread's CoT header): a spinner + shimmering "正在处理"
  * verb + elapsed words + "· called N tools" while the run streams, settling to
- * a static emerald dot + "Worked" summary once it terminates. The verb shimmers
+ * a static emerald dot + "已处理" summary once it terminates. The verb shimmers
  * via `.shimmer-text` (reduced-motion aware) exactly as the default view does.
  */
 export function TaskChatLiveRunPill({
@@ -65,7 +65,7 @@ export function TaskChatLiveRunPill({
   const active = !isTerminalRunStatus(status);
   const shimmer = useTaskChatShimmer("working");
   const agentQueue = status === "queued" ? agentQueueWaitOf(execution) : null;
-  // A specific server hold (maintenance, agent setup) names the wait instead of "Working".
+  // A specific server hold (maintenance, agent setup) names the wait instead of "正在处理".
   const holdLabel = status === "queued" && execution?.cause ? execution.label : null;
   // Past the startup grace period with no named hold, the turn says it waits.
   const waitingToStart = useWaitingToStart(status === "queued" && !holdLabel && !agentQueue, startedAtMs);
@@ -79,8 +79,8 @@ export function TaskChatLiveRunPill({
     ? formatDurationWords(elapsedMs)
     : null;
   const failed = ["failed", "timed_out", "cancelled", "interrupted"].includes(status);
-  const verb = active ? holdLabel ?? (waitingToStart ? WAITING_TO_START_LABEL : "Working") : failed ? "Stopped" : "Worked";
-  const suffix = elapsed ? `for ${elapsed}` : null;
+  const verb = active ? holdLabel ?? (waitingToStart ? WAITING_TO_START_LABEL : "正在处理") : failed ? "已停止" : "已处理";
+  const suffix = elapsed ? `用时 ${elapsed}` : null;
 
   if (agentQueue) {
     return (

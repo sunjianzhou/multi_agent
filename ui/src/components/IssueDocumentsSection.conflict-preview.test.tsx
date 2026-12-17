@@ -146,15 +146,15 @@ it("keeps the fetched conflict revision until the document list has a newer revi
     ));
     await vi.waitFor(async () => {
       await act(async () => {});
-      expect(button("Edit document")).toBeDefined();
+      expect(button("编辑文档")).toBeDefined();
     });
-    await act(async () => button("Edit document")!.click());
+    await act(async () => button("编辑文档")!.click());
     await typeBody("My first edit");
     await vi.waitFor(async () => {
       await act(async () => {});
-      expect(button("Reload remote")).toBeDefined();
+      expect(button("重新加载远端")).toBeDefined();
     }, { timeout: 3000 });
-    expect(container.textContent).toContain("Remote revision 5");
+    expect(container.textContent).toContain("远端版本 5");
     expect(container.textContent).toContain("Agent update");
 
     const latest = {
@@ -166,9 +166,9 @@ it("keeps the fetched conflict revision until the document list has a newer revi
     await act(async () => client.setQueryData(queryKeys.issues.documents("issue-1"), [latest]));
     await vi.waitFor(async () => {
       await act(async () => {});
-      expect(container.textContent).toContain("Remote revision 6");
+      expect(container.textContent).toContain("远端版本 6");
     });
-    await act(async () => button("Reload remote")!.click());
+    await act(async () => button("重新加载远端")!.click());
     expect(editor().value).toBe(latest.body);
   } finally {
     await act(async () => root.unmount());
