@@ -47,7 +47,7 @@
     "acpx": "0.22.0",
     "picocolors": "^1.1.1",
     "smol-toml": "^1.9.1",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
